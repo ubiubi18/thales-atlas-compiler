@@ -1,5 +1,7 @@
 // MXFP4 GEMV for a trusted [out, in] E2M1 projection, 32 inputs per E8M0 scale.
 // Logical dimensions are divisible by 64 outputs and 32 inputs.
+#include <algorithm>
+#include <limits>
 #include <cstdint>
 #include <cstring>
 #include <cmath>
@@ -112,6 +114,65 @@ static void tiled(const byte *codes, const byte *scales, const float *x, float *
     }
 }
 
+#if USE_FP4_AVX512 && defined(__AVX512BW__) && defined(__AVX512VNNI__)
+#define USE_FP4_VNNI 1
+// Layout [group, 16-row tile, subblock, row, four packed pairs].
+// Each output gets one lane. Quantize the 32 inputs once for all output rows.
+static void vnni(const byte *codes, const byte *scales, const float *x, float *out, int rows,
+                 int groups) {
+    // Shuffle unsigned bytes into 12 + 2 * E2M1 for VPDPBUSD.
+    const __m512i table = _mm512_broadcast_i32x4(
+        _mm_setr_epi8(12, 13, 14, 15, 16, 18, 20, 24, 12, 11, 10, 9, 8, 6, 4, 0));
+    const __m512i mask = _mm512_set1_epi8(15);
+    std::memset(out, 0, rows * sizeof(float));
+    for (int g = 0; g < groups; ++g, x += 32) {
+        float peak = 0;
+        for (int i = 0; i < 32; ++i)
+            peak = std::max(peak, std::fabs(x[i]));
+        const float step = std::max(peak / 127.f, std::numeric_limits<float>::min());
+        __m512i even[4], odd[4];
+        int sum = 0;
+        for (int k = 0; k < 4; ++k) {
+            int8_t a[4], b[4];
+            for (int i = 0; i < 4; ++i) {
+                a[i] = static_cast<int8_t>(std::nearbyintf(x[8 * k + 2 * i] / step));
+                b[i] = static_cast<int8_t>(std::nearbyintf(x[8 * k + 2 * i + 1] / step));
+                sum += a[i] + b[i];
+            }
+            int32_t qa, qb;
+            std::memcpy(&qa, a, 4);
+            std::memcpy(&qb, b, 4);
+            even[k] = _mm512_set1_epi32(qa);
+            odd[k] = _mm512_set1_epi32(qb);
+        }
+        // Remove the offset of 12 added to each weight for unsigned × signed dot products.
+        const __m512i correction = _mm512_set1_epi32(-12 * sum);
+        const __m512 factor = _mm512_set1_ps(step * 0.5f);
+        for (int j = 0; j < rows; j += 16, codes += 256, scales += 16) {
+            __m512i lo = correction, hi = _mm512_setzero_si512();
+            for (int k = 0; k < 4; ++k) {
+                __m512i w = _mm512_loadu_si512(codes + 64 * k);
+                __m512i u = _mm512_shuffle_epi8(table, _mm512_and_si512(w, mask));
+                __m512i v =
+                    _mm512_shuffle_epi8(table, _mm512_and_si512(_mm512_srli_epi16(w, 4), mask));
+                lo = _mm512_dpbusd_epi32(lo, u, even[k]);
+                hi = _mm512_dpbusd_epi32(hi, v, odd[k]);
+            }
+            __m512i e = load16(scales);
+            // E8M0 exponent zero represents 2^-127.
+            __m512i bits = _mm512_max_epi32(_mm512_slli_epi32(e, 23), _mm512_set1_epi32(1 << 22));
+            __m512 dot = _mm512_cvtepi32_ps(_mm512_add_epi32(lo, hi));
+            __m512 y = _mm512_mul_ps(_mm512_mul_ps(dot, factor), _mm512_castsi512_ps(bits));
+            _mm512_storeu_ps(out + j, _mm512_add_ps(_mm512_loadu_ps(out + j), y));
+        }
+    }
+}
+#else
+#define USE_FP4_VNNI 0
+#endif
+
+extern "C" int has_vnni() { return USE_FP4_VNNI; }
+
 extern "C" int has_direct() {
 #if USE_FP4_AVX512
     return 1;
@@ -126,5 +187,8 @@ extern "C" void project(int mode, const byte *w, const byte *s, const float *x, 
     if (mode == 1) return tiled<true>(w, s, x, out, rows, groups);
 #if USE_FP4_AVX512
     if (mode == 2) return direct(w, s, x, out, rows, groups);
+#endif
+#if USE_FP4_VNNI
+    if (mode == 3) return vnni(w, s, x, out, rows, groups);
 #endif
 }

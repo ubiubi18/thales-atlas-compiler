@@ -1,6 +1,31 @@
 # Thales Atlas Compiler
 
-CPU inference benchmark for lossless exponent coding, INT4 and geometric weight pairs.
+**Two weights, one byte.** Approximate a pair with a direction and a magnitude.
+Compute 16 projections once per input pair, then reuse them across outputs.
+
+![Thales circle and byte layout. At scale 1, the weights (12, 5) become magnitude 13 and direction 1. For input (2, 3), the lookup gives 3 and the pair contributes 39.](thales.svg)
+
+<details>
+<summary id="how-the-thales-atlas-works">How the Thales atlas works</summary>
+
+Draw a circle with diameter $A=(0,0)$ to $B=(1,0)$. By Thales' theorem,
+$APB$ is a right angle for every other point $P$ on the circle. The unit
+direction from the center to $P$ is $d=(2P_x-1,2P_y)$.
+
+The 5–12–13 triangle gives $P=(25/26,5/26)$ and $d_1=(12/13,5/13)$.
+Swapping coordinates and flipping signs yields eight directions. Four axes
+and four diagonals complete the 128-byte table.
+
+1. For weights $w$ feeding one output, choose the direction $d_k$ with the largest dot product.
+2. Round $(w \cdot d_k)/s$ using the matrix scale $s$ and clamp to 0–15. Store this magnitude $q$ in the high four bits and $k$ in the low four.
+3. For each input pair $x$, look up $s(x \cdot d_k)$ and multiply by $q$.
+
+In the diagram, $s=1$ and the packed byte is `0xD1`. The contribution is
+$13(2 \times 12 + 3 \times 5)/13 = 39$. In general, $s q d_k$ approximates $w$.
+
+</details>
+
+## Run the benchmarks
 
 Requires Python 3.12 and a C++17 compiler on little-endian Linux.
 
@@ -10,43 +35,28 @@ python3 -m venv .venv
 .venv/bin/python bench.py
 ```
 
-The benchmark verifies five digit classifiers and prints JSON. Add `--large` for a synthetic matrix-vector test or `--portable` to disable explicit AVX-512 kernels.
-
-## How the Thales atlas works
-
-Take the circle with diameter from $A=(0,0)$ to $B=(1,0)$. By Thales'
-theorem, every other point $P$ on it forms a right angle $APB$.
-The atlas uses the unit direction from the **center** to the point,
-$d=(2P_x-1, 2P_y)$. Conversely, $P=((1+d_x)/2,d_y/2)$.
-The two endpoints also give valid horizontal directions.
-
-For example, the $5$–$12$–$13$ triangle gives $d=(12/13,5/13)$ and
-$P=(25/26,5/26)$. Swapping the coordinates and changing signs gives eight
-directions. Four axis directions and four normalized diagonals complete the 16 entries
-in `bench.py`.
-
-1. Pair the weights of two adjacent inputs feeding the same output. Choose
-   the direction $d_k$ with the largest dot product with that pair $w$.
-2. With matrix scale $s$, round $(w \cdot d_k)/s$ to the nearest integer
-   and clamp it to $0$ through $15$. Store this magnitude $q$ in the high
-   four bits and the direction index $k$ in the low four bits.
-3. For each input pair $x$, `kernels.cpp` computes all 16 projections
-   $s(x \cdot d_k)$ once. Each output looks up its projection, multiplies
-   by $q$ and adds the result to its running sum.
-
-With $s=1$, the pair $(12,5)$ uses direction 1 and magnitude 13, packed
-as `0xD1`. For input $(2,3)$, the projection is 3 and the contribution
-is $13 \times 3 = 39$. In general, $s q d_k$ only approximates $w$.
+Compare geometric pairs, INT4, FP32, BF16 and lossless exponent coding on
+five digit classifiers. Add `--large` for a synthetic matrix-vector test.
+Both scripts accept `--portable` to disable explicit AVX-512 kernels.
 
 ## Native FP4 lookup
 
-`.venv/bin/python fp4.py` tests a synthetic expert projection. To test an
-existing MXFP4 checkpoint, pass `--model` with a local safetensors file or
-directory. Optionally select a projection with
-`--tensor layers.0.ffn.experts.0.w1.weight`.
+```sh
+.venv/bin/python fp4.py
+```
 
-This path keeps the original FP4 codes and one E8M0 scale per 32 weights.
-It reorders the bytes once and precomputes each input's products with the
-16 possible FP4 values. The benchmark checks the result against a NumPy
-reference and times lookup and direct multiplication separately. Repacking
-time is reported separately. Use `--portable` to disable AVX-512 intrinsics.
+This separate benchmark keeps the original MXFP4 weights and one E8M0 scale
+per 32 weights. It checks lookup and direct multiplication against NumPy.
+Use `--model` with a local safetensors file or directory to replace the synthetic
+projection. Optionally select a tensor with `--tensor layers.0.ffn.experts.0.w1.weight`.
+
+### Optional VNNI comparison
+
+```sh
+.venv/bin/python fp4.py --vnni
+```
+
+Requires AVX-512 BW and VNNI. This mode keeps the FP4 weights and rounds
+each group of 32 input activations to INT8. The result is approximate.
+The JSON reports speedup and relative L2 output error against FP32 activation
+lookup. Timing includes activation quantization. One-time repacking is separate.

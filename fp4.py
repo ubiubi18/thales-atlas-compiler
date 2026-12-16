@@ -136,25 +136,50 @@ def reference(w, s, x):
     return ref
 
 
-def run(obj, w, s, nrounds):
-    """Reorder once, check three paths, then time only the projection on each vector."""
+def reference_vnni(w, s, x):
+    """Signed integer oracle for the unsigned-by-signed SIMD dot product."""
+    doubled = np.array([0, 1, 2, 3, 4, 6, 8, 12, 0, -1, -2, -3, -4, -6, -8, -12], dtype='i4')
+    scale = np.ldexp(np.ones_like(s, dtype='f4'), s.astype('i2') - 127)
+    out = np.zeros(len(w), dtype='f4')
+    for g, act in enumerate(x.reshape(-1, 32)):
+        step = max(np.abs(act).max() / np.float32(127), np.finfo('f4').tiny)
+        q = np.rint(act / step).astype('i4')
+        b = w[:, g * 16 : (g + 1) * 16]
+        dots = doubled[b & 15] @ q[::2] + doubled[b >> 4] @ q[1::2]
+        out += (dots.astype('f4') * (step * np.float32(0.5))) * scale[:, g]
+    return out
+
+
+def run(obj, w, s, nrounds, vnni=False):
+    """Reorder once, check each path, then time the projection on each vector."""
+    if vnni and not obj.has_vnni():
+        raise ValueError('VNNI requires a native build with AVX-512 BW and VNNI')
     rng = np.random.default_rng(20261216)
     rows, groups = s.shape
     x = np.empty(groups * 32, dtype='f4')
     y = np.empty(rows, dtype='f4')
     begin = time.perf_counter_ns()
     v = w.reshape(rows // 64, 64, groups, 16).transpose(2, 0, 3, 1).copy()
+    scale_start = time.perf_counter_ns()
     scales = s.T.copy()
-    layout_ms = (time.perf_counter_ns() - begin) / 1e6
+    end = time.perf_counter_ns()
+    layout_ms = (end - begin) / 1e6
     np.testing.assert_array_equal(v.transpose(1, 3, 0, 2).reshape(w.shape), w)
     np.testing.assert_array_equal(scales.T, s)
-    modes = ['tiled_decode', 'tiled_lookup']
+    layouts = {'tiled_decode': (0, v, scales), 'tiled_lookup': (1, v, scales)}
     if obj.has_direct():
-        modes.append('row_decode')
+        layouts['row_decode'] = (2, w, s)
+    if vnni:
+        begin = time.perf_counter_ns()
+        packed = w.reshape(rows // 16, 16, groups, 4, 4).transpose(2, 0, 3, 1, 4).copy()
+        vnni_ms = (time.perf_counter_ns() - begin + end - scale_start) / 1e6
+        np.testing.assert_array_equal(packed.transpose(1, 3, 0, 2, 4).reshape(w.shape), w)
+        layouts['vnni_int8'] = (3, packed, scales)
+        residual = energy = 0.0
+    modes = list(layouts)
     fn = obj.project
     args = {}
-    for i, mode in enumerate(modes):
-        data, factors = (w, s) if i == 2 else (v, scales)
+    for mode, (i, data, factors) in layouts.items():
         args[mode] = (
             i,
             data.ctypes.data,
@@ -173,7 +198,12 @@ def run(obj, w, s, nrounds):
             y.fill(np.nan)
             fn(*args[mode])
             error = float(np.max(np.abs(y - ref)))
-            if mode == 'row_decode':
+            if mode == 'vnni_int8':
+                expected = reference_vnni(w, s, x)
+                assert np.isfinite(y).all() and y.tobytes() == expected.tobytes()
+                residual += float(np.square(y.astype('f8') - ref).sum())
+                energy += float(np.square(ref, dtype='f8').sum())
+            elif mode == 'row_decode':
                 # Different order of reduction. Compare relative to peak response.
                 assert error <= 1e-5 * float(np.abs(ref).max()) + 1e-9
             else:
@@ -192,7 +222,7 @@ def run(obj, w, s, nrounds):
         for key in modes:
             times[key].append(median(batch[key]))
     paired = [a / b for a, b in zip(times['tiled_decode'], times['tiled_lookup'])]
-    return dict(
+    report = dict(
         shape=[rows, groups * 32],
         payload_bytes=w.nbytes + s.nbytes,
         vectors_checked=nrounds,
@@ -205,13 +235,28 @@ def run(obj, w, s, nrounds):
         median_ms={k: median(t) for k, t in times.items()},
         paired_speedup=paired,
     )
+    if vnni:
+        report['vnni'] = dict(
+            repack_ms=vnni_ms,
+            relative_l2_vs_lookup=(residual / energy) ** 0.5 if energy else None,
+            speedup_vs_lookup=median(
+                a / b for a, b in zip(times['tiled_lookup'], times['vnni_int8'])
+            ),
+        )
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', type=Path, help='Local shard or checkpoint directory')
     parser.add_argument('--tensor', help='Full tensor name of an expert .weight')
-    parser.add_argument('--portable', action='store_true', help='Disable explicit AVX-512 kernels')
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument(
+        '--vnni',
+        action='store_true',
+        help='also time approximate INT8 activations with AVX-512 VNNI',
+    )
+    backend.add_argument('--portable', action='store_true', help='Disable explicit AVX-512 kernels')
     opts = parser.parse_args()
     if not __debug__ or opts.tensor and not opts.model:
         parser.error('Enable assertions and use --tensor only with --model')
@@ -219,11 +264,13 @@ def main():
         tmp = Path(td)
         parser_check(tmp)
         obj, metadata = build(tmp, opts.portable)
+        if opts.vnni and not obj.has_vnni():
+            parser.error('--vnni requires native AVX-512 BW and VNNI support')
         # One block per row, spanning all 256 byte codes. Include the exceptional scale 0.
         probe = np.tile(np.arange(256, dtype='u1'), 4).reshape(64, 16)
         scales = np.full((64, 1), 127, dtype='u1')
         scales[0] = 0
-        run(obj, probe, scales, 0)
+        run(obj, probe, scales, 0, opts.vnni)
         if opts.model:
             name, w, s = read_expert(opts.model, opts.tensor)
         else:
@@ -231,7 +278,11 @@ def main():
             rng = np.random.default_rng(12345)
             w = rng.integers(0, 256, (2304, 2560), dtype='u1')
             s = rng.integers(111, 127, (2304, 160), dtype='u1')
-        print(json.dumps(dict(metadata=metadata, tensor=name, **run(obj, w, s, 5)), indent=2))
+        print(
+            json.dumps(
+                dict(metadata=metadata, tensor=name, **run(obj, w, s, 5, opts.vnni)), indent=2
+            )
+        )
 
 
 if __name__ == '__main__':

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="320" viewBox="0 0 1020 320" role="img" aria-labelledby="title description">
+  <title id="title">Two weights in one byte</title>
+  <desc id="description">At scale one, the pair (12, 5) lies along direction 1 from the center of the Thales circle to P. The magnitude 13 and direction 1 pack into 0xD1. Input (2, 3) projects to 3, giving a contribution of 39.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; fill: #f0f6fc }
+    .heading { font-size: 24px; font-weight: bold }
+    .caption { font-size: 19px; fill: #bdcddd }
+    .formula { font-size: 24px; font-weight: bold }
+    .bits { font-family: 'DejaVu Sans Mono', monospace; font-size: 36px; font-weight: bold; letter-spacing: 3px }
+    .direction { fill: #58e3cf }
+    .radius { fill: #ffbf6b }
+  </style>
+  <rect width="1020" height="320" rx="18" fill="#101d2d"/>
+  <path d="M332 28v264M688 28v264" stroke="#30455b"/>
+  <g stroke="#90a5ba" stroke-width="2.5" fill="#101d2d">
+    <circle cx="332" cy="160" r="18" stroke="none"/>
+    <circle cx="688" cy="160" r="18" stroke="none"/>
+    <path d="M321 160h21m-8-8 8 8-8 8M677 160h21m-8-8 8 8-8 8" fill="none"/>
+  </g>
+
+  <text class="heading" x="166" y="42">Pair (12, 5)</text>
+  <g transform="translate(166 160)">
+    <circle r="91" fill="#16293e" stroke="#7191b2" stroke-width="2"/>
+    <!-- Radius 91 gives offsets (84, 35) for the normalized (12, 5) ray. -->
+    <path d="M-91 0H91M0-91V91M-84-35 84 35M-84 35 84-35M-35-84 35 84M-35 84 35-84M-64.347-64.347 64.347 64.347M-64.347 64.347 64.347-64.347" stroke="#35516e" stroke-width="1.5"/>
+    <g fill="#89aacb">
+      <circle cx="84" cy="-35" r="4"/><circle cx="64.347" cy="-64.347" r="4"/>
+      <circle cx="35" cy="-84" r="4"/><circle cy="-91" r="4"/>
+      <circle cx="-35" cy="-84" r="4"/><circle cx="-64.347" cy="-64.347" r="4"/>
+      <circle cx="-84" cy="-35" r="4"/><circle cx="-91" r="4"/>
+      <circle cx="-84" cy="35" r="4"/><circle cx="-64.347" cy="64.347" r="4"/>
+      <circle cx="-35" cy="84" r="4"/><circle cy="91" r="4"/>
+      <circle cx="35" cy="84" r="4"/><circle cx="64.347" cy="64.347" r="4"/>
+      <circle cx="84" cy="35" r="4"/><circle cx="91" r="4"/>
+    </g>
+    <path d="M-91 0 84-35 91 0Z" fill="#d2e8fc" fill-opacity=".09" stroke="#dfebfa" stroke-width="2"/>
+    <path d="M72.23-32.65 74.59-20.88 86.35-23.23" fill="none" stroke="#dfebfa" stroke-width="2"/>
+    <path d="M0 0 84-35" stroke="#58e3cf" stroke-width="5"/>
+    <circle r="4.5" fill="#58e3cf"/>
+    <circle cx="84" cy="-35" r="7" fill="#58e3cf" stroke="#101d2d" stroke-width="2"/>
+    <g font-size="18" font-weight="bold">
+      <text x="-110" y="6">A</text><text x="110" y="6">B</text>
+      <text x="101" y="-42" class="direction">P</text>
+    </g>
+  </g>
+  <text x="166" y="291" class="formula direction">d₁ = (12, 5) / 13</text>
+
+  <text class="heading" x="510" y="42">Pack one byte</text>
+  <text class="caption radius" x="440" y="103">Magnitude</text>
+  <text class="caption direction" x="580" y="103">Direction</text>
+  <rect x="376" y="122" width="128" height="76" rx="11" fill="#392f29" stroke="#bc8850"/>
+  <rect x="516" y="122" width="128" height="76" rx="11" fill="#103839" stroke="#349b92"/>
+  <text x="442" y="173" class="bits radius">1101</text>
+  <text x="582" y="173" class="bits direction">0001</text>
+  <text x="440" y="231" class="formula radius">13</text>
+  <text x="580" y="231" class="formula direction">1</text>
+  <text x="510" y="291" class="formula">0x<tspan class="radius">D</tspan><tspan class="direction">1</tspan></text>
+
+  <text class="heading" x="854" y="42">Reuse the lookup</text>
+  <text x="854" y="103" class="caption">Input (2, 3)</text>
+  <text x="854" y="151" class="formula">(2, 3) · <tspan class="direction">d₁</tspan> = <tspan class="direction">3</tspan></text>
+  <g transform="translate(727 186)" fill="#35516e">
+    <rect width="14" height="26" rx="3"/><rect x="16" width="14" height="26" rx="3" fill="#58e3cf"/>
+    <rect x="32" width="14" height="26" rx="3"/><rect x="48" width="14" height="26" rx="3"/>
+    <rect x="64" width="14" height="26" rx="3"/><rect x="80" width="14" height="26" rx="3"/>
+    <rect x="96" width="14" height="26" rx="3"/><rect x="112" width="14" height="26" rx="3"/>
+    <rect x="128" width="14" height="26" rx="3"/><rect x="144" width="14" height="26" rx="3"/>
+    <rect x="160" width="14" height="26" rx="3"/><rect x="176" width="14" height="26" rx="3"/>
+    <rect x="192" width="14" height="26" rx="3"/><rect x="208" width="14" height="26" rx="3"/>
+    <rect x="224" width="14" height="26" rx="3"/><rect x="240" width="14" height="26" rx="3"/>
+  </g>
+  <text x="854" y="241" class="caption">16 shared projections</text>
+  <text x="854" y="291" class="formula"><tspan class="radius">13</tspan> × <tspan class="direction">3</tspan> = 39</text>
+</svg>
