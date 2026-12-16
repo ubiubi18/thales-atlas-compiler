@@ -5,6 +5,29 @@ Compute 16 projections once per input pair, then reuse them across outputs.
 
 ![Thales circle and byte layout. At scale 1, the weights (12, 5) become magnitude 13 and direction 1. For input (2, 3), the lookup gives 3 and the pair contributes 39.](thales.svg)
 
+## How two outputs reuse one result
+
+The first four bits encode the magnitude. The last four select a direction.
+Both pairs are closest to direction `1`, the vector `(12/13, 5/13)`.
+This example uses a shared scale of `1`.
+
+For input `(2, 3)`, the CPU computes one value per direction.
+
+`lookup[1] = (2 × 12 + 3 × 5) / 13 = 3`
+
+| Output | Weights | Packed byte | Contribution |
+| --- | --- | --- | --- |
+| A | `(12, 5)` | `1101 0001` (0xD1) | `13 × 3 = 39` |
+| B | `(5, 2)` | `0101 0001` (0x51) | `5 × 3 = 15` |
+
+Both bytes end in **`0001`**. The input and direction are
+the same, so the CPU looks up `3` for both outputs and multiplies by each
+magnitude. Thousands of outputs can share this 16-entry table. The CPU
+rebuilds it for the next input pair.
+
+For B, the encoder rounds `(5 × 12 + 2 × 5) / 13` to `5`. This changes
+the original contribution from `2 × 5 + 3 × 2 = 16` to `15`.
+
 <details>
 <summary id="how-the-thales-atlas-works">How the Thales atlas works</summary>
 
@@ -20,8 +43,7 @@ and four diagonals complete the 128-byte table.
 2. Round $(w \cdot d_k)/s$ using the matrix scale $s$ and clamp to 0–15. Store this magnitude $q$ in the high four bits and $k$ in the low four.
 3. For each input pair $x$, look up $s(x \cdot d_k)$ and multiply by $q$.
 
-In the diagram, $s=1$ and the packed byte is `0xD1`. The contribution is
-$13(2 \times 12 + 3 \times 5)/13 = 39$. In general, $s q d_k$ approximates $w$.
+The reconstructed weight pair is $s q d_k$.
 
 </details>
 
