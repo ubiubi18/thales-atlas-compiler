@@ -87,14 +87,19 @@ inline void dense(const float *x, float *y, const byte *data, const float *dirs)
         for (int i = 0; i < Rows; i += 2) {
             float a = x[i] * scale, b = x[i+1] * scale;
 #if USE_AVX512
-            // A 16-entry atlas fits one vector register. Use the same input
-            // expansion and vector width for the scalar quantization control.
+            // Both formats use 16-entry tables that fit in vector registers.
             if constexpr (N % 16 == 0) {
                 __m512 va = _mm512_set1_ps(a), vb = _mm512_set1_ps(b);
                 __m512 proj = _mm512_setzero_ps();
-                if constexpr (K == 16)
+                if constexpr (K == 16) {
                     proj = _mm512_add_ps(_mm512_mul_ps(va, _mm512_loadu_ps(dirs)),
                                          _mm512_mul_ps(vb, _mm512_loadu_ps(dirs+16)));
+                } else {
+                    // INT4 stores q + 7. Precompute both products once per input pair.
+                    const __m512 levels = _mm512_setr_ps(-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8);
+                    va = _mm512_mul_ps(va, levels);
+                    vb = _mm512_mul_ps(vb, levels);
+                }
                 for (int j = 0; j < N; j += 16) {
                     __m512i code = _mm512_cvtepu8_epi32(
                         _mm_loadu_si128(reinterpret_cast<const __m128i*>(codes+j)));
@@ -105,11 +110,8 @@ inline void dense(const float *x, float *y, const byte *data, const float *dirs)
                         dots = _mm512_mul_ps(_mm512_permutexvar_ps(code, proj),
                                             _mm512_cvtepi32_ps(hi));
                     } else {
-                        __m512i lo = _mm512_and_si512(code, _mm512_set1_epi32(15));
-                        __m512i z = _mm512_set1_epi32(7);
-                        __m512 u = _mm512_cvtepi32_ps(_mm512_sub_epi32(lo, z));
-                        __m512 v = _mm512_cvtepi32_ps(_mm512_sub_epi32(hi, z));
-                        dots = _mm512_add_ps(_mm512_mul_ps(va, u), _mm512_mul_ps(vb, v));
+                        dots = _mm512_add_ps(_mm512_permutexvar_ps(code, va),
+                                             _mm512_permutexvar_ps(hi, vb));
                     }
                     _mm512_storeu_ps(y+j, _mm512_add_ps(_mm512_loadu_ps(y+j), dots));
                 }
