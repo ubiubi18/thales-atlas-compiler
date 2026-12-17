@@ -116,6 +116,16 @@ static void tiled(const byte *codes, const byte *scales, const float *x, float *
 
 #if USE_FP4_AVX512 && defined(__AVX512BW__) && defined(__AVX512VNNI__)
 #define USE_FP4_VNNI 1
+// Both VNNI paths use doubled E2M1 values and one E8M0 scale per 32 weights.
+static inline void add_group(float *out, const byte *scales, __m512i sum, __m512 factor) {
+    // E8M0 exponent zero represents 2^-127.
+    __m512i bits = _mm512_max_epi32(_mm512_slli_epi32(load16(scales), 23),
+                                    _mm512_set1_epi32(1 << 22));
+    __m512 dot = _mm512_mul_ps(_mm512_cvtepi32_ps(sum), factor);
+    __m512 y = _mm512_mul_ps(dot, _mm512_castsi512_ps(bits));
+    _mm512_storeu_ps(out, _mm512_add_ps(_mm512_loadu_ps(out), y));
+}
+
 // Layout [group, 16-row tile, subblock, row, four packed pairs].
 // Each output gets one lane. Quantize the 32 inputs once for all output rows.
 static void vnni(const byte *codes, const byte *scales, const float *x, float *out, int rows,
@@ -158,12 +168,51 @@ static void vnni(const byte *codes, const byte *scales, const float *x, float *o
                 lo = _mm512_dpbusd_epi32(lo, u, even[k]);
                 hi = _mm512_dpbusd_epi32(hi, v, odd[k]);
             }
-            __m512i e = load16(scales);
-            // E8M0 exponent zero represents 2^-127.
-            __m512i bits = _mm512_max_epi32(_mm512_slli_epi32(e, 23), _mm512_set1_epi32(1 << 22));
-            __m512 dot = _mm512_cvtepi32_ps(_mm512_add_epi32(lo, hi));
-            __m512 y = _mm512_mul_ps(_mm512_mul_ps(dot, factor), _mm512_castsi512_ps(bits));
-            _mm512_storeu_ps(out + j, _mm512_add_ps(_mm512_loadu_ps(out + j), y));
+            add_group(out + j, scales, _mm512_add_epi32(lo, hi), factor);
+        }
+    }
+}
+
+// Same packed weights as INT8. Each signed word holds one activation.
+static void vnni16(const byte *codes, const byte *scales, const float *x, float *out, int rows,
+                   int groups) {
+    // Duplicate the table so the fifth VPERMW index bit has no effect.
+    const __m512i table = _mm512_broadcast_i64x4(
+        _mm256_setr_epi16(0, 1, 2, 3, 4, 6, 8, 12, 0, -1, -2, -3, -4, -6, -8, -12));
+    std::memset(out, 0, rows * sizeof(float));
+    for (int g = 0; g < groups; ++g, x += 32) {
+        float peak = 0;
+        for (int i = 0; i < 32; ++i)
+            peak = std::max(peak, std::fabs(x[i]));
+        const float step = std::max(peak / 32767.f, std::numeric_limits<float>::min());
+        const __m512 factor = _mm512_set1_ps(step * 0.5f);
+        __m512i inputs[4][4];
+        for (int k = 0; k < 4; ++k) {
+            // A 32-bit lane contains eight weights. Pair nibble i with nibble i+4.
+            for (int i = 0; i < 4; ++i) {
+                int16_t pair[2] = {static_cast<int16_t>(std::nearbyintf(x[8 * k + i] / step)),
+                                   static_cast<int16_t>(std::nearbyintf(x[8 * k + i + 4] / step))};
+                int32_t packed;
+                std::memcpy(&packed, pair, sizeof(packed));
+                inputs[k][i] = _mm512_set1_epi32(packed);
+            }
+        }
+        for (int j = 0; j < rows; j += 16, codes += 256, scales += 16) {
+            __m512i a = _mm512_setzero_si512(), b = a, c = a, d = a;
+            for (int k = 0; k < 4; ++k) {
+                const __m512i w = _mm512_loadu_si512(codes + 64 * k);
+                const __m512i w0 = _mm512_permutexvar_epi16(w, table);
+                const __m512i w1 = _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 4), table);
+                const __m512i w2 = _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 8), table);
+                const __m512i w3 = _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 12), table);
+                a = _mm512_dpwssd_epi32(a, w0, inputs[k][0]);
+                b = _mm512_dpwssd_epi32(b, w1, inputs[k][1]);
+                c = _mm512_dpwssd_epi32(c, w2, inputs[k][2]);
+                d = _mm512_dpwssd_epi32(d, w3, inputs[k][3]);
+            }
+            // 32 * 12 * 32767 < 2^24, so conversion of the group sum to FP32 is exact.
+            __m512i sum = _mm512_add_epi32(_mm512_add_epi32(a, b), _mm512_add_epi32(c, d));
+            add_group(out + j, scales, sum, factor);
         }
     }
 }
@@ -190,5 +239,6 @@ extern "C" void project(int mode, const byte *w, const byte *s, const float *x, 
 #endif
 #if USE_FP4_VNNI
     if (mode == 3) return vnni(w, s, x, out, rows, groups);
+    if (mode == 4) return vnni16(w, s, x, out, rows, groups);
 #endif
 }

@@ -136,13 +136,14 @@ def reference(w, s, x):
     return ref
 
 
-def reference_vnni(w, s, x):
-    """Signed integer oracle for the unsigned-by-signed SIMD dot product."""
+def reference_vnni(w, s, x, bits=8):
+    """Signed integer reference for both VNNI paths in the original row order."""
+    limit = np.float32((1 << (bits - 1)) - 1)
     doubled = np.array([0, 1, 2, 3, 4, 6, 8, 12, 0, -1, -2, -3, -4, -6, -8, -12], dtype='i4')
     scale = np.ldexp(np.ones_like(s, dtype='f4'), s.astype('i2') - 127)
     out = np.zeros(len(w), dtype='f4')
     for g, act in enumerate(x.reshape(-1, 32)):
-        step = max(np.abs(act).max() / np.float32(127), np.finfo('f4').tiny)
+        step = max(np.abs(act).max() / limit, np.finfo('f4').tiny)
         q = np.rint(act / step).astype('i4')
         b = w[:, g * 16 : (g + 1) * 16]
         dots = doubled[b & 15] @ q[::2] + doubled[b >> 4] @ q[1::2]
@@ -169,12 +170,15 @@ def run(obj, w, s, nrounds, vnni=False):
     layouts = {'tiled_decode': (0, v, scales), 'tiled_lookup': (1, v, scales)}
     if obj.has_direct():
         layouts['row_decode'] = (2, w, s)
+    vnni_name = None
     if vnni:
+        bits = 16 if vnni == 'int16' else 8
+        vnni_name = f'vnni_int{bits}'
         begin = time.perf_counter_ns()
         packed = w.reshape(rows // 16, 16, groups, 4, 4).transpose(2, 0, 3, 1, 4).copy()
         vnni_ms = (time.perf_counter_ns() - begin + end - scale_start) / 1e6
         np.testing.assert_array_equal(packed.transpose(1, 3, 0, 2, 4).reshape(w.shape), w)
-        layouts['vnni_int8'] = (3, packed, scales)
+        layouts[vnni_name] = (4 if bits == 16 else 3, packed, scales)
         residual = energy = 0.0
     modes = list(layouts)
     fn = obj.project
@@ -198,8 +202,8 @@ def run(obj, w, s, nrounds, vnni=False):
             y.fill(np.nan)
             fn(*args[mode])
             error = float(np.max(np.abs(y - ref)))
-            if mode == 'vnni_int8':
-                expected = reference_vnni(w, s, x)
+            if mode == vnni_name:
+                expected = reference_vnni(w, s, x, bits)
                 assert np.isfinite(y).all() and y.tobytes() == expected.tobytes()
                 residual += float(np.square(y.astype('f8') - ref).sum())
                 energy += float(np.square(ref, dtype='f8').sum())
@@ -237,10 +241,11 @@ def run(obj, w, s, nrounds, vnni=False):
     )
     if vnni:
         report['vnni'] = dict(
+            activation_bits=bits,
             repack_ms=vnni_ms,
             relative_l2_vs_lookup=(residual / energy) ** 0.5 if energy else None,
             speedup_vs_lookup=median(
-                a / b for a, b in zip(times['tiled_lookup'], times['vnni_int8'])
+                a / b for a, b in zip(times['tiled_lookup'], times[vnni_name])
             ),
         )
     return report
@@ -253,8 +258,8 @@ def main():
     backend = parser.add_mutually_exclusive_group()
     backend.add_argument(
         '--vnni',
-        action='store_true',
-        help='also time approximate INT8 activations with AVX-512 VNNI',
+        nargs='?', const='int8', choices=('int8', 'int16'),
+        help='also time AVX-512 VNNI with INT8 (default) or INT16 activations',
     )
     backend.add_argument('--portable', action='store_true', help='Disable explicit AVX-512 kernels')
     opts = parser.parse_args()

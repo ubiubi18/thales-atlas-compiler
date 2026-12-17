@@ -19,8 +19,8 @@ Direction `0001` gives `(2 × 12 + 3 × 5) / 13 = 3`.
 | B | `(5, 2)` | `0101 0001` (0x51) | `5 × 3 = 15` |
 | C | `(9, 4)` | `1010 0001` (0xA1) | `10 × 3 = 30` |
 
-The input and direction are the same, so all three outputs reuse `lookup[1]`.
-Only the magnitude changes. Rounding changes B’s contribution from 16 to 15.
+All three outputs share the same input and direction, so they reuse `lookup[1]`.
+Quantization changes B’s contribution from 16 to 15. Lookup reuse adds no further error.
 
 <details>
 <summary id="how-the-thales-atlas-works">How the Thales atlas works</summary>
@@ -44,10 +44,11 @@ Below 1× means slower.
 | Atlas vs INT4, synthetic `--large` | 1.15× with AVX-512, **0.41×** with `--portable` |
 | Digit accuracy, five classifiers | Atlas 96.17%, INT4 96.56%, FP32 96.83% |
 | FP4 lookup vs tiled decode | 1.11×, bit-identical outputs |
-| VNNI vs FP4 lookup | 1.94×, 0.535% relative L2 output error |
+| VNNI with INT8 inputs vs FP4 lookup | 1.88×, 0.535% relative L2 output error |
+| VNNI with INT16 inputs vs FP4 lookup | 1.78×, 0.00207% relative L2 output error |
 
-FP4 tests rotated through nine DeepSeek expert matrices with simulated inputs.
-Both paths keep the original weight size. Timings exclude one-time repacking.
+FP4 tests used nine DeepSeek expert matrices and simulated inputs.
+Both VNNI modes keep the original FP4 weights. Timings exclude one-time repacking.
 
 [Reproduce these results](reproduce/) with the benchmark scripts, sample downloader and recorded timings.
 
@@ -78,11 +79,11 @@ Both scripts accept `--portable` to disable AVX-512 intrinsics.
 
 ```sh
 .venv/bin/python fp4.py --vnni
+.venv/bin/python fp4.py --vnni int16
 ```
 
-Requires AVX-512 BW and VNNI. This mode keeps FP4 weights intact and rounds
-activations to INT8. JSON reports speedup, relative L2 output error and
-repacking time.
+Requires AVX-512 BW and VNNI. The default `--vnni` uses INT8 activations.
+INT16 reduces rounding error at a small speed cost.
 
 ## Research disclaimer
 
