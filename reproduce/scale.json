@@ -1,0 +1,181 @@
+{
+  "totals": {
+    "code_bytes": 106168320,
+    "scale_bytes": 6635520,
+    "one_bit_bytes": 856890,
+    "packet_bytes": 54657
+  },
+  "combined_bytes": 106222977,
+  "one_bit_saved_percent": 5.122724545547386,
+  "saved_percent": 5.833899803410947,
+  "bits_per_weight": 4.002059258355034,
+  "median_decode_ms": 55.909859,
+  "decode_ms": [
+    54.630946,
+    54.660019,
+    54.248545,
+    54.212111,
+    52.762869,
+    53.430784,
+    54.024101,
+    56.840534,
+    54.149318,
+    55.754151,
+    54.134485,
+    81.872404,
+    73.983947,
+    57.705745,
+    56.280377,
+    59.025694,
+    58.013975,
+    56.065567,
+    56.825191,
+    57.89071
+  ],
+  "matrices": [
+    {
+      "label": "source",
+      "name": "layers.0.ffn.experts.0.w1.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 49481,
+      "packet_bytes": 4242
+    },
+    {
+      "label": "source",
+      "name": "layers.0.ffn.experts.0.w2.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 48305,
+      "packet_bytes": 2448
+    },
+    {
+      "label": "source",
+      "name": "layers.0.ffn.experts.0.w3.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 49181,
+      "packet_bytes": 3674
+    },
+    {
+      "label": "source",
+      "name": "layers.19.ffn.experts.7.w1.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 49489,
+      "packet_bytes": 5356
+    },
+    {
+      "label": "source",
+      "name": "layers.19.ffn.experts.7.w2.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 47537,
+      "packet_bytes": 2370
+    },
+    {
+      "label": "source",
+      "name": "layers.19.ffn.experts.7.w3.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 48073,
+      "packet_bytes": 3922
+    },
+    {
+      "label": "source",
+      "name": "layers.39.ffn.experts.23.w1.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46569,
+      "packet_bytes": 2901
+    },
+    {
+      "label": "source",
+      "name": "layers.39.ffn.experts.23.w2.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 47233,
+      "packet_bytes": 2750
+    },
+    {
+      "label": "source",
+      "name": "layers.39.ffn.experts.23.w3.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46729,
+      "packet_bytes": 2948
+    },
+    {
+      "label": "validation",
+      "name": "layers.10.ffn.experts.11.w1.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 48821,
+      "packet_bytes": 4069
+    },
+    {
+      "label": "validation",
+      "name": "layers.10.ffn.experts.11.w2.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 47693,
+      "packet_bytes": 2375
+    },
+    {
+      "label": "validation",
+      "name": "layers.10.ffn.experts.11.w3.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 47837,
+      "packet_bytes": 3040
+    },
+    {
+      "label": "validation",
+      "name": "layers.30.ffn.experts.17.w1.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46917,
+      "packet_bytes": 2297
+    },
+    {
+      "label": "validation",
+      "name": "layers.30.ffn.experts.17.w2.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46833,
+      "packet_bytes": 2333
+    },
+    {
+      "label": "validation",
+      "name": "layers.30.ffn.experts.17.w3.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46621,
+      "packet_bytes": 2259
+    },
+    {
+      "label": "validation",
+      "name": "layers.38.ffn.experts.29.w1.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46541,
+      "packet_bytes": 2687
+    },
+    {
+      "label": "validation",
+      "name": "layers.38.ffn.experts.29.w2.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46513,
+      "packet_bytes": 2456
+    },
+    {
+      "label": "validation",
+      "name": "layers.38.ffn.experts.29.w3.weight",
+      "code_bytes": 5898240,
+      "scale_bytes": 368640,
+      "one_bit_bytes": 46517,
+      "packet_bytes": 2530
+    }
+  ]
+}

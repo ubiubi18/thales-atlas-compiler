@@ -58,6 +58,44 @@ See the [INT8](vnni-int8.json) and [INT16](vnni-int16.json) timings and errors.
 The speed ratios use `median_paired_sweep_speedup`.
 [Original results](original.json) and the [earlier rerun](rerun.json) remain available.
 
+## Lossless storage
+
+Both rANS benchmarks verify every sampled byte. Run from the repository root
+with the environment above. The scale test uses both expert samples and SSSE3.
+The Engram test downloads 104 MB of [pinned ranges](engram_ranges.json).
+
+```sh
+.venv/bin/python reproduce/fetch_sample.py scale-sample
+.venv/bin/python reproduce/fetch_sample.py scale-sample --validation
+.venv/bin/python reproduce/scale.py . scale-sample > scale-run.json
+.venv/bin/python -m pip install zstandard==0.25.0
+.venv/bin/python reproduce/engram.py engram-sample --fetch > engram-run.json
+```
+
+**[MXFP4](scale.json)** — The sum of squared FP4 levels selects a scale
+distribution per 32 weights. Across 18 matrices, 6,635,520 scale bytes
+became 54,657 including tables and exceptions. One-bit flags with exceptions
+used 856,890 bytes. The 106,168,320 code bytes stay unchanged. Decoding
+the scales alone took 55.91 ms.
+
+**[Engram](engram.json)** — Each of 48 heads contributes 8,192 rows.
+The first half trains layer-specific frequencies. Each 4 KiB page indexes
+19 independent rows. Only 162 rows needed overflow. The packed sample used
+84,813,738 bytes including metadata, versus 84,035,316 for Zstd level 3
+without a row index. Extrapolating overflow gives 165.64 GB for both tables
+(original 202.76 GB).
+
+| In-memory access to 48 rows | CPU time |
+| --- | ---: |
+| Raw copy | 1.24 µs |
+| Sequential decode | 93.72 µs |
+| Four interleaved decoders | 68.38 µs |
+
+One EPYC 9V45 thread, GCC 14.2, two warmups and 20 timed trials.
+Engram times sum the two layer medians. Each trial averages 512 groups of
+24 random rows per layer. Mode order is shuffled. File-backed verification
+runs separately. Timings exclude storage I/O, dequantization and inference.
+
 ## Weight error
 
 The full run with `--sample` reports `weight_error` for 106,168,320 decoded MXFP4 weights.
