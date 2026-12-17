@@ -1,7 +1,7 @@
 # Reproduce the Thales Atlas results
 
-The full run needs x86-64 Linux, Python 3.12, a C++17 compiler and
-AVX-512 F, BW and VNNI. The reference machine
+The main suite needs x86-64 Linux, Python 3.12, a C++17 compiler and
+AVX-512 F, BW and VNNI. Its reference machine
 used one AMD EPYC 9V74 thread and GCC 14.2.0.
 
 ```sh
@@ -71,3 +71,45 @@ scale that covers the largest pair norm (atlas) or absolute weight (INT4).
 
 The narrower grid limits how much either format can clip outliers.
 The reference is decoded FP4. Full-precision error and model perplexity remain unknown.
+
+## Adaptive atlas
+
+Use the same sample and environment. Omit `--time` to skip the AVX-512 BW/VBMI benchmark.
+
+```sh
+.venv/bin/python reproduce/adaptive.py . sample --time > adaptive-run.json
+```
+
+Train on two layers and test the other one, rotating through all three.
+The encoder fits one scale per test matrix. The shared 1 KiB table per fold stores
+128 pairs. The high bit flips both signs. Eight axis magnitudes, seven diagonal
+magnitudes and 24 other pairs expand by symmetry to 253 distinct vectors including zero.
+
+| Format | Pooled relative weight error | Median time for nine projections |
+| --- | ---: | ---: |
+| Fixed atlas | 12.21% | 2.09 ms |
+| Symmetric INT4 | 8.17% | 2.22 ms |
+| Learned 16-level scalar | 4.35% | 2.22 ms |
+| Adaptive atlas | 2.55% | 1.81 ms |
+
+The [timings](adaptive.json) pool three 180-sweep runs on separate logical CPUs,
+one thread at a time on an AMD EPYC 9V45. Each sweep uses fresh simulated inputs.
+Timing includes projection tables and output reordering. Fitting and packing are offline.
+The adaptive kernel won 526/540 sweeps against the repo's INT4 control.
+
+### Exact reconstruction
+
+The adaptive table matches 95.67% of pairs. For the rest, three spare codes flag
+one- or two-byte corrections. The decoder verifies all 106,168,320 FP32 values
+bit for bit against the repo's MXFP4 decoder, which maps both signed zeros to +0.
+This tests decoded weights only. The original FP4 codes and scale bytes can differ.
+
+| Storage across all folds | Bytes |
+| --- | ---: |
+| Original MXFP4 codes and scales | 56,401,920 |
+| Adaptive with corrections | 55,390,067 |
+| Adaptive without corrections | 53,087,268 |
+| Original codes and scales compressed separately with zlib | 52,439,999 |
+
+Counts include tables and stream metadata, excluding common tensor shapes and file headers.
+Only the uncorrected adaptive mode was timed. The corrected stream and zlib are storage tests.
