@@ -113,3 +113,45 @@ This tests decoded weights only. The original FP4 codes and scale bytes can diff
 
 Counts include tables and stream metadata, excluding common tensor shapes and file headers.
 Only the uncorrected adaptive mode was timed. The corrected stream and zlib are storage tests.
+
+## Sparse refinement
+
+Keep the first atlas code and encode the remaining difference with a second code at
+half scale. This leaves 436 of 53,084,160 pairs unmatched. For exact weights, store
+those pairs as literals. The first pass is unchanged.
+
+```sh
+OPENBLAS_NUM_THREADS=1 .venv/bin/python -B reproduce/refine.py . sample --time > refine-run.json
+```
+
+Timing requires AVX-512 BW, VL, VBMI and VNNI. Omit `--time` to check storage and
+reconstruction only. The loader groups corrections by output row. Each frequent
+correction uses 13 bits for the input index and 3 bits for the coefficient.
+The kernel skips zeros and handles rare coefficients separately.
+
+| Nine projections | Median CPU time | Relative output error |
+| --- | ---: | ---: |
+| Base atlas | 2.03 ms | 2.578% |
+| Two full atlas passes | 4.25 ms | 0.342% |
+| Base + sparse half-scale corrections | 2.95 ms | 0.342% |
+| Base + sparse corrections including literals | 2.95 ms | 0.0000815% |
+| Native FP4 lookup | 2.69 ms | 0.0000224% |
+| Native FP4 with INT16 VNNI | 2.11 ms | 0.00209% |
+
+Sparse half-scale refinement beat two full passes in 177/180 sweeps (median 1.43×).
+With the same inputs and base outputs already available, adding exact corrections
+took 0.91 ms (2.97× the throughput of FP4 recomputation). From scratch, native FP4
+won 160/180 sweeps. These are isolated projections with simulated inputs.
+
+The exact archive uses 54,137,608 bytes. Expanding the grouped zlib stream into
+sparse rows took a median 795 ms once in Python. The resulting weight buffers use
+57,885,456 bytes including the base, versus 56,401,920 for native MXFP4. These counts
+exclude temporary arrays and runtime overhead. All 106,168,320 decoded weights
+matched bit for bit. FP32 addition order affects the outputs.
+
+[Recorded timings](refine.json) pool three 60-sweep runs on separate logical CPUs
+of an EPYC 9V45, one thread at a time. Each run uses four warmups, fresh inputs
+per sweep and randomized order reversed on the next sweep. Timings include table
+construction and correction work after loading. Ratios are medians of paired
+times. Output error is pooled relative L2 over 45 Gaussian probes against FP64
+products of the decoded MXFP4 weights. Zero and ternary probes check both layouts.
