@@ -12,7 +12,42 @@ import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(sys.argv[1]).resolve()))
+import bench
 import fp4
+
+
+def weight_error(samples):
+    """Requantize decoded MXFP4 pairs with one fitted scale per matrix and format."""
+    errors = {grid: {'atlas': {}, 'int4': {}} for grid in ('40-100', '1-100')}
+    energy = 0.0
+    size = 0
+    for name, codes, scales in samples:
+        # A scale byte and a packed pair determine both weights. Fit on their histogram.
+        ids = (scales.astype('u2')[:, :, None] << 8) | codes.reshape(*scales.shape, 16)
+        histogram = np.bincount(ids.ravel())
+        keys = np.flatnonzero(histogram)
+        counts = histogram[keys]
+        assert counts.sum() == codes.size
+        levels = np.stack([fp4.E2M1[keys & 15], fp4.E2M1[(keys >> 4) & 15]], axis=1)
+        pairs = np.ldexp(levels, (keys[:, None] >> 8) - 127)
+        original = pairs.astype('f8')
+        energy += float((counts[:, None] * original**2).sum())
+        size += 2 * codes.size
+        for grid, start in [('40-100', 40), ('1-100', 1)]:
+            for kind in ('atlas', 'int4'):
+                _, _, decoded = bench.fit_pairs(pairs, kind == 'atlas', range(start, 101), counts)
+                diff = decoded - original
+                errors[grid][kind][name] = float((counts[:, None] * diff**2).sum())
+    summary = {}
+    for grid, formats in errors.items():
+        summary[grid] = {}
+        for kind, by_matrix in formats.items():
+            total = sum(by_matrix.values())
+            summary[grid][kind] = dict(mse=total / size, relative_l2=(total / energy)**.5)
+        summary[grid]['atlas_wins'] = sum(formats['atlas'][k] < formats['int4'][k]
+                                          for k in formats['atlas'])
+    return dict(weights=size, reference_energy=energy, squared_errors=errors, summary=summary)
+
 
 if not __debug__:
     raise RuntimeError("Enable assertions")
@@ -64,4 +99,5 @@ with tempfile.TemporaryDirectory() as td:
             for args in batch:
                 project(*args)
             trial[key].append((time.thread_time_ns()-t)/1e6)
-    print(json.dumps(dict(metadata=meta,rows=reports,sweeps_ms=trial),indent=2))
+    print(json.dumps(dict(metadata=meta,rows=reports,sweeps_ms=trial,
+                          weight_error=weight_error(samples)),indent=2))

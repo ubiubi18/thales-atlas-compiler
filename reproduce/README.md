@@ -37,11 +37,37 @@ using CPU time and excluding repacking. Values above 1 mean faster.
 | FP4 lookup vs tiled decode | 1.11× | 35 sweeps of nine matrices with fixed random inputs, bitwise checks on 45 projections |
 | VNNI vs FP4 lookup | INT8 1.88×, INT16 1.78× | 60 paired sweeps per mode with fresh inputs |
 | VNNI relative L2 error | INT8 0.535%, INT16 0.00207% | 100 × sqrt(total squared error / total reference energy) over 45 separate projections |
+| Two INT16 inputs together vs separately | 1.22× | 174 wins in 180 paired sweeps, 3,240 output vectors matched bit for bit |
 
-The FP4 comparisons use simulated activations and separate kernels from the
-geometric atlas. They measure individual projections. Model quality and
-tokens per second remain untested.
+The AVX-512 atlas kernel uses one FP32 lookup and a magnitude multiply per pair.
+The symmetric INT4 control uses two FP32 lookups and an add. Both timings
+include table construction. Production INT4 dot-product kernels, Q4_0 and NF4
+remain untested.
+
+The FP4 comparisons use simulated activations and separate kernels from the atlas.
+For two inputs, `project_pair16` either calls the single-input kernel twice or
+decodes each weight once for both inputs. Both paths use one Python call per matrix
+and include activation quantization. The speedup measures throughput for two ready
+inputs to the same matrix. Routing, queueing and full-model generation are outside the test.
+
+The last command above reports `pair16` after four warmups and 60 timed sweeps.
+The [recorded result](pair16.json) pools the paired ratios from three runs,
+each pinned to a different logical CPU on the same host.
 
 See the [INT8](vnni-int8.json) and [INT16](vnni-int16.json) timings and errors.
 The speed ratios use `median_paired_sweep_speedup`.
 [Original results](original.json) and the [earlier rerun](rerun.json) remain available.
+
+## Weight error
+
+The full run with `--sample` reports `weight_error` for 106,168,320 decoded MXFP4 weights.
+Each format uses one FP32 scale per matrix. We test integer percentages of the
+scale that covers the largest pair norm (atlas) or absolute weight (INT4).
+
+| Scale search | Atlas relative L2 | INT4 relative L2 | Matrices with lower atlas MSE |
+| --- | ---: | ---: | ---: |
+| 40–100% (classifier grid) | 12.90% | 15.89% | 3/9 |
+| 1–100% | 12.21% | 8.17% | 0/9 |
+
+The narrower grid limits how much either format can clip outliers.
+The reference is decoded FP4. Full-precision error and model perplexity remain unknown.

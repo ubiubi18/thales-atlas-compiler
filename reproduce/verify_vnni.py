@@ -37,7 +37,7 @@ def prepare(w,s,lookup,dot):
     x = np.empty(groups*32,dtype='f4')
     factors = s.T.copy()
     np.testing.assert_array_equal(factors.T,s)
-    buffers, calls = [], {}
+    buffers, calls = {}, {}
     for label, fn in [('lookup',lookup),(DOT,dot)]:
         start = time.perf_counter_ns()
         if label == 'lookup':
@@ -51,7 +51,7 @@ def prepare(w,s,lookup,dot):
         y = np.empty(rows,dtype='f4')
         args = (tile.ctypes.data,factors.ctypes.data,x.ctypes.data,y.ctypes.data,rows,groups)
         calls[label] = (fn, ((1 if label=='lookup' else MODE),)+args, y, pack_ms)
-        buffers.append(tile)
+        buffers[label] = tile
     return x,calls,(buffers,factors)
 
 
@@ -120,6 +120,16 @@ def main(tmp):
     exps = np.full((64,2),127,dtype='u1')
     exps[0]=0
     test(probe,exps,lib.project,dot,np.random.default_rng(42),True)
+    if BITS == 16:
+        # A zero vector and a nonzero vector require separate activation scales.
+        pair = np.stack([np.zeros_like(x), x])
+        packed, factors = hold
+        out = np.full((2, len(codes)), np.nan, dtype='f4')
+        lib.project_pair16(1, packed[DOT].ctypes.data, factors.ctypes.data, pair.ctypes.data,
+                           out.ctypes.data, len(codes), 1)
+        for vector, actual in zip(pair, out):
+            expected = fp4.reference_vnni(codes, scales, vector, 16)
+            np.testing.assert_array_equal(actual.view('u4'), expected.view('u4'))
     data = {}
     rng = np.random.default_rng(20261216)
     for layer,expert in [(0,0),(19,7),(39,23)]:
@@ -171,8 +181,12 @@ def main(tmp):
     result[f'{DOT}_sweep_wins'] = int((a > b).sum())
     for key in sweeps:
         result[f'median_{key}_code_repack_ms'] = median(v['code_reorder_ms'][key] for v in data.values())
-    print(json.dumps(dict(metadata=meta,results=result,sweeps_ms=sweeps,
-                          vector_errors={k:v["errors"] for k,v in data.items()}),indent=2))
+    report = dict(metadata=meta, results=result, sweeps_ms=sweeps,
+                  vector_errors={k:v["errors"] for k,v in data.items()})
+    if BITS == 16:
+        matrices = [(tiles[DOT], factors) for _, _, (tiles, factors) in cases]
+        report['pair16'] = fp4.benchmark_pair16(lib, matrices, 60)
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

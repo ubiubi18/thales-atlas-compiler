@@ -45,6 +45,8 @@ def main():
     if opts.sample:
         fp4 = run(HERE / "check_fp4.py", repo, opts.sample)
         data["fp4_ms"] = fp4["sweeps_ms"]
+        data["weight_error"] = fp4["weight_error"]
+        summary["requantization_vs_decoded_mxfp4"] = fp4["weight_error"]["summary"]
         summary["lookup_vs_tiled_decode"] = ratio([data["fp4_ms"]], "tiled_decode", "tiled_lookup")
         summary["bit_exact_projections_checked"] = sum(row["vectors_checked"] for row in fp4["rows"])
     if opts.vnni:
@@ -55,6 +57,9 @@ def main():
         summary["vnni_activation_bits"] = bits
         summary["vnni_vs_lookup"] = ratio([data["vnni_ms"]], "lookup", f"dot{bits}")
         summary["pooled_relative_l2_percent"] = 100 * vnni["results"]["pooled_relative_output_l2"]
+        if bits == 16:
+            data["pair16"] = vnni["pair16"]
+            summary["shared_vs_separate_int16"] = vnni["pair16"]["median_paired_speedup"]
     print(json.dumps(data, indent=2))
 
 
