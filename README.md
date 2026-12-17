@@ -47,6 +47,9 @@ The reconstructed weight pair is $s q d_k$.
 
 </details>
 
+> **Research prototype.** Timings depend on the CPU and workload. These
+> benchmarks alone cannot establish full-model speed or accuracy.
+
 ## Run the benchmarks
 
 Requires Python 3.12 and a C++17 compiler on little-endian Linux.
@@ -82,3 +85,15 @@ Requires AVX-512 BW and VNNI. This mode keeps the FP4 weights and rounds
 each group of 32 input activations to INT8. The result is approximate.
 The JSON reports speedup and relative L2 output error against FP32 activation
 lookup. Timing includes activation quantization. One-time repacking is separate.
+
+## License
+
+The [MIT License](LICENSE) applies to all original contributions by
+`ubiubi18`, including the code, documentation, diagram and any rights
+`ubiubi18` holds in `weights.npz`. Third-party libraries, datasets and
+model checkpoints retain their own licenses.
+
+The five classifiers in `weights.npz` were trained using scikit-learn’s
+`load_digits` subset of [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49)
+by E. Alpaydin and C. Kaynak (1998), UCI Machine Learning Repository
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
