@@ -1,8 +1,9 @@
-"""python -B verify_vnni.py REPO SAMPLE_DIR
+"""python -B verify_vnni.py REPO SAMPLE_DIR [int8|int16]
 
-Compare integrated project modes 1 and 3. Use signed, doubled FP4 weights
+Compare FP4 lookup with INT8 or INT16 VNNI. Use signed, doubled FP4 weights
 for an independent dot-product reference. No extra libraries are compiled.
 """
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -12,30 +13,23 @@ import tempfile
 import time
 import numpy as np
 
-if len(sys.argv)!=3 or not __debug__:
-    raise SystemExit(__doc__)
-repo = Path(sys.argv[1]).resolve()
-samples = Path(sys.argv[2])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('repository', type=Path)
+parser.add_argument('samples', type=Path)
+parser.add_argument('precision', nargs='?', choices=('int8', 'int16'), default='int8')
+opts = parser.parse_args()
+if not __debug__:
+    parser.error('Enable assertions')
+repo = opts.repository.resolve()
+samples = opts.samples
 sys.path.insert(0,str(repo))
 sys.dont_write_bytecode = True
 import fp4
 
-LUT = np.array([0,1,2,3,4,6,8,12,0,-1,-2,-3,-4,-6,-8,-12],dtype='i4')
-
-
-def reference8(w,s,x):
-    """Integer oracle using signed doubled weights, no zero-point correction."""
-    out = np.zeros(len(w),dtype='f4')
-    scale = np.ldexp(np.ones_like(s,dtype='f4'),s.astype('i2')-127)
-    for g,act in enumerate(x.reshape(-1,32)):
-        step = np.max(np.abs(act))/np.float32(127)
-        if not step:
-            step = np.float32(1)
-        q = np.rint(act/step).astype('i4')
-        b = w[:,g*16:(g+1)*16]
-        dots = LUT[b&15]@q[::2] + LUT[b>>4]@q[1::2]
-        out += (dots.astype('f4')*(step*np.float32(.5)))*scale[:,g]
-    return out
+BITS = 16 if opts.precision == 'int16' else 8
+DOT = f'dot{BITS}'
+MODE = 4 if BITS == 16 else 3
+LIMIT = (1 << (BITS - 1)) - 1
 
 
 def prepare(w,s,lookup,dot):
@@ -44,7 +38,7 @@ def prepare(w,s,lookup,dot):
     factors = s.T.copy()
     np.testing.assert_array_equal(factors.T,s)
     buffers, calls = [], {}
-    for label, fn in [('lookup',lookup),('dot8',dot)]:
+    for label, fn in [('lookup',lookup),(DOT,dot)]:
         start = time.perf_counter_ns()
         if label == 'lookup':
             tile = w.reshape(rows//64,64,groups,16).transpose(2,0,3,1).copy()
@@ -56,7 +50,7 @@ def prepare(w,s,lookup,dot):
         np.testing.assert_array_equal(inverse.reshape(w.shape),w)
         y = np.empty(rows,dtype='f4')
         args = (tile.ctypes.data,factors.ctypes.data,x.ctypes.data,y.ctypes.data,rows,groups)
-        calls[label] = (fn, ((1 if label=='lookup' else 3),)+args, y, pack_ms)
+        calls[label] = (fn, ((1 if label=='lookup' else MODE),)+args, y, pack_ms)
         buffers.append(tile)
     return x,calls,(buffers,factors)
 
@@ -72,10 +66,10 @@ def test(w,s,lookup,dot,rng,probe=False):
             if i==0: x.fill(0)
             if i==1: x[::2]=0
             if i==2: x[1::2]=0
-            if i==3: x[:32]=np.linspace(-127,127,32)
+            if i==3: x[:32]=np.linspace(-LIMIT,LIMIT,32)
             if i==4: x[:32]=0
         ref = fp4.reference(w,s,x)
-        qref = reference8(w,s,x)
+        qref = fp4.reference_vnni(w,s,x,BITS)
         for key,(fn,args,y,_) in calls.items():
             y.fill(np.nan)
             fn(*args)
@@ -103,8 +97,8 @@ def test(w,s,lookup,dot,rng,probe=False):
 def main(tmp):
     lib, meta = fp4.build(tmp)
     assert lib.has_direct()
-    if hasattr(lib, "has_vnni"):
-        assert lib.has_vnni(), "VNNI unavailable"
+    assert lib.has_vnni(), 'VNNI unavailable'
+    meta['activation_bits'] = BITS
     dot = lib.project
     checks = {name:digest for part in json.loads(Path(__file__).with_name('source.json').read_text())
               for name,digest in part['sha256'].items()}
@@ -115,12 +109,12 @@ def main(tmp):
     scales = np.full((256,1),127,dtype='u1')
     x,calls,hold = prepare(codes,scales,lib.project,dot)
     for act in (np.eye(32,dtype='f4')[0],np.eye(32,dtype='f4')[1],
-                np.resize(np.array([127.,-127.,0.5,-0.5,1.5,-1.5],dtype='f4'),32)):
+                np.resize(np.array([LIMIT,-LIMIT,0.5,-0.5,1.5,-1.5],dtype='f4'),32)):
         x[:] = act
         for key,(fn,args,y,_) in calls.items():
             y.fill(np.nan)
             fn(*args)
-            expected = fp4.reference(codes,scales,x) if key=='lookup' else reference8(codes,scales,x)
+            expected = fp4.reference(codes,scales,x) if key=='lookup' else fp4.reference_vnni(codes,scales,x,BITS)
             np.testing.assert_array_equal(y.view('u4'),expected.view('u4'))
     probe = np.tile(np.arange(256,dtype='u1'),8).reshape(64,32)
     exps = np.full((64,2),127,dtype='u1')
@@ -135,15 +129,18 @@ def main(tmp):
             assert hashlib.sha256(w).hexdigest()==checks[key]
             assert hashlib.sha256(s).hexdigest()==checks[key[:-6]+"scale"]
             data[key] = test(w,s,lib.project,dot,rng)
-    lookup,dot8 = [np.array([v['times_ms'][k] for v in data.values()]) for k in ('lookup','dot8')]
+    lookup,quantized = [np.array([v['times_ms'][k] for v in data.values()]) for k in ('lookup',DOT)]
     energy,err = [sum(e[k] for v in data.values() for e in v['errors']) for k in ('ref_energy','squared_error')]
     assert len(data)==9 and lookup.size==45
-    result = dict(verified_tensors=len(checks),verified_byte_codes=len(codes),lookup_ms=float(np.median(lookup)),dot8_ms=float(np.median(dot8)),
-                  median_paired_speedup=float(np.median(lookup/dot8)),dot8_wins=int((dot8<lookup).sum()),
-                  n_pairs=lookup.size,pooled_relative_output_l2=(err/energy)**.5)
+    result = dict(verified_tensors=len(checks), verified_byte_codes=len(codes),
+                  lookup_ms=float(np.median(lookup)),
+                  median_paired_speedup=float(np.median(lookup/quantized)),
+                  n_pairs=lookup.size, pooled_relative_output_l2=(err/energy)**.5)
+    result[f'{DOT}_ms'] = float(np.median(quantized))
+    result[f'{DOT}_wins'] = int((quantized < lookup).sum())
     # Keep both layouts resident and rotate through the nine complete projections.
     # Change activation inputs before each paired sweep, outside the timed section.
-    sweeps = {key:[] for key in ('lookup','dot8')}
+    sweeps = {key:[] for key in ('lookup',DOT)}
     cases = []
     rng = np.random.default_rng(1284)
     for name in data:
@@ -152,7 +149,7 @@ def main(tmp):
         rng.standard_normal(out=x,dtype='f4')
         for key,(fn,args,y,_) in calls.items():
             fn(*args)
-            expected = fp4.reference(w,s,x) if key=='lookup' else reference8(w,s,x)
+            expected = fp4.reference(w,s,x) if key=='lookup' else fp4.reference_vnni(w,s,x,BITS)
             np.testing.assert_array_equal(y.view('u4'),expected.view('u4'))
         cases.append((x,calls,hold))
     order = list(sweeps)
@@ -167,12 +164,13 @@ def main(tmp):
             for fn,args in batch:
                 fn(*args)
             sweeps[key].append((time.thread_time_ns()-start)/1e6)
-    a,b = [np.asarray(sweeps[k]) for k in ('lookup','dot8')]
-    result.update(sweep_lookup_ms=median(a),sweep_dot8_ms=median(b),
-                  median_paired_sweep_speedup=float(np.median(a/b)),
-                  dot8_sweep_wins=int((a>b).sum()),n_sweeps=len(a))
-    result.update(median_lookup_code_repack_ms=median(v["code_reorder_ms"]["lookup"] for v in data.values()),
-                  median_dot8_code_repack_ms=median(v["code_reorder_ms"]["dot8"] for v in data.values()))
+    a,b = [np.asarray(sweeps[k]) for k in ('lookup',DOT)]
+    result.update(sweep_lookup_ms=median(a), median_paired_sweep_speedup=float(np.median(a/b)),
+                  n_sweeps=len(a))
+    result[f'sweep_{DOT}_ms'] = median(b)
+    result[f'{DOT}_sweep_wins'] = int((a > b).sum())
+    for key in sweeps:
+        result[f'median_{key}_code_repack_ms'] = median(v['code_reorder_ms'][key] for v in data.values())
     print(json.dumps(dict(metadata=meta,results=result,sweeps_ms=sweeps,
                           vector_errors={k:v["errors"] for k,v in data.items()}),indent=2))
 

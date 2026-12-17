@@ -26,7 +26,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", type=Path, help="Thales Atlas Compiler checkout")
     parser.add_argument("--sample", type=Path, help="Include nine DeepSeek matrices from this directory")
-    parser.add_argument("--vnni", action="store_true", help="Include AVX-512 BW/VNNI run with --sample")
+    parser.add_argument("--vnni", nargs="?", const="int8", choices=("int8", "int16"),
+                        help="Include VNNI with INT8 (default) or INT16 activations and --sample")
     opts = parser.parse_args()
     if not __debug__ or (opts.vnni and not opts.sample):
         parser.error("Enable assertions and supply --sample when using --vnni")
@@ -47,10 +48,12 @@ def main():
         summary["lookup_vs_tiled_decode"] = ratio([data["fp4_ms"]], "tiled_decode", "tiled_lookup")
         summary["bit_exact_projections_checked"] = sum(row["vectors_checked"] for row in fp4["rows"])
     if opts.vnni:
-        vnni = run(HERE / "verify_vnni.py", repo, opts.sample)
+        vnni = run(HERE / "verify_vnni.py", repo, opts.sample, opts.vnni)
+        bits = vnni["metadata"]["activation_bits"]
         data["vnni_ms"] = vnni["sweeps_ms"]
         data["vector_errors"] = vnni["vector_errors"]
-        summary["vnni_vs_lookup"] = ratio([data["vnni_ms"]], "lookup", "dot8")
+        summary["vnni_activation_bits"] = bits
+        summary["vnni_vs_lookup"] = ratio([data["vnni_ms"]], "lookup", f"dot{bits}")
         summary["pooled_relative_l2_percent"] = 100 * vnni["results"]["pooled_relative_output_l2"]
     print(json.dumps(data, indent=2))
 
