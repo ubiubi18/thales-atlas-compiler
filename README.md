@@ -6,11 +6,6 @@ CPU benchmarks for 4-bit neural network inference.
 scales and the shared table. Reading fewer bytes and reusing dot products can
 speed up inference.
 
-## Research disclaimer
-
-Experimental results depend on hardware and workload. Full-model speed,
-quality, peak RAM and native ARM performance still need to be tested.
-
 ## How two outputs reuse one result
 
 ![Thales circle, packed byte 0xD1 and a shared lookup giving 13 × 3 = 39.](thales.svg)
@@ -86,6 +81,12 @@ Both scripts accept `--portable` to disable AVX-512 intrinsics.
 Requires AVX-512 BW and VNNI. This mode keeps FP4 weights intact and rounds
 activations to INT8. JSON reports speedup, relative L2 output error and
 repacking time.
+
+## Research disclaimer
+
+Experimental results depend on hardware and workload. Full-model speed,
+quality, peak RAM and native ARM performance still need to be tested.
+
 
 ## License
 
