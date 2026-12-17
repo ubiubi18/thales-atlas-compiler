@@ -57,10 +57,16 @@ Across nine DeepSeek matrices, **95.67% of pairs matched exactly**.
 | Mode | Relative weight error | Result |
 | --- | ---: | --- |
 | One byte per pair | 2.55% | 1.22× the repo’s INT4 lookup speed on EPYC 9V45 with AVX-512 VBMI |
-| With corrections | 0% | 1.79% smaller than MXFP4 including scales, speed untested |
+| Literal corrections | 0% | 1.79% smaller than MXFP4 including scales, speed untested |
+| Half-scale refinement | 0.276% | 1.43× the throughput of two full atlas passes |
+| Refinement + 436 exceptions | 0% | 4.01% smaller archive, 2.63% larger weight buffers than MXFP4 |
 
 Each layer was held out when fitting its table. The [experiment](reproduce/#adaptive-atlas)
 compares against decoded MXFP4 and counts table storage.
+
+[Sparse refinement](reproduce/#sparse-refinement) took **0.91 ms** given the same inputs
+and saved base outputs. From scratch, native FP4 was faster (2.69 vs 2.95 ms for nine
+projections). Exact weights still allow small FP32 rounding differences in outputs.
 
 ### Native FP4 benchmarks
 
