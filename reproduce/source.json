@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00003-of-00048.safetensors",
+    "etag": "\"02ad54b020610418dd4ebcd634da2cab6372c7d079725b3dd37ac78d3419869f\"",
+    "sha256": {
+      "layers.0.ffn.experts.0.w1.scale": "2a1819c47f8ac8838d25f05c213377d87eff97deb0655bd73d90e7031a4e2942",
+      "layers.0.ffn.experts.0.w2.scale": "494750f635f3556c92ca7db6e37219113f20875a74245b2635be25eccea3e0ce",
+      "layers.0.ffn.experts.0.w3.scale": "7a70926424f963e799b6222818975cf7e5b12df5d180f40669ef4bca5846f852",
+      "layers.0.ffn.experts.0.w1.weight": "2705331f29b3390271162614bcb648752133d1fb1cf99006e083a5ae4244754d",
+      "layers.0.ffn.experts.0.w2.weight": "4876a5ac180aad5d6a83057a378d26843512dae7c9e8e6741f3b977f459207ef",
+      "layers.0.ffn.experts.0.w3.weight": "11ee277097b65e23ed159a906c09af0d9f0287aee44be6281d3b10522be74811"
+    }
+  },
+  {
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00022-of-00048.safetensors",
+    "etag": "\"eba50dc360ec1774e9fdd00e0750dc46cb2273b4149dd720db9c4050b9b23c81\"",
+    "sha256": {
+      "layers.19.ffn.experts.7.w1.scale": "e5ad8fcb8fe3c527a65f854f745d70aa5a8bd1d6179d9f4a30e600dd788a93b3",
+      "layers.19.ffn.experts.7.w2.scale": "f5e1cc3fc89c8518ac7b34bf15a16fda26276934e7fe5cc0ab6ab48dc81cb19b",
+      "layers.19.ffn.experts.7.w3.scale": "7434d40eb962c371ec0f2a020a497f5fb4d3e3f2d88c00290fbfbaf2aa6cc8b7",
+      "layers.19.ffn.experts.7.w1.weight": "ef363eb2870e8d1b36f00e92f492f1fc032f145d90840b4b1060dadfbc8edc6a",
+      "layers.19.ffn.experts.7.w2.weight": "09728a057ff828cd5dda2da1bb4656aa1961457f204b5212e62415655fa82395",
+      "layers.19.ffn.experts.7.w3.weight": "be410245f843b4e8fa37242b1003cd6cbe6b58895606b372f5f987c6fdb1d3ec"
+    }
+  },
+  {
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00042-of-00048.safetensors",
+    "etag": "\"a56fb9492bd83209e01e1b357a32b409e7267f8c89bb7f12c8fab3107640bb28\"",
+    "sha256": {
+      "layers.39.ffn.experts.23.w1.scale": "7533d135d5eb32d75d90692212ae87f56700b577eacb39767258133a3f4bdacb",
+      "layers.39.ffn.experts.23.w2.scale": "310ba18325abe90fd826bb6c84e47dad9240b5c6d8027929b3a36c0fa2109cf5",
+      "layers.39.ffn.experts.23.w3.scale": "5ba61e256c36c35322b8afa003f7cf8ce8049bc925a7e0d93f6967669a8ef7cf",
+      "layers.39.ffn.experts.23.w1.weight": "9656c97d0cc01df4f313d4ac9efc19b591bf0992562044e8a6ff14ffd0c1c4d2",
+      "layers.39.ffn.experts.23.w2.weight": "cbb6d35496d0c8db4e9565f55460c071661d07366b026ae4fece58b2b6f9e5b8",
+      "layers.39.ffn.experts.23.w3.weight": "d36b61d80c7011ecb433e4047ce35bc3655b88a5f39cbce8317de1a8da8f064c"
+    }
+  }
+]
