@@ -11,7 +11,7 @@ The adaptive atlas learns a 1 KiB table per matrix.
 | CPU benchmark | Measured result |
 | --- | --- |
 | [MXFP4 projections](reproduce/#matrix-specific-tables) | Two nine-matrix samples. Per-matrix tables matched 99.02% and 98.28% of pairs. With corrections, all decoded weights matched at 1.28× and 1.20× shared-atlas throughput. |
-| [MXFP4 storage](reproduce/#lossless-storage) | 18 matrices, original codes and scales preserved. 4.250 → 4.002 bits/weight (−5.83%). |
+| [MXFP4 storage](reproduce/#fp4-block-packets) | 4.250 → **3.723 bits/weight** on 18 full matrices, 3.732 on 40 held-out slices. All codes and scales recovered exactly. |
 | [Engram storage](reproduce/#lossless-storage) | 393,216 FP8 rows, byte-exact random access. 103.81 → 84.81 MB (−18.30%). |
 
 **Research only.** One EPYC 9V45 thread. Simulated activations.
