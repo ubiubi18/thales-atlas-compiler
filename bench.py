@@ -112,41 +112,51 @@ def matrices(w):
     return w[:4096].reshape(64, 64), w[4096:].reshape(64, 10)
 
 
+def fit_pairs(pairs, polar, percents, counts=None):
+    """Fit one scale per matrix. Repeated pairs may be passed once with their counts."""
+    if polar:
+        dots = pairs @ DIRS
+        index = dots.argmax(axis=-1)
+        unit = DIRS.T[index]
+        projection = dots.max(axis=-1, keepdims=True)
+        base = np.linalg.norm(pairs, axis=-1).max() / 15
+    else:
+        base = np.abs(pairs).max() / 7
+    best_error = float('inf')
+    for percent in percents:
+        scale = np.float32(base * np.float32(percent / 100))
+        if polar:
+            q = np.clip(np.rint(projection / scale), 0, 15)
+            recon = q * scale * unit
+            code = (q[..., 0].astype('u1') << 4) | index.astype('u1')
+        else:
+            q = np.clip(np.rint(pairs / scale), -7, 7)
+            recon = q * scale
+            packed = (q + 7).astype('u1')
+            code = packed[..., 0] | (packed[..., 1] << 4)
+        squared = np.square(recon - pairs)
+        if counts is not None:
+            squared = squared * counts[..., None]
+        error = squared.sum(dtype=np.float64)
+        if error < best_error:
+            best_error, chosen, packet = error, scale, code
+    lo, hi = packet & 15, packet >> 4
+    if polar:
+        decoded = hi[..., None].astype('f4') * chosen * DIRS.T[lo]
+    else:
+        decoded = (np.stack([lo, hi], axis=-1).astype('f4') - 7) * chosen
+    return chosen, packet, decoded
+
+
 def pack4(weights, polar, tune):
     """Fit on weights only. No examples, gradients, or changes to biases."""
     scales, codes, restored = [], [], []
     for m in matrices(weights):
         pairs = m.reshape(32, 2, -1).transpose(0, 2, 1).copy()
-        if polar:
-            dots = pairs @ DIRS
-            index = dots.argmax(axis=-1)
-            unit = DIRS.T[index]
-            projection = dots.max(axis=-1, keepdims=True)
-            base = np.linalg.norm(pairs, axis=-1).max() / 15
-        else:
-            base = np.abs(pairs).max() / 7
-        best_error = float('inf')
-        for percent in (range(40, 101) if tune else [100]):
-            scale = np.float32(base * np.float32(percent / 100))
-            if polar:
-                q = np.clip(np.rint(projection / scale), 0, 15)
-                recon = q * scale * unit
-                code = (q[..., 0].astype('u1') << 4) | index.astype('u1')
-            else:
-                q = np.clip(np.rint(pairs / scale), -7, 7)
-                recon = q * scale
-                packed = (q + 7).astype('u1')
-                code = packed[..., 0] | (packed[..., 1] << 4)
-            error = np.square(recon - pairs).sum(dtype=np.float64)
-            if error < best_error:
-                best_error, chosen, packet = error, scale, code
+        percents = range(40, 101) if tune else [100]
+        chosen, packet, decoded = fit_pairs(pairs, polar, percents)
         scales.append(chosen)
         codes.append(packet.tobytes())
-        lo, hi = packet & 15, packet >> 4
-        if polar:
-            decoded = hi[..., None].astype('f4') * chosen * DIRS.T[lo]
-        else:
-            decoded = (np.stack([lo, hi], axis=2).astype('f4') - 7) * chosen
         restored.append(decoded.transpose(0, 2, 1).reshape(m.shape))
     return struct.pack('<ff', *scales) + b''.join(codes), restored
 

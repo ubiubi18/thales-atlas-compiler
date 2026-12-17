@@ -173,48 +173,65 @@ static void vnni(const byte *codes, const byte *scales, const float *x, float *o
     }
 }
 
-// Same packed weights as INT8. Each signed word holds one activation.
+// Two inputs to the same matrix can share the weight loads and permutations.
+// Keep independent activation scales and accumulators for each input.
+template <int Batch>
 static void vnni16(const byte *codes, const byte *scales, const float *x, float *out, int rows,
                    int groups) {
     // Duplicate the table so the fifth VPERMW index bit has no effect.
     const __m512i table = _mm512_broadcast_i64x4(
         _mm256_setr_epi16(0, 1, 2, 3, 4, 6, 8, 12, 0, -1, -2, -3, -4, -6, -8, -12));
-    std::memset(out, 0, rows * sizeof(float));
+    std::memset(out, 0, Batch * rows * sizeof(float));
     for (int g = 0; g < groups; ++g, x += 32) {
-        float peak = 0;
-        for (int i = 0; i < 32; ++i)
-            peak = std::max(peak, std::fabs(x[i]));
-        const float step = std::max(peak / 32767.f, std::numeric_limits<float>::min());
-        const __m512 factor = _mm512_set1_ps(step * 0.5f);
-        __m512i inputs[4][4];
-        for (int k = 0; k < 4; ++k) {
-            // A 32-bit lane contains eight weights. Pair nibble i with nibble i+4.
-            for (int i = 0; i < 4; ++i) {
-                int16_t pair[2] = {static_cast<int16_t>(std::nearbyintf(x[8 * k + i] / step)),
-                                   static_cast<int16_t>(std::nearbyintf(x[8 * k + i + 4] / step))};
-                int32_t packed;
-                std::memcpy(&packed, pair, sizeof(packed));
-                inputs[k][i] = _mm512_set1_epi32(packed);
+        __m512 factor[Batch];
+        int32_t inputs[Batch][4][4];
+        for (int t = 0; t < Batch; ++t) {
+            const float *in = x + t * groups * 32;
+            float peak = 0;
+            for (int i = 0; i < 32; ++i)
+                peak = std::max(peak, std::fabs(in[i]));
+            const float step = std::max(peak / 32767.f, std::numeric_limits<float>::min());
+            factor[t] = _mm512_set1_ps(step * 0.5f);
+            for (int k = 0; k < 4; ++k) {
+                // A 32-bit lane contains eight weights. Pair nibble i with nibble i+4.
+                for (int i = 0; i < 4; ++i) {
+                    int16_t pair[2] = {static_cast<int16_t>(std::nearbyintf(in[8 * k + i] / step)),
+                                       static_cast<int16_t>(std::nearbyintf(in[8 * k + i + 4] / step))};
+                    std::memcpy(&inputs[t][k][i], pair, sizeof(pair));
+                }
             }
         }
         for (int j = 0; j < rows; j += 16, codes += 256, scales += 16) {
-            __m512i a = _mm512_setzero_si512(), b = a, c = a, d = a;
+            __m512i sums[Batch][4] = {};
             for (int k = 0; k < 4; ++k) {
                 const __m512i w = _mm512_loadu_si512(codes + 64 * k);
-                const __m512i w0 = _mm512_permutexvar_epi16(w, table);
-                const __m512i w1 = _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 4), table);
-                const __m512i w2 = _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 8), table);
-                const __m512i w3 = _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 12), table);
-                a = _mm512_dpwssd_epi32(a, w0, inputs[k][0]);
-                b = _mm512_dpwssd_epi32(b, w1, inputs[k][1]);
-                c = _mm512_dpwssd_epi32(c, w2, inputs[k][2]);
-                d = _mm512_dpwssd_epi32(d, w3, inputs[k][3]);
+                const __m512i weights[4] = {
+                    _mm512_permutexvar_epi16(w, table),
+                    _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 4), table),
+                    _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 8), table),
+                    _mm512_permutexvar_epi16(_mm512_srli_epi16(w, 12), table)};
+                for (int i = 0; i < 4; ++i)
+                    for (int t = 0; t < Batch; ++t)
+                        sums[t][i] = _mm512_dpwssd_epi32(sums[t][i], weights[i],
+                                                         _mm512_set1_epi32(inputs[t][k][i]));
             }
             // 32 * 12 * 32767 < 2^24, so conversion of the group sum to FP32 is exact.
-            __m512i sum = _mm512_add_epi32(_mm512_add_epi32(a, b), _mm512_add_epi32(c, d));
-            add_group(out + j, scales, sum, factor);
+            for (int t = 0; t < Batch; ++t) {
+                const __m512i *s = sums[t];
+                __m512i sum = _mm512_add_epi32(_mm512_add_epi32(s[0], s[1]),
+                                               _mm512_add_epi32(s[2], s[3]));
+                add_group(out + t * rows + j, scales, sum, factor[t]);
+            }
         }
     }
+}
+
+// Both paths cross the Python/C++ boundary once. x and out each hold two contiguous vectors.
+extern "C" void project_pair16(int shared, const byte *w, const byte *s, const float *x, float *out,
+                               int rows, int groups) {
+    if (shared) return vnni16<2>(w, s, x, out, rows, groups);
+    vnni16<1>(w, s, x, out, rows, groups);
+    vnni16<1>(w, s, x + 32 * groups, out + rows, rows, groups);
 }
 #else
 #define USE_FP4_VNNI 0
@@ -239,6 +256,6 @@ extern "C" void project(int mode, const byte *w, const byte *s, const float *x, 
 #endif
 #if USE_FP4_VNNI
     if (mode == 3) return vnni(w, s, x, out, rows, groups);
-    if (mode == 4) return vnni16(w, s, x, out, rows, groups);
+    if (mode == 4) return vnni16<1>(w, s, x, out, rows, groups);
 #endif
 }

@@ -31,6 +31,7 @@ $d=(2P_x-1,2P_y)$.
 
 The 5–12–13 triangle gives $d_1=(12/13,5/13)$. Swaps and sign changes give
 eight directions. Four axis directions and four diagonals complete the 128-byte atlas.
+The nearest direction can be off by 11.31° before magnitude rounding.
 
 </details>
 
@@ -43,12 +44,25 @@ Below 1× means slower.
 | --- | --- |
 | Atlas vs INT4, synthetic `--large` | 1.15× with AVX-512, **0.41×** with `--portable` |
 | Digit accuracy, five classifiers | Atlas 96.17%, INT4 96.56%, FP32 96.83% |
+
+AVX-512 timings include building both formats' activation tables. The INT4 control
+uses FP32 lookups and one scale per matrix. With a [wider scale search](reproduce/#weight-error),
+INT4 had lower weight error on all nine DeepSeek matrices (8.17% vs 12.21% pooled relative L2).
+
+### Native FP4 benchmarks
+
+These kernels keep DeepSeek's FP4 weights and bypass the geometric atlas.
+Tests use the same nine matrices, simulated inputs and one thread. Timings exclude repacking.
+
+| Comparison | Result |
+| --- | --- |
 | FP4 lookup vs tiled decode | 1.11×, bit-identical outputs |
 | VNNI with INT8 inputs vs FP4 lookup | 1.88×, 0.535% relative L2 output error |
 | VNNI with INT16 inputs vs FP4 lookup | 1.78×, 0.00207% relative L2 output error |
+| Two INT16 inputs together vs separately | **1.22×** throughput, bit-identical to separate INT16 calls |
 
-FP4 tests used nine DeepSeek expert matrices and simulated inputs.
-Both VNNI modes keep the original FP4 weights. Timings exclude one-time repacking.
+Two inputs to the same expert can share one pass over its weights.
+Each keeps its own scale and output.
 
 [Reproduce these results](reproduce/) with the benchmark scripts, sample downloader and recorded timings.
 
@@ -83,13 +97,12 @@ Both scripts accept `--portable` to disable AVX-512 intrinsics.
 ```
 
 Requires AVX-512 BW and VNNI. The default `--vnni` uses INT8 activations.
-INT16 reduces rounding error at a small speed cost.
+`--vnni int16` also benchmarks two inputs together.
 
 ## Research disclaimer
 
-Experimental results depend on hardware and workload. Full-model speed,
-quality, peak RAM and native ARM performance still need to be tested.
-
+Results depend on hardware and workload. Full-model speed, perplexity,
+peak RAM, DRAM saturation and native ARM performance remain untested.
 
 ## License
 

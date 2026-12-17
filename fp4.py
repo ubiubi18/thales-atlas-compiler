@@ -15,6 +15,8 @@ import time
 
 import numpy as np
 
+E2M1 = np.array([0, .5, 1, 1.5, 2, 3, 4, 6, 0, -.5, -1, -1.5, -2, -3, -4, -6], dtype='f4')
+
 
 def read_expert(model, requested):
     """Read only one raw DeepSeek expert matrix and its matching scale tensor."""
@@ -115,20 +117,20 @@ def build(tmp, portable=False):
     obj = ct.CDLL(str(lib))
     obj.project.argtypes = [ct.c_int] + [ct.c_void_p] * 4 + [ct.c_int] * 2
     obj.project.restype = None
+    if obj.has_vnni():
+        obj.project_pair16.argtypes = obj.project.argtypes
+        obj.project_pair16.restype = None
     compiler = subprocess.check_output([cxx, '--version'], text=True).splitlines()[0]
     return obj, dict(architecture=arch, compiler=compiler, flags=flags, avx512=bool(obj.has_direct()))
 
 
 def reference(w, s, x):
     # Independent row-major oracle, matching the precise pair, group, then row order.
-    base = np.array([0, 0.5, 1, 1.5, 2, 3, 4, 6], dtype='f4')
-    lut = np.r_[base, -base]
-    lut[8] = 0.0
     exp = np.ldexp(np.ones_like(s, dtype='f4'), s.astype('i2') - 127)
     ref = np.zeros(len(w), dtype='f4')
     for g, act in enumerate(x.reshape(-1, 32)):
         q = w[:, 16 * g : 16 * g + 16]
-        pairs = lut[q & 15] * act[::2] + lut[q >> 4] * act[1::2]
+        pairs = E2M1[q & 15] * act[::2] + E2M1[q >> 4] * act[1::2]
         group = np.cumsum(pairs, axis=1, dtype='f4')[:, -1]
         ref += group * exp[:, g]
     if not np.all(np.isfinite(ref)):
@@ -149,6 +151,48 @@ def reference_vnni(w, s, x, bits=8):
         dots = doubled[b & 15] @ q[::2] + doubled[b >> 4] @ q[1::2]
         out += (dots.astype('f4') * (step * np.float32(0.5))) * scale[:, g]
     return out
+
+
+def benchmark_pair16(obj, matrices, sweeps):
+    """Compare two separate INT16 projections with one pass over the same packed weights."""
+    rng = np.random.default_rng(20261217)
+    calls = {'separate': [], 'shared': []}
+    buffers = []
+    for codes, scales in matrices:
+        groups, rows = scales.shape
+        x = np.empty((2, groups * 32), dtype='f4')
+        y = np.empty((2, 2, rows), dtype='f4')
+        buffers.append((x, y))
+        for i, key in enumerate(calls):
+            calls[key].append((i, codes.ctypes.data, scales.ctypes.data, x.ctypes.data,
+                               y[i].ctypes.data, rows, groups))
+
+    fn = obj.project_pair16
+    times = {key: [] for key in calls}
+    order = list(calls)
+    for i in range(-4, sweeps):
+        for x, y in buffers:
+            rng.standard_normal(out=x, dtype='f4')
+            y.fill(np.nan)
+        if i % 2 == 0:
+            rng.shuffle(order)
+        for key in order if i % 2 == 0 else reversed(order):
+            batch = calls[key]
+            start = time.thread_time_ns()
+            for args in batch:
+                fn(*args)
+            elapsed = time.thread_time_ns() - start
+            if i >= 0:
+                times[key].append(elapsed / 1e6)
+        for _, y in buffers:
+            assert np.isfinite(y).all()
+            np.testing.assert_array_equal(y[0].view('u4'), y[1].view('u4'))
+
+    separate, shared = (np.asarray(times[key]) for key in ('separate', 'shared'))
+    return dict(matrices=len(buffers), sweeps=sweeps, sweeps_ms=times,
+                bit_exact_vectors=2 * sweeps * len(buffers),
+                median_paired_speedup=median(separate / shared),
+                shared_wins=int((shared < separate).sum()))
 
 
 def run(obj, w, s, nrounds, vnni=False):
@@ -248,6 +292,8 @@ def run(obj, w, s, nrounds, vnni=False):
                 a / b for a, b in zip(times['tiled_lookup'], times[vnni_name])
             ),
         )
+        if bits == 16:
+            report['pair16'] = benchmark_pair16(obj, [(packed, scales)], 60)
     return report
 
 
@@ -259,7 +305,7 @@ def main():
     backend.add_argument(
         '--vnni',
         nargs='?', const='int8', choices=('int8', 'int16'),
-        help='also time AVX-512 VNNI with INT8 (default) or INT16 activations',
+        help='time AVX-512 VNNI with INT8 (default) or INT16 (one and two inputs)',
     )
     backend.add_argument('--portable', action='store_true', help='Disable explicit AVX-512 kernels')
     opts = parser.parse_args()
