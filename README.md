@@ -10,11 +10,13 @@ The adaptive atlas learns a 1 KiB table per matrix.
 
 | CPU benchmark | Measured result |
 | --- | --- |
+| [Fused MXFP4 scales](reproduce/fused.md) | Six experts, simulated FP8 inputs. **5.05% smaller weight payload**. Median CPU time 5.823 → 5.703 ms vs interleaved native scales. Bit-identical outputs in 384 pairs. |
 | [MXFP4 projections](reproduce/#matrix-specific-tables) | Two nine-matrix samples. Per-matrix tables matched 99.02% and 98.28% of pairs. With corrections, all decoded weights matched at 1.28× and 1.20× shared-atlas throughput. |
 | [MXFP4 storage](reproduce/#fp4-block-packets) | 4.250 → **3.723 bits/weight** on 18 full matrices, 3.732 on 40 held-out slices. All codes and scales recovered exactly. |
 | [Engram storage](reproduce/#lossless-storage) | 393,216 FP8 rows, byte-exact random access. 103.81 → 84.81 MB (−18.30%). |
 
-**Research only.** One EPYC 9V45 thread. Simulated activations.
+**Research only.** Single-thread EPYC tests with simulated activations.
+Fused scales won 262/384 expert trials. Native scales were faster for INT8 VNNI.
 INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies. SSD latency, ARM,
 full-model speed and perplexity remain untested.
 
