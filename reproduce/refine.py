@@ -16,16 +16,16 @@ import numpy as np
 import adaptive as ad  # Shared command-line arguments, sample hashes, folds and code layout.
 
 
-def archive(base, second, ids):
+def archive(base, second, ids, marker=127):
     # Stable grouping clusters repeated corrections. Base codes determine the inverse.
     order = np.argsort(base.ravel(), kind="stable")
     compressed = zlib.compress(second.ravel()[order], 6)
     return (
-        struct.pack("<I", len(compressed)) + compressed + ids[second == 127].astype("<u2").tobytes()
+        struct.pack("<I", len(compressed)) + compressed + ids[second == marker].astype("<u2").tobytes()
     )
 
 
-def expand(base, packet, table, scale):
+def expand(base, packet, table, scale, marker=127):
     size = struct.unpack_from("<I", packet)[0]
     grouped = np.frombuffer(zlib.decompress(packet[4 : 4 + size]), "u1")
     second = np.empty_like(base)
@@ -34,7 +34,7 @@ def expand(base, packet, table, scale):
     pair, row = np.nonzero(second)
     code = second[pair, row]
     delta = table[code] * (scale * 0.5)
-    escape = code == 127
+    escape = code == marker
     raw = np.frombuffer(packet, "<u2", offset=4 + size)
     assert len(raw) == int(escape.sum())
     # A literal replaces the pair. Subtract the contribution already in the base.
@@ -68,12 +68,12 @@ def unpack_sparse(data, shape):
     return result
 
 
-def pack(c, table, stats):
+def pack(c, table, stats, marker=127):
     scale, first, old = ad.assign(c, table)
     x, h = c["x"], c["counts"]
     target = 2 * (x - old) / scale
     second = ((target[:, None] - table) ** 2).sum(2).argmin(1).astype("u1")
-    assert not (second == 127).any()
+    assert not (second == marker).any()
     refined = old + (0.5 * scale) * table[second]
     misses = (refined != x).any(1)
     stats["pairs"] += int(h.sum())
@@ -91,11 +91,11 @@ def pack(c, table, stats):
     half_codes = ad.code_plane(c, second)
     jobs["dense"] = np.frombuffer(np.float32(scale * 0.5).tobytes() + half_codes.tobytes(), "u1")
     for mode in ("half", "exact"):
-        plane = half_codes if mode == "half" else ad.code_plane(c, np.where(misses, 127, second))
-        packet = archive(base, plane, c["ids"].T)
+        plane = half_codes if mode == "half" else ad.code_plane(c, np.where(misses, marker, second))
+        packet = archive(base, plane, c["ids"].T, marker)
         stats[mode + "_archive_extra_bytes"] += len(packet)
         start = time.thread_time_ns()
-        data = expand(base, packet, table, scale)
+        data = expand(base, packet, table, scale, marker)
         stats[mode + "_setup_ms"] += (time.thread_time_ns() - start) / 1e6
         stats[mode + "_resident_extra_bytes"] += sum(a.nbytes for a in data)
         jobs[mode] = data
@@ -128,7 +128,7 @@ def build(tmp):
     return lib, native, meta
 
 
-def prepare(c, table, jobs, lib, native, calls, keep, rng, errors):
+def bind(c, table, jobs, lib, native, keep):
     def addr(a):
         assert a.flags.c_contiguous
         keep.append(a)
@@ -155,6 +155,13 @@ def prepare(c, table, jobs, lib, native, calls, keep, rng, errors):
             else w.reshape(rows // 16, 16, groups, 4, 4).transpose(2, 0, 3, 1, 4)
         )
         local[key] = (native.project, (mode, addr(tile.copy()), addr(s.T.copy()), *tail, groups))
+    return x, y, local
+
+
+def prepare(c, table, jobs, lib, native, calls, keep, rng, errors):
+    x, y, local = bind(c, table, jobs, lib, native, keep)
+    w, s = c["w"], c["s"]
+    rows = len(y)
     for key, call in local.items():
         calls.setdefault(key, []).append(call)
 

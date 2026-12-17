@@ -155,3 +155,79 @@ per sweep and randomized order reversed on the next sweep. Timings include table
 construction and correction work after loading. Ratios are medians of paired
 times. Output error is pooled relative L2 over 45 Gaussian probes against FP64
 products of the decoded MXFP4 weights. Zero and ternary probes check both layouts.
+
+## Matrix-specific tables
+
+After downloading the original sample above, add the [second sample](validation.json)
+to the same folder. It covers layer/expert pairs 10/11, 30/17 and 38/29 from
+the same revision. The loader checks all 36 hashes.
+
+```sh
+.venv/bin/python reproduce/fetch_sample.py sample --validation
+OPENBLAS_NUM_THREADS=1 .venv/bin/python -B reproduce/selective.py . sample --time > selective-run.json
+```
+
+Omit `--time` to verify just the weights and sizes. Timing has the same CPU
+requirements as [sparse refinement](#sparse-refinement).
+
+The original sample uses the three shared tables from the earlier folds.
+The second sample starts from one shared table trained on all nine original
+matrices. At packing time, each matrix uses its **own weights** to swap in
+frequent pairs. The encoder rejects a result if either misses or squared error
+increase. Slot 127 can now hold a pair. Code 128 flags literal corrections.
+
+| Per nine matrices | Original | Additional |
+| --- | ---: | ---: |
+| Missed pairs before → after | 2,298,707 → 520,269 | 2,069,340 → 915,191 |
+| Exact archive, bytes | 53,610,164 | 53,789,293 |
+| Exact runtime weight buffers, bytes | 54,296,958 | 55,077,164 |
+| Native MXFP4, bytes | 56,401,920 | 56,401,920 |
+
+All 212,336,640 decoded weights matched after correction. Counts include
+nine 1 KiB tables, scales and corrections, excluding temporary storage.
+Exact weight recovery still allows FP32 summation differences.
+
+### Projection timings
+
+Median CPU milliseconds for nine projections with Gaussian inputs.
+
+| Mode | Original | Additional |
+| --- | ---: | ---: |
+| Shared table + exact corrections | 3.37 | 3.29 |
+| Per matrix + exact corrections | 2.67 | 2.72 |
+| Per matrix, first pass | 2.23 | 2.26 |
+| Per matrix, input check | 2.54 | 2.39 |
+| Native FP4 lookup | 3.16 | 3.10 |
+| Native FP4 with INT16 VNNI | 2.60 | 2.60 |
+
+With exact corrections, per-matrix tables beat the previous atlas in
+169/180 and 151/180 paired sweeps. Pooled relative L2 output error against
+native FP4 was 0.00008% for corrected weights and 0.00207% for INT16 VNNI.
+The four per-matrix modes share the same packed weights during the benchmark.
+[Raw timings](selective.json) pool three runs on separate logical CPUs of an
+EPYC 9V45, one thread at a time. Each uses the same 60 seeded sweeps after
+four warmups, shuffling mode order and reversing it on alternating sweeps.
+Times include lookup construction and any decision and correction work.
+The same probes are used across runs and samples.
+Fitting, packing and loading happen offline.
+
+### When to correct
+
+For residual weights $R$, store $S_j=\sum_i R_{ij}^2$ once (150,528 extra
+bytes per sample). Given input $x$ and first output $y$, correct when
+$\sum_j S_j x_j^2 > 0.025^2\lVert y\rVert^2$. The estimate ignores cross
+terms. The static control uses each matrix's relative weight error instead.
+
+Misses below count uncorrected projections above 2.5% relative output error
+against native FP4. Each row uses 540 probes. The spike test sets one
+random input to the square root of the input width before RMS normalization.
+
+| Sample and input | Above target | Missed, static → input check | Corrected, static → input check |
+| --- | ---: | ---: | ---: |
+| Original, Gaussian | 228 | 21 → 22 | 300 → 256 |
+| Original, Spike | 205 | 54 → 6 | 300 → 206 |
+| Additional, Gaussian | 1 | 1 → 1 | 0 → 0 |
+| Additional, Spike | 77 | 77 → 0 | 0 → 78 |
+
+The check caught more spikes than the static rule but took longer and missed some Gaussian cases.
+Always correct when exact decoded weights are required.

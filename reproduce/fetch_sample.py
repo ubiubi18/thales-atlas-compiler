@@ -1,12 +1,10 @@
-"""Download just the tensor ranges in source.json to a new directory."""
+"""Download the original sample or the separate validation tensors."""
 from pathlib import Path
+import argparse
 import concurrent.futures
 import hashlib
 import json
-import sys
 import urllib.request
-
-manifest = Path(__file__).with_name("source.json")
 
 
 def extract(item):
@@ -52,7 +50,12 @@ def extract(item):
 
 
 if __name__ == "__main__":
-    target = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("--validation", action="store_true", help="Fetch only validation layers")
+    args = parser.parse_args()
+    manifest = Path(__file__).with_name("validation.json" if args.validation else "source.json")
+    target = args.target
     target.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         list(pool.map(extract,json.loads(manifest.read_text())))
