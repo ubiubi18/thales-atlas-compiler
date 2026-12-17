@@ -33,8 +33,8 @@ def unpack(ids):
     return np.ldexp(levels, (ids.astype("i4")[..., None] >> 8) - 127)
 
 
-def load():
-    manifest = json.loads((opts.repo / "reproduce/source.json").read_text())
+def load(filename="source.json"):
+    manifest = json.loads((opts.repo / "reproduce" / filename).read_text())
     hashes = {k: v for shard in manifest for k, v in shard["sha256"].items()}
     assert len(hashes) == 18
     cases = {}

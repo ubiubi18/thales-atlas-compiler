@@ -1,0 +1,35 @@
+[
+  {
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00013-of-00048.safetensors",
+    "sha256": {
+      "layers.10.ffn.experts.11.w1.scale": "74e979c90387850cbeead9f7ee1c2a2018d05536232047ff475a757f4bf53a28",
+      "layers.10.ffn.experts.11.w2.scale": "f71161949cef9925053dcbc258c8e538750761e886d9474025a9d91aebea1be2",
+      "layers.10.ffn.experts.11.w3.scale": "0a09d1a013b52693e5400c606d55511182fb62106d9a87fab6142c5c35fe399d",
+      "layers.10.ffn.experts.11.w1.weight": "dcf7479f310e7d90f6bbaa9f41eeb0edea2fca698e3df1f99773f9544df535f7",
+      "layers.10.ffn.experts.11.w2.weight": "26c3e8bead1acc6e08dbd48361674f840b0beb6ec58c2d5716315533a380d034",
+      "layers.10.ffn.experts.11.w3.weight": "00deeee7132f31f7471d715c2551dce1c885d1a81bbc3ebdb3b9d98bd31c559b"
+    }
+  },
+  {
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00033-of-00048.safetensors",
+    "sha256": {
+      "layers.30.ffn.experts.17.w1.scale": "e92298ab943aa0e056b66d0631a0f3f680f1809bbb4b17a1d313d01021634844",
+      "layers.30.ffn.experts.17.w2.scale": "f3a8e6ba31f3f0fc6afd1a1a0a2acc513b0f090c35d526328f75163eb9813d33",
+      "layers.30.ffn.experts.17.w3.scale": "6d78d1ab48558553a8f05023feb75f382847bd16c16b2cd7db41da0b8af6c2b6",
+      "layers.30.ffn.experts.17.w1.weight": "03178028607231ba8f18f690bd73cba285fe45b2c07f49e39d7ed2aa7c8ec34f",
+      "layers.30.ffn.experts.17.w2.weight": "aeb487d51752128fe31f59a33eed20d3c74b2a2165dd8d12642ed9406584f9a7",
+      "layers.30.ffn.experts.17.w3.weight": "6a8f9ed3df15459de480a9b88e15aff00581f132d66b169c6463439c96bcfdb3"
+    }
+  },
+  {
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00041-of-00048.safetensors",
+    "sha256": {
+      "layers.38.ffn.experts.29.w1.scale": "84f67e2c6f87accd6031b9a3f8981da8db86bc713c15977722bd04bff64b43c7",
+      "layers.38.ffn.experts.29.w2.scale": "02d6cb6011762e94bf3ac605c1427b5172ef7fe2964cb912fe87367e224ac8ee",
+      "layers.38.ffn.experts.29.w3.scale": "a67efa8508007dfc0d0d6d47846a7e3455c87970bb1574d09b87b59cdd3435a9",
+      "layers.38.ffn.experts.29.w1.weight": "8674196255a5eee12bc2b9bfd5001dd9f94b7d7b9755b2e18ebed7301974f544",
+      "layers.38.ffn.experts.29.w2.weight": "dd9c58197ca6bd95344a7d5736c752755534cdfbe936e3d19b8831a60190ca06",
+      "layers.38.ffn.experts.29.w3.weight": "2b9c4b2b1cb1e4d05ee9cd2d15b9d1124236232ff02c623c86d16cceba8842f9"
+    }
+  }
+]
