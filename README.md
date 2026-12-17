@@ -37,8 +37,8 @@ The nearest direction can be off by 11.31° before magnitude rounding.
 
 ## Speed and trade-offs
 
-Speed ratios are medians of paired runs on one AMD EPYC 9V74 thread.
-Below 1× means slower.
+Speed ratios are medians of paired runs on one CPU thread. Below 1× means slower.
+The fixed atlas and native FP4 tests used an AMD EPYC 9V74.
 
 | Comparison | Result |
 | --- | --- |
@@ -48,6 +48,19 @@ Below 1× means slower.
 AVX-512 timings include building both formats' activation tables. The INT4 control
 uses FP32 lookups and one scale per matrix. With a [wider scale search](reproduce/#weight-error),
 INT4 had lower weight error on all nine DeepSeek matrices (8.17% vs 12.21% pooled relative L2).
+
+### Adaptive atlas
+
+One byte selects a pair from a learned table. Zero, axes and diagonals have dedicated codes.
+Across nine DeepSeek matrices, **95.67% of pairs matched exactly**.
+
+| Mode | Relative weight error | Result |
+| --- | ---: | --- |
+| One byte per pair | 2.55% | 1.22× the repo’s INT4 lookup speed on EPYC 9V45 with AVX-512 VBMI |
+| With corrections | 0% | 1.79% smaller than MXFP4 including scales, speed untested |
+
+Each layer was held out when fitting its table. The [experiment](reproduce/#adaptive-atlas)
+compares against decoded MXFP4 and counts table storage.
 
 ### Native FP4 benchmarks
 
