@@ -1,0 +1,642 @@
+[
+  {
+    "name": "layers.0.ffn.experts.317.w1.weight",
+    "start": 250542,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00003-of-00048.safetensors",
+    "weight": [
+      4924515560,
+      4924728552,
+      "2cf3ac9f8611cbde435c8607d0879c8258e37952b3a41ec684f00f053f18dd1c"
+    ],
+    "scale": [
+      302966198,
+      302979510,
+      "c461c02ccd6ee718d5c3e56082b7fb16dfb30d9dde30e30fb9fd7531501e66ce"
+    ]
+  },
+  {
+    "name": "layers.1.ffn.experts.317.w2.weight",
+    "start": 242667,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00004-of-00048.safetensors",
+    "weight": [
+      4930287800,
+      4930500792,
+      "3e3a29b38a9a441c91cacdd8ded093f0a5134cb1cd108e99c1f77b30b9b4bdaa"
+    ],
+    "scale": [
+      303326963,
+      303340275,
+      "1646c95b9fcd4c054e50d61f3dda4d74f1781c548cbbeb54bc2bd1f3fe20fa47"
+    ]
+  },
+  {
+    "name": "layers.2.ffn.experts.317.w3.weight",
+    "start": 259629,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00005-of-00048.safetensors",
+    "weight": [
+      4952652168,
+      4952865160,
+      "239a2fa89f2066025d89c462345e4a07c476006ecd320e8b821ea50982cd4c6f"
+    ],
+    "scale": [
+      314664421,
+      314677733,
+      "ec54d1f5b3bc8820ff739a1dd6ce8a331505c7e53c63bec5c3dad8b7f0b065e3"
+    ]
+  },
+  {
+    "name": "layers.3.ffn.experts.317.w1.weight",
+    "start": 12218,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00006-of-00048.safetensors",
+    "weight": [
+      4920702376,
+      4920915368,
+      "5b450003b2419f6c6d5465f3e5be34c01d4ca8ee7e5c18712764bd897940055f"
+    ],
+    "scale": [
+      302727874,
+      302741186,
+      "f0d1047306680aa4ed67de54c23ce30134562743a82151280a8f25534727b261"
+    ]
+  },
+  {
+    "name": "layers.4.ffn.experts.317.w2.weight",
+    "start": 232041,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00007-of-00048.safetensors",
+    "weight": [
+      4930117784,
+      4930330776,
+      "60917d679b0910a859b1f5116097a1260a0459f8a3be3b3caf4301a8cad49e74"
+    ],
+    "scale": [
+      303316337,
+      303329649,
+      "7e20f46f586c3613b28f6653aba758c47a33e5018954e4556319755b3d7b5ae5"
+    ]
+  },
+  {
+    "name": "layers.5.ffn.experts.317.w3.weight",
+    "start": 241,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00008-of-00048.safetensors",
+    "weight": [
+      4932307224,
+      4932520216,
+      "e67b99486166d8daf6c8c7f120e3501ca0342331a50c061d9af29973bb66d079"
+    ],
+    "scale": [
+      303453177,
+      303466489,
+      "4bb4f909c1c5f5d07183c23df67f5cdaaea629d820d32b7bb282b22e4c7350b5"
+    ]
+  },
+  {
+    "name": "layers.6.ffn.experts.317.w1.weight",
+    "start": 42352,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00009-of-00048.safetensors",
+    "weight": [
+      4921184520,
+      4921397512,
+      "b903a64c62908884298743b26cb9bc473b3bcedc65b8535e2546fb18782de999"
+    ],
+    "scale": [
+      302758008,
+      302771320,
+      "12ae910d2cc025be969923c5bb484fe867f3e1940aeacdf3fbd88c1a2415a518"
+    ]
+  },
+  {
+    "name": "layers.7.ffn.experts.317.w2.weight",
+    "start": 32839,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00010-of-00048.safetensors",
+    "weight": [
+      4926930552,
+      4927143544,
+      "cd08b15dac0b094bfbf7fca38df8d2d8f337b4f31bc13dd759c71dab2ec22dcb"
+    ],
+    "scale": [
+      303117135,
+      303130447,
+      "ad41717d482dc647195364fb40eb96e7dce950fd77d2c39b39a99e789bdf138e"
+    ]
+  },
+  {
+    "name": "layers.8.ffn.experts.317.w3.weight",
+    "start": 134275,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00011-of-00048.safetensors",
+    "weight": [
+      4950646504,
+      4950859496,
+      "4d73c2b9e1f3d4f5dadb48006a7635881a8238af4fdfad4061646d95cd4c08a1"
+    ],
+    "scale": [
+      314539067,
+      314552379,
+      "b7a570f1c4692b74fb9fe188142693446ca44fb25777fa65037822f44467ba6d"
+    ]
+  },
+  {
+    "name": "layers.9.ffn.experts.317.w1.weight",
+    "start": 349056,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00012-of-00048.safetensors",
+    "weight": [
+      4926091784,
+      4926304776,
+      "f47a8c385e7169ecf0146fb8889b28e1aac4540049996e64ed5a068088ba415e"
+    ],
+    "scale": [
+      303064712,
+      303078024,
+      "bd3ef77331da14ecda5c8d1fc26a0a718d23e3d9d0ac77b9f9ff9d6c38ee3fe9"
+    ]
+  },
+  {
+    "name": "layers.10.ffn.experts.317.w2.weight",
+    "start": 219035,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00013-of-00048.safetensors",
+    "weight": [
+      4929912032,
+      4930125024,
+      "9ef2d26100d3eac66089e78c322261e3293ba32a4f44b251bfa788f2ea38ed0a"
+    ],
+    "scale": [
+      303305675,
+      303318987,
+      "e86d6de75340bc9aadbd97229e50e5447733f958a686682db533ad5c9fa5ae76"
+    ]
+  },
+  {
+    "name": "layers.11.ffn.experts.317.w3.weight",
+    "start": 180580,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00014-of-00048.safetensors",
+    "weight": [
+      4935194992,
+      4935407984,
+      "debb8f90b0625d009c9382fdfee00d85f86d64352ef230e73853b38eb69c9aad"
+    ],
+    "scale": [
+      303635860,
+      303649172,
+      "9fcb8d7576ebee1e7ad625781a504e4f476585b0bdd6f266af733e056221fffc"
+    ]
+  },
+  {
+    "name": "layers.12.ffn.experts.317.w1.weight",
+    "start": 318938,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00015-of-00048.safetensors",
+    "weight": [
+      4925612240,
+      4925825232,
+      "dbe80c803ab2d13a8584e35bbf28414fb79471c1942d2dc3bc50d9c18c846fee"
+    ],
+    "scale": [
+      303036938,
+      303050250,
+      "053d58afbaf2e1901bc3b55340972713728e55cdfb71a75e142464bd8390e58a"
+    ]
+  },
+  {
+    "name": "layers.13.ffn.experts.317.w2.weight",
+    "start": 320354,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00016-of-00048.safetensors",
+    "weight": [
+      4931533136,
+      4931746128,
+      "481427eeff18b686610eed886a8f7e0db8ec5fd47edc091783eabc746d87ed6b"
+    ],
+    "scale": [
+      303406994,
+      303420306,
+      "73814bc39e1550d7a8622eeff18062087910e7e7f179628b48a8030f03bc6770"
+    ]
+  },
+  {
+    "name": "layers.14.ffn.experts.317.w3.weight",
+    "start": 35599,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00017-of-00048.safetensors",
+    "weight": [
+      4949070040,
+      4949283032,
+      "fd809488a5857e3f92cc5e4e11f47cad95d86d80ba06214e0d19070c3665c17c"
+    ],
+    "scale": [
+      314442743,
+      314456055,
+      "65ff0c567b43c6067f7e84a19756c7189a1f2e6290e6b8824f5d97971912fce4"
+    ]
+  },
+  {
+    "name": "layers.15.ffn.experts.317.w1.weight",
+    "start": 89632,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00018-of-00048.safetensors",
+    "weight": [
+      4921943344,
+      4922156336,
+      "35e58fb51595f8db95e2f258342cdaebcce17cc25a20822d96a645ddd2f20c53"
+    ],
+    "scale": [
+      302807632,
+      302820944,
+      "8fe2a3d2836ca103e0f0d3fecdd382a570130eef982e0223fab115ab5c1bf9c1"
+    ]
+  },
+  {
+    "name": "layers.16.ffn.experts.317.w2.weight",
+    "start": 235000,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00019-of-00048.safetensors",
+    "weight": [
+      4930167472,
+      4930380464,
+      "395479580664717606044397f5729596cde49873db251161804d859e1098caa1"
+    ],
+    "scale": [
+      303321640,
+      303334952,
+      "301d363d26ba0899655cfaad8d082f4c8e2fc358bbf36b438fda4abfc9709832"
+    ]
+  },
+  {
+    "name": "layers.17.ffn.experts.317.w3.weight",
+    "start": 229338,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00020-of-00048.safetensors",
+    "weight": [
+      4935975120,
+      4936188112,
+      "d8258f3a98699ba4dd5750f2b8467e95f4a76301187a23d838abc58d14c286d0"
+    ],
+    "scale": [
+      303684618,
+      303697930,
+      "dff459c9c726b51e6bc7f7bd5c735313ce8d71be60d4fc71954ec15832f561d0"
+    ]
+  },
+  {
+    "name": "layers.18.ffn.experts.317.w1.weight",
+    "start": 231410,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00021-of-00048.safetensors",
+    "weight": [
+      4924211792,
+      4924424784,
+      "7b188b739f33fb3ece02f600465b5e23936efd4e3d69c02c2af6a7399e60c4a6"
+    ],
+    "scale": [
+      302949410,
+      302962722,
+      "58882c5bb4b97e68f8b5dacf3f5cd563d2efaa49a0755cc754c0b343a427d238"
+    ]
+  },
+  {
+    "name": "layers.19.ffn.experts.317.w2.weight",
+    "start": 347704,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00022-of-00048.safetensors",
+    "weight": [
+      4931970736,
+      4932183728,
+      "a85f45310937998ebc37914b12afe6fe710e758832c6ef623c93370f2b036944"
+    ],
+    "scale": [
+      303434344,
+      303447656,
+      "7d9911f10433b9df23b91e2bd0db4e974b0a0b6879b120c136c204cc0a7c835f"
+    ]
+  },
+  {
+    "name": "layers.20.ffn.experts.317.w3.weight",
+    "start": 8717,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00023-of-00048.safetensors",
+    "weight": [
+      4943396896,
+      4943609888,
+      "7c5be9a10fbbd3a00a1c38673eca1476583f129065e8ae13d1dff3a22a1ef95b"
+    ],
+    "scale": [
+      309172829,
+      309186141,
+      "d42c1c3590e1e0e3117caa6f79f3e71e387c3e4a7fbecb03c2aaa62a2227a4cb"
+    ]
+  },
+  {
+    "name": "layers.21.ffn.experts.317.w1.weight",
+    "start": 136293,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00024-of-00048.safetensors",
+    "weight": [
+      4922689920,
+      4922902912,
+      "de883249fdfc991a8e97b691c14eec6413329c5da7ba950b3d4074ac26608dd9"
+    ],
+    "scale": [
+      302854293,
+      302867605,
+      "70cdee719b3e6ae70aac85bc7a5fcbae9dbb3e0931f6230d2d4253a66496ed06"
+    ]
+  },
+  {
+    "name": "layers.22.ffn.experts.317.w2.weight",
+    "start": 151252,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00025-of-00048.safetensors",
+    "weight": [
+      4928827504,
+      4929040496,
+      "3bd2ac2ba00684bd9f27f1bae9269160aeced43810cc96d0e53f4229ead084e3"
+    ],
+    "scale": [
+      303237892,
+      303251204,
+      "e9c09a5ba0f0afc32c9ce60baa1859fc82c1e8086bbb5863eb2392920575ee1c"
+    ]
+  },
+  {
+    "name": "layers.23.ffn.experts.317.w3.weight",
+    "start": 43963,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00026-of-00048.safetensors",
+    "weight": [
+      4933009120,
+      4933222112,
+      "2a1807bb39a7f555c64ab40e511efdcb87e2fc97d09e55a5f2c2f695182cb8da"
+    ],
+    "scale": [
+      303499243,
+      303512555,
+      "1ee7818cffda2bdbf380e1ae0820b770b5002b89fe1c7e37290fd62eea76cd03"
+    ]
+  },
+  {
+    "name": "layers.24.ffn.experts.317.w1.weight",
+    "start": 56707,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00027-of-00048.safetensors",
+    "weight": [
+      4926992568,
+      4927205560,
+      "e8fb775a9b7764a3dd38fc03d60fd27de3e374bb5424bdaab458925bcae9fe50"
+    ],
+    "scale": [
+      303107851,
+      303121163,
+      "513be5afeed23c895372a25b2f20ea5930457f5b5f92aec0b6087795bb486d7f"
+    ]
+  },
+  {
+    "name": "layers.25.ffn.experts.317.w2.weight",
+    "start": 253898,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00028-of-00048.safetensors",
+    "weight": [
+      4930469840,
+      4930682832,
+      "79a990b1dcf0d47728eb739d997919025a5aea6a12e5b071bddbd0d17f21927b"
+    ],
+    "scale": [
+      303340538,
+      303353850,
+      "47df0abdc2f5ce30c3555b2a2cc47b2dcffce34ab23842a4400aa3e2185ead1a"
+    ]
+  },
+  {
+    "name": "layers.26.ffn.experts.317.w3.weight",
+    "start": 234251,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00029-of-00048.safetensors",
+    "weight": [
+      4936053728,
+      4936266720,
+      "50e849000d7d75a35bcabeff5043766df0ebe1506a5d0d8535f263482814e3a8"
+    ],
+    "scale": [
+      303689531,
+      303702843,
+      "c5d55143c13ce3fd19e1c685c6ee229d2fe5685066d32148432996b361222f90"
+    ]
+  },
+  {
+    "name": "layers.27.ffn.experts.317.w1.weight",
+    "start": 311383,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00030-of-00048.safetensors",
+    "weight": [
+      4925491360,
+      4925704352,
+      "e0fee87aeff92edc4bbccfe6c094c408f16b7f1ab09bad22e388d26690976739"
+    ],
+    "scale": [
+      303029383,
+      303042695,
+      "03acb68f3a8ab3a9f235f534aac283b276caa3a7de38763b3020ae753b6b875f"
+    ]
+  },
+  {
+    "name": "layers.28.ffn.experts.317.w2.weight",
+    "start": 299294,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00031-of-00048.safetensors",
+    "weight": [
+      4936772200,
+      4936985192,
+      "ff08bae82b5ed85c8e2160694a7e3f904498161c55692f584972fd713d199157"
+    ],
+    "scale": [
+      303719078,
+      303732390,
+      "1efd3b1229ce9b1faf969f526c0f2c59b76b8404640dba7689d617dae8fd165f"
+    ]
+  },
+  {
+    "name": "layers.29.ffn.experts.317.w3.weight",
+    "start": 2521,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00032-of-00048.safetensors",
+    "weight": [
+      4932346048,
+      4932559040,
+      "e661920e53cdc631b9c20ef9a49b89700423660bc078d9b002d35350134bee7f"
+    ],
+    "scale": [
+      303457801,
+      303471113,
+      "93e9c8ac4c43b8f4734e7231b8c3f7bd2c74ed92178581cee3623d9ad0cb268a"
+    ]
+  },
+  {
+    "name": "layers.30.ffn.experts.317.w1.weight",
+    "start": 31909,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00033-of-00048.safetensors",
+    "weight": [
+      4921019776,
+      4921232768,
+      "24822624cb2ca8ba6edd06c8c72c505c5aa60248644b3ff04208ba00e0ece9ce"
+    ],
+    "scale": [
+      302749909,
+      302763221,
+      "02dd36edea738f5ab1ea9f1171df3441f12b35910a885fa8ca74f557bdee0733"
+    ]
+  },
+  {
+    "name": "layers.31.ffn.experts.317.w2.weight",
+    "start": 217060,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00034-of-00048.safetensors",
+    "weight": [
+      4929880432,
+      4930093424,
+      "ab5ee8febbfd00dd4d8d25ac8cd676d3f42dea0171ab67b1d0e2f6d7937e0373"
+    ],
+    "scale": [
+      303303700,
+      303317012,
+      "cf366cf5b3cdd7919efbd5f2f8e650ca150271ee41180c4d03ffa5dbff4b96d5"
+    ]
+  },
+  {
+    "name": "layers.32.ffn.experts.317.w3.weight",
+    "start": 27854,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00035-of-00048.safetensors",
+    "weight": [
+      4912624008,
+      4912837000,
+      "174b00347532470b76d80dcee83644c52565c1ba93b66e77776f8b7b869b8571"
+    ],
+    "scale": [
+      278112886,
+      278126198,
+      "a1706258d7c55ee518413e2ec23d30a9bef84f080483647f2e894a69c92a65e0"
+    ]
+  },
+  {
+    "name": "layers.33.ffn.experts.317.w1.weight",
+    "start": 202113,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00036-of-00048.safetensors",
+    "weight": [
+      4898039656,
+      4898252648,
+      "8c3097b39cf0b419a022541b88d9dc78fb5f88e92244d1f748a5dca40ab8ea1d"
+    ],
+    "scale": [
+      277216729,
+      277230041,
+      "3eb6aeb135e01f2f67b96cf2d8d17d5f381e1c4994f48a367cc735a0c4075b27"
+    ]
+  },
+  {
+    "name": "layers.34.ffn.experts.317.w2.weight",
+    "start": 18416,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00037-of-00048.safetensors",
+    "weight": [
+      4900998744,
+      4901211736,
+      "82c2d45f590d6e39f5cc71c6cc0c44e5a424f447e557a4b969bd7d9959863abe"
+    ],
+    "scale": [
+      277401672,
+      277414984,
+      "781824144d9f8b7a3f769930002f3c20569107773f68f7251f9442f7fbcb4c84"
+    ]
+  },
+  {
+    "name": "layers.35.ffn.experts.317.w3.weight",
+    "start": 311716,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00038-of-00048.safetensors",
+    "weight": [
+      4911589784,
+      4911802776,
+      "b156b294a2c5307d85bd1e698b60850e9d35ce6887e7529fa3a0d217b87a3b86"
+    ],
+    "scale": [
+      278063612,
+      278076924,
+      "03de9d0bde8644f589e8b66b7066ab559b6cff1bd6bcf6cfd6de4476e7220899"
+    ]
+  },
+  {
+    "name": "layers.36.ffn.experts.317.w1.weight",
+    "start": 214853,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00039-of-00048.safetensors",
+    "weight": [
+      4903819512,
+      4904032504,
+      "cbb8b71d3f7bf87798f113c6a1f886094a0a22f0ad5e27748bb5138b5cb2a151"
+    ],
+    "scale": [
+      277562605,
+      277575917,
+      "b655e81ee5d55c4914df2a851910abf46a43dfa3c5925f3b649fc7cac20fd4ca"
+    ]
+  },
+  {
+    "name": "layers.37.ffn.experts.317.w2.weight",
+    "start": 336922,
+    "width": 2304,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00040-of-00048.safetensors",
+    "weight": [
+      4906094840,
+      4906307832,
+      "0e3a515cb71c46539e671cf1acc20a9e1ada8472e026fd457725bb6b9d65186a"
+    ],
+    "scale": [
+      277720178,
+      277733490,
+      "5d3424f55fb8e07ff57c5f5d5f6cb90208aee1f45df11fdb897d568bfb9a54a0"
+    ]
+  },
+  {
+    "name": "layers.38.ffn.experts.317.w3.weight",
+    "start": 229179,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00041-of-00048.safetensors",
+    "weight": [
+      4910269192,
+      4910482184,
+      "636fe0a832050dda3593b61edfca8165dfd390988a2b0f5308c12f16e6edf965"
+    ],
+    "scale": [
+      277981075,
+      277994387,
+      "84cdaac2eb39a692cb45906a09ac80cdef541257cec36d5638d9c58e55144a1b"
+    ]
+  },
+  {
+    "name": "layers.39.ffn.experts.317.w1.weight",
+    "start": 238046,
+    "width": 5120,
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/model-00042-of-00048.safetensors",
+    "weight": [
+      4898614584,
+      4898827576,
+      "a6717dd1698d18de59c40ce0ef69659c89cd37d63754ce6af528ae159dc126e9"
+    ],
+    "scale": [
+      277252662,
+      277265974,
+      "00413ab59eefe304d342833f14efb5d8cdced1e0fbde40545943d46db3c94836"
+    ]
+  }
+]

@@ -1,0 +1,582 @@
+{
+  "held_out": {
+    "summary": {
+      "matrices": 40,
+      "verified_weights": 10485760,
+      "verified_scales": 327680,
+      "bytes": {
+        "raw": 5570560,
+        "zstd3": 5179888,
+        "scale": 5012087,
+        "palette": 4899070,
+        "palette_count": 4892223
+      },
+      "bits_per_weight": {
+        "raw": 4.25,
+        "zstd3": 3.95194091796875,
+        "scale": 3.823918914794922,
+        "palette": 3.7376937866210938,
+        "palette_count": 3.732469940185547
+      },
+      "saved_percent": 12.177177877987134,
+      "wins": {
+        "scale": 40,
+        "palette": 40,
+        "zstd3": 40
+      }
+    },
+    "samples": [
+      {
+        "name": "layers.0.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129424,
+        "scale": 125729,
+        "palette": 122739,
+        "palette_count": 122603,
+        "packet_sha256": "9454790bc69e0ce1b8bfd32811d317210e541bf0eccd455c64f6c4c1c9a1a499"
+      },
+      {
+        "name": "layers.1.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129464,
+        "scale": 125497,
+        "palette": 122541,
+        "palette_count": 122382,
+        "packet_sha256": "645b74454a5f784bff1bd1cf88ad2e757fd179c988179ae09553dddde7a07db2"
+      },
+      {
+        "name": "layers.2.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129515,
+        "scale": 125252,
+        "palette": 122521,
+        "palette_count": 122348,
+        "packet_sha256": "05c162126c01ecb7a82adf7bc81e78db07efa9713de3aac29c2cd05ce47f266d"
+      },
+      {
+        "name": "layers.3.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129508,
+        "scale": 125320,
+        "palette": 122521,
+        "palette_count": 122342,
+        "packet_sha256": "89c6d1a6f95ff808fc5cd2a0c7151541c868ce65161c6ef287949d4526dfbfce"
+      },
+      {
+        "name": "layers.4.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129527,
+        "scale": 125667,
+        "palette": 122682,
+        "palette_count": 122517,
+        "packet_sha256": "0c777fa4cbddaeed9197061a7573bbd3e6edd92a1df6b1fec89ef9b76a4d251c"
+      },
+      {
+        "name": "layers.5.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129543,
+        "scale": 125369,
+        "palette": 122506,
+        "palette_count": 122352,
+        "packet_sha256": "fc2a4df1df7c844473c40a91dc45da977ca5c4c055923516494f41b30af2a92d"
+      },
+      {
+        "name": "layers.6.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129454,
+        "scale": 125646,
+        "palette": 122713,
+        "palette_count": 122548,
+        "packet_sha256": "7fdf23389bc97efa874481afcc22e5fb92592dfba4a64ba8a7d2fab2cc4f8b66"
+      },
+      {
+        "name": "layers.7.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129472,
+        "scale": 125453,
+        "palette": 122545,
+        "palette_count": 122367,
+        "packet_sha256": "428057f7dc2c23a279188f808284dcef2941f499ba64c11f5f15691593aa929c"
+      },
+      {
+        "name": "layers.8.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129539,
+        "scale": 125648,
+        "palette": 122719,
+        "palette_count": 122558,
+        "packet_sha256": "218ffd6b57642bf0112c76e6c4c6796f0d68f5acd4bcd6bcaf812a6c8ea0c733"
+      },
+      {
+        "name": "layers.9.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129510,
+        "scale": 125108,
+        "palette": 122384,
+        "palette_count": 122210,
+        "packet_sha256": "21fad373c47d83ebf1e57629c0a25c5ac5ca1679e7cea7424b4aa42b0b4cf574"
+      },
+      {
+        "name": "layers.10.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129470,
+        "scale": 125572,
+        "palette": 122651,
+        "palette_count": 122476,
+        "packet_sha256": "e19765d205b490263d2ecec89d48a6543e44b33d4f24e11d9e8dff8f4998125e"
+      },
+      {
+        "name": "layers.11.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129487,
+        "scale": 125513,
+        "palette": 122734,
+        "palette_count": 122576,
+        "packet_sha256": "dc63fe53d534a416e26fa340eee00ab2d52c1b4cd13f1f8d5af5c57276f90624"
+      },
+      {
+        "name": "layers.12.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129521,
+        "scale": 125215,
+        "palette": 122451,
+        "palette_count": 122281,
+        "packet_sha256": "e299d77c97ecc4a29a3ddd0542990d21b9bd546b4730df7ec497f3b6d826454f"
+      },
+      {
+        "name": "layers.13.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129519,
+        "scale": 125346,
+        "palette": 122492,
+        "palette_count": 122323,
+        "packet_sha256": "8cca34be8ef28c894859f220903144bf6a3db39aae9879584e0498e15c3f5695"
+      },
+      {
+        "name": "layers.14.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129555,
+        "scale": 125352,
+        "palette": 122552,
+        "palette_count": 122388,
+        "packet_sha256": "f55d2ba496b147a0d6e48b078ae190744ff0b22b90cb65b1d36b52146a08ce0d"
+      },
+      {
+        "name": "layers.15.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129478,
+        "scale": 125189,
+        "palette": 122334,
+        "palette_count": 122153,
+        "packet_sha256": "8295e416030178d5b402982be0e583491e26ba406ca72664f2202420cda06912"
+      },
+      {
+        "name": "layers.16.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129442,
+        "scale": 125415,
+        "palette": 122389,
+        "palette_count": 122212,
+        "packet_sha256": "36ffb29f30207c6e6ace06df557554500e04ca144259ed800469ac9c0775790b"
+      },
+      {
+        "name": "layers.17.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129477,
+        "scale": 125078,
+        "palette": 122323,
+        "palette_count": 122138,
+        "packet_sha256": "33a270e8091e22ac9a907af49b88c4031e2fe94b1646bb649cd94f4c8a98911c"
+      },
+      {
+        "name": "layers.18.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129369,
+        "scale": 126034,
+        "palette": 123100,
+        "palette_count": 122976,
+        "packet_sha256": "08b5137b88f3718a6943da85dc5b524b9a3335142ac4a4acabca8666d5036da9"
+      },
+      {
+        "name": "layers.19.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129395,
+        "scale": 125182,
+        "palette": 122243,
+        "palette_count": 122050,
+        "packet_sha256": "de06fbf1f4582171d97fac53bafea7db1699a8513e3a0c8b5b6a8e1531d3b5f5"
+      },
+      {
+        "name": "layers.20.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129466,
+        "scale": 125147,
+        "palette": 122393,
+        "palette_count": 122234,
+        "packet_sha256": "52527294e6b0db441d5bb17da6e3084ad39b55aa55d68ee45247b9afee2fdaab"
+      },
+      {
+        "name": "layers.21.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129465,
+        "scale": 124800,
+        "palette": 122081,
+        "palette_count": 121896,
+        "packet_sha256": "5c33ef70d6406216acb421f737ff44ae4416206ea27af7bc9d1a30fb780b6f8a"
+      },
+      {
+        "name": "layers.22.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129432,
+        "scale": 125369,
+        "palette": 122400,
+        "palette_count": 122216,
+        "packet_sha256": "52c17cf670daa499b4d67318b00325c04cd7cfb63954eb00682b42e5d33fa5c1"
+      },
+      {
+        "name": "layers.23.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129516,
+        "scale": 125075,
+        "palette": 122325,
+        "palette_count": 122141,
+        "packet_sha256": "895a8006e478e44b60f233df659aa8d484d36911689057f8a93465c6a6e12fb9"
+      },
+      {
+        "name": "layers.24.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129524,
+        "scale": 125114,
+        "palette": 122339,
+        "palette_count": 122169,
+        "packet_sha256": "3d2f4a6f757bbc66e5c1cd2f06df2f4baddd40f63e4491b3160d73d2bf01be62"
+      },
+      {
+        "name": "layers.25.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129637,
+        "scale": 125490,
+        "palette": 122604,
+        "palette_count": 122423,
+        "packet_sha256": "26bf9cc4e47df8b1890c3e8cce9693eb97fd856c42e527dcc57d221aa3920fcf"
+      },
+      {
+        "name": "layers.26.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129566,
+        "scale": 124711,
+        "palette": 122180,
+        "palette_count": 121975,
+        "packet_sha256": "6f3e30444b1c39a097b52bd4221ab95355781c69e68e7b6efbfb37d598d67ea5"
+      },
+      {
+        "name": "layers.27.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129495,
+        "scale": 125083,
+        "palette": 122261,
+        "palette_count": 122076,
+        "packet_sha256": "db39d001b313779bbe82ae75f74dd6618bef392826d37a89cd3d0db5445ed0ff"
+      },
+      {
+        "name": "layers.28.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129513,
+        "scale": 125308,
+        "palette": 122437,
+        "palette_count": 122256,
+        "packet_sha256": "5de572f70fb710682c79d2c8f17be29d33b63d311186d03e70f7edbdfb757582"
+      },
+      {
+        "name": "layers.29.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129539,
+        "scale": 125162,
+        "palette": 122306,
+        "palette_count": 122117,
+        "packet_sha256": "7d7ea9c0681f5114be9399d179fecbf50c24e14d8a8889945e8d46d3a2fe6123"
+      },
+      {
+        "name": "layers.30.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129500,
+        "scale": 125018,
+        "palette": 122253,
+        "palette_count": 122054,
+        "packet_sha256": "779887a6a9aad3fa434ef4bf4ec5c2f83e3b3287d3db2340c7d1aa5f0c4a1f36"
+      },
+      {
+        "name": "layers.31.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129407,
+        "scale": 125369,
+        "palette": 122408,
+        "palette_count": 122243,
+        "packet_sha256": "8262363bd319485f80adb7ff3bddb106355e5cfaf3ac5ebaa64fb937fe08aab9"
+      },
+      {
+        "name": "layers.32.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129439,
+        "scale": 124700,
+        "palette": 122128,
+        "palette_count": 121942,
+        "packet_sha256": "40c44999675c69a664fc4678115087d60c83ac211ad8b2686b2d4cb9faba5328"
+      },
+      {
+        "name": "layers.33.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129571,
+        "scale": 125305,
+        "palette": 122508,
+        "palette_count": 122332,
+        "packet_sha256": "ae5789ebcae4b07dbac81bdb742ddac6bde8dbddd13d7f1c2a1a2de05a02bebf"
+      },
+      {
+        "name": "layers.34.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129556,
+        "scale": 125349,
+        "palette": 122452,
+        "palette_count": 122275,
+        "packet_sha256": "cb8d3b3986c203631eb4f4edc9926156029e3eeffeaeaec8edf59a254ca85307"
+      },
+      {
+        "name": "layers.35.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129472,
+        "scale": 125554,
+        "palette": 122728,
+        "palette_count": 122587,
+        "packet_sha256": "4917a5f427f1e228fa7b89077b1ff35d3be25cf69055ccd1a58403f7f10f0c6f"
+      },
+      {
+        "name": "layers.36.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129560,
+        "scale": 125636,
+        "palette": 122724,
+        "palette_count": 122575,
+        "packet_sha256": "cd359557a5f3bcebc6280949930754874eae9d95bd3d933d7908d2eec8e21542"
+      },
+      {
+        "name": "layers.37.ffn.experts.317.w2.weight",
+        "raw": 139264,
+        "zstd3": 129540,
+        "scale": 125234,
+        "palette": 122401,
+        "palette_count": 122217,
+        "packet_sha256": "610b775d286c0f65154cfad5515608e45eb3be6eea5084f2a796140b32ac93c4"
+      },
+      {
+        "name": "layers.38.ffn.experts.317.w3.weight",
+        "raw": 139264,
+        "zstd3": 129504,
+        "scale": 124583,
+        "palette": 122132,
+        "palette_count": 121945,
+        "packet_sha256": "1ee1c306d95122a2ff0b3db4bb42df127ec7bb20c939fb6373fe7a165e0e4a39"
+      },
+      {
+        "name": "layers.39.ffn.experts.317.w1.weight",
+        "raw": 139264,
+        "zstd3": 129517,
+        "scale": 125495,
+        "palette": 122870,
+        "palette_count": 122750,
+        "packet_sha256": "12df5517faf60500260262fe3366e6e690e92da79100e8933e1dcf710b9131d5"
+      }
+    ]
+  },
+  "full": {
+    "summary": {
+      "matrices": 18,
+      "verified_weights": 212336640,
+      "verified_scales": 6635520,
+      "bytes": {
+        "raw": 112803840,
+        "zstd3": 104840517,
+        "scale": 101285961,
+        "palette": 99058599,
+        "palette_count": 98821054
+      },
+      "bits_per_weight": {
+        "raw": 4.25,
+        "zstd3": 3.9499736644603587,
+        "scale": 3.816052133065683,
+        "palette": 3.732133992513021,
+        "palette_count": 3.723184241777585
+      },
+      "saved_percent": 12.395664899350944,
+      "wins": {
+        "scale": 18,
+        "palette": 18,
+        "zstd3": 18
+      }
+    },
+    "samples": [
+      {
+        "name": "layers.0.ffn.experts.0.w1.weight",
+        "raw": 6266880,
+        "zstd3": 5821264,
+        "scale": 5661751,
+        "palette": 5525423,
+        "palette_count": 5513879,
+        "packet_sha256": "931223f2605916d504933351e1a3b31d3bbbf33bc933d3e150c4c3f5799f7513"
+      },
+      {
+        "name": "layers.0.ffn.experts.0.w2.weight",
+        "raw": 6266880,
+        "zstd3": 5825166,
+        "scale": 5656102,
+        "palette": 5517881,
+        "palette_count": 5505346,
+        "packet_sha256": "6989176a39bc271aee106928ba741d54a802ee20ae5c364b6e12a33d430a1a4a"
+      },
+      {
+        "name": "layers.0.ffn.experts.0.w3.weight",
+        "raw": 6266880,
+        "zstd3": 5820375,
+        "scale": 5661187,
+        "palette": 5524166,
+        "palette_count": 5512485,
+        "packet_sha256": "3ad929b45f64acde9f77938bb70e391472c9a802bd4fcf75f55c5b878723ebc6"
+      },
+      {
+        "name": "layers.19.ffn.experts.7.w1.weight",
+        "raw": 6266880,
+        "zstd3": 5822129,
+        "scale": 5669033,
+        "palette": 5532229,
+        "palette_count": 5521493,
+        "packet_sha256": "4b386839f372258cdfe6bd3e1329102dc9c27dce91ac9cd9a1d6b4c649c146ff"
+      },
+      {
+        "name": "layers.19.ffn.experts.7.w2.weight",
+        "raw": 6266880,
+        "zstd3": 5826787,
+        "scale": 5643082,
+        "palette": 5505695,
+        "palette_count": 5492424,
+        "packet_sha256": "a7081ac4330dd59dc2b0e2470dbbadb2af2fe5308762de8fa4d0940aed61e9f5"
+      },
+      {
+        "name": "layers.19.ffn.experts.7.w3.weight",
+        "raw": 6266880,
+        "zstd3": 5826808,
+        "scale": 5653773,
+        "palette": 5517122,
+        "palette_count": 5505132,
+        "packet_sha256": "29f4b838c22b4958db927ee2a0bd6481c5e3500bdf6c891eca5782c2ab0cb4fd"
+      },
+      {
+        "name": "layers.39.ffn.experts.23.w1.weight",
+        "raw": 6266880,
+        "zstd3": 5822094,
+        "scale": 5588255,
+        "palette": 5486139,
+        "palette_count": 5471899,
+        "packet_sha256": "7a386af7bd1ca146cbf167e76763bf2cc62c8da17f923812d7957920b2dea5ac"
+      },
+      {
+        "name": "layers.39.ffn.experts.23.w2.weight",
+        "raw": 6266880,
+        "zstd3": 5814691,
+        "scale": 5572742,
+        "palette": 5481361,
+        "palette_count": 5466974,
+        "packet_sha256": "b0ad75a8869f886b939422e69414f253ca37be115c9f41e56d5958690a62e0f5"
+      },
+      {
+        "name": "layers.39.ffn.experts.23.w3.weight",
+        "raw": 6266880,
+        "zstd3": 5819585,
+        "scale": 5583167,
+        "palette": 5485756,
+        "palette_count": 5471651,
+        "packet_sha256": "ccf25a921b2193db84e3ac729bfcc0b3258821af28438ee2d09d14caa3479307"
+      },
+      {
+        "name": "layers.10.ffn.experts.11.w1.weight",
+        "raw": 6266880,
+        "zstd3": 5825838,
+        "scale": 5658900,
+        "palette": 5522225,
+        "palette_count": 5510476,
+        "packet_sha256": "57545fb342bbb9d9ffbe1d318c36343a2cd86bbba48868362f7341b8f8aa5e28"
+      },
+      {
+        "name": "layers.10.ffn.experts.11.w2.weight",
+        "raw": 6266880,
+        "zstd3": 5827052,
+        "scale": 5649827,
+        "palette": 5509316,
+        "palette_count": 5496524,
+        "packet_sha256": "6423b44908c8ee38976877b54da2dc563104a23585d2674675696d3422d8a8b4"
+      },
+      {
+        "name": "layers.10.ffn.experts.11.w3.weight",
+        "raw": 6266880,
+        "zstd3": 5828024,
+        "scale": 5650247,
+        "palette": 5513508,
+        "palette_count": 5500950,
+        "packet_sha256": "e98f3fec9fc97a44934a5b3162ebe60f4bd14017fdec64287bea17af1d2cd0d2"
+      },
+      {
+        "name": "layers.30.ffn.experts.17.w1.weight",
+        "raw": 6266880,
+        "zstd3": 5830564,
+        "scale": 5629329,
+        "palette": 5498804,
+        "palette_count": 5484862,
+        "packet_sha256": "d522d087b199eb04869c2f5f0c22bf89c0070f945fa5a6f890c83ff0d00a3061"
+      },
+      {
+        "name": "layers.30.ffn.experts.17.w2.weight",
+        "raw": 6266880,
+        "zstd3": 5829255,
+        "scale": 5627220,
+        "palette": 5497277,
+        "palette_count": 5483321,
+        "packet_sha256": "dd52f397501cdb1e97d1d96c0edd8a20e0d859757baa4bf7bb267e47a67a6aa5"
+      },
+      {
+        "name": "layers.30.ffn.experts.17.w3.weight",
+        "raw": 6266880,
+        "zstd3": 5829716,
+        "scale": 5615798,
+        "palette": 5491259,
+        "palette_count": 5476866,
+        "packet_sha256": "4e52e071166a656fe9d1849ead63d6469270ea02be32920ade3ba0d5e924e830"
+      },
+      {
+        "name": "layers.38.ffn.experts.29.w1.weight",
+        "raw": 6266880,
+        "zstd3": 5825720,
+        "scale": 5597826,
+        "palette": 5486224,
+        "palette_count": 5471744,
+        "packet_sha256": "31d07a723c0a2cbb3fc26800a8bf03849cb916646dc24a9b44a8fd7aab30e8ff"
+      },
+      {
+        "name": "layers.38.ffn.experts.29.w2.weight",
+        "raw": 6266880,
+        "zstd3": 5822865,
+        "scale": 5582564,
+        "palette": 5481148,
+        "palette_count": 5466419,
+        "packet_sha256": "75e103554b7b7f1b7c850e256bc3756586ef48bc7abc73648a17678a99828564"
+      },
+      {
+        "name": "layers.38.ffn.experts.29.w3.weight",
+        "raw": 6266880,
+        "zstd3": 5822584,
+        "scale": 5585158,
+        "palette": 5483066,
+        "palette_count": 5468609,
+        "packet_sha256": "c8b0c9887f35623f48273cdb39360e2c9d7dc11da412fe3d7cfd56729250451b"
+      }
+    ]
+  }
+}
