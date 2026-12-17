@@ -6,21 +6,21 @@ CPU benchmarks for 4-bit neural network inference.
 scales and the shared table. Reading fewer bytes and reusing dot products can
 speed up inference.
 
-## How two outputs reuse one result
+## How one lookup serves three outputs
 
-![Thales circle, packed byte 0xD1 and a shared lookup giving 13 × 3 = 39.](thales.svg)
+![All three codes end in 0001. For input (2, 3), they reuse lookup[1] = 3 with magnitudes 13, 5 and 10.](thales.svg)
 
-Four bits store magnitude and four select direction. At scale 1, input `(2, 3)`
-projects onto direction 1 as `(2 × 12 + 3 × 5) / 13 = 3`.
+For input `(2, 3)` at scale 1, the CPU computes 16 projections once.
+Direction `0001` gives `(2 × 12 + 3 × 5) / 13 = 3`.
 
 | Output | Weights | Packed byte | Contribution |
 | --- | --- | --- | --- |
 | A | `(12, 5)` | `1101 0001` (0xD1) | `13 × 3 = 39` |
 | B | `(5, 2)` | `0101 0001` (0x51) | `5 × 3 = 15` |
+| C | `(9, 4)` | `1010 0001` (0xA1) | `10 × 3 = 30` |
 
-Both bytes end in `0001`, so both outputs reuse `lookup[1] = 3`.
-The CPU computes all 16 entries once per input pair.
-Rounding changes B’s contribution from 16 to 15.
+The input and direction are the same, so all three outputs reuse `lookup[1]`.
+Only the magnitude changes. Rounding changes B’s contribution from 16 to 15.
 
 <details>
 <summary id="how-the-thales-atlas-works">How the Thales atlas works</summary>
@@ -48,6 +48,8 @@ Below 1× means slower.
 
 FP4 tests rotated through nine DeepSeek expert matrices with simulated inputs.
 Both paths keep the original weight size. Timings exclude one-time repacking.
+
+[Reproduce these results](reproduce/) with the benchmark scripts, sample downloader and recorded timings.
 
 ## Run the benchmarks
 

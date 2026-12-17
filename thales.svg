@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="320" viewBox="0 0 1020 320" role="img" aria-labelledby="title description">
-  <title id="title">Two weights in one byte</title>
-  <desc id="description">At scale one, the pair (12, 5) lies along direction 1 from the center of the Thales circle to P. The magnitude 13 and direction 1 pack into 0xD1. Input (2, 3) projects to 3, giving a contribution of 39.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="496" viewBox="0 0 1020 496" role="img" aria-labelledby="title description">
+  <title id="title">One projection, three outputs</title>
+  <desc id="description">At scale one, the pair (12, 5) lies along direction 1 from the center of the Thales circle to P. The magnitude 13 and direction 1 pack into 0xD1. For input (2, 3), lookup[1] is 3. Outputs A, B and C all end in direction bits 0001. Multiplying the same 3 by magnitudes 13, 5 and 10 gives contributions of 39, 15 and 30.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; fill: #f0f6fc }
     .heading { font-size: 24px; font-weight: bold }
@@ -10,7 +10,7 @@
     .direction { fill: #58e3cf }
     .radius { fill: #ffbf6b }
   </style>
-  <rect width="1020" height="320" rx="18" fill="#101d2d"/>
+  <rect width="1020" height="496" rx="18" fill="#101d2d"/>
   <path d="M332 28v264M688 28v264" stroke="#30455b"/>
   <g stroke="#90a5ba" stroke-width="2.5" fill="#101d2d">
     <circle cx="332" cy="160" r="18" stroke="none"/>
@@ -56,7 +56,7 @@
   <text x="580" y="231" class="formula direction">1</text>
   <text x="510" y="291" class="formula">0x<tspan class="radius">D</tspan><tspan class="direction">1</tspan></text>
 
-  <text class="heading" x="854" y="42">Reuse the lookup</text>
+  <text class="heading" x="854" y="42">Compute once</text>
   <text x="854" y="103" class="caption">Input (2, 3)</text>
   <text x="854" y="151" class="formula">(2, 3) · <tspan class="direction">d₁</tspan> = <tspan class="direction">3</tspan></text>
   <g transform="translate(727 186)" fill="#35516e">
@@ -69,6 +69,38 @@
     <rect x="192" width="14" height="26" rx="3"/><rect x="208" width="14" height="26" rx="3"/>
     <rect x="224" width="14" height="26" rx="3"/><rect x="240" width="14" height="26" rx="3"/>
   </g>
-  <text x="854" y="241" class="caption">16 shared projections</text>
-  <text x="854" y="291" class="formula"><tspan class="radius">13</tspan> × <tspan class="direction">3</tspan> = 39</text>
+  <text x="854" y="241" class="caption">16 directions</text>
+  <rect x="729" y="258" width="250" height="48" rx="10" fill="#103839" stroke="#349b92"/>
+  <text x="854" y="290" class="formula direction">lookup[1] = 3</text>
+
+  <!-- The same input pair and direction give the same projection in every output. -->
+  <g stroke="#58e3cf" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M854 307V356M854 332H178Q166 332 166 344V356M510 332V356"/>
+    <path d="M158 348l8 9 8-9M502 348l8 9 8-9M846 348l8 9 8-9"/>
+  </g>
+  <g fill="#58e3cf"><circle cx="510" cy="332" r="5"/><circle cx="854" cy="332" r="5"/></g>
+
+  <g transform="translate(166 370)">
+    <rect x="-140" width="280" height="106" rx="12" fill="#16293e" stroke="#35516e"/>
+    <text x="-84" y="38" class="heading">A</text>
+    <text x="-14" y="38" class="bits radius" style="font-size:24px">1101</text>
+    <text x="72" y="38" class="bits direction" style="font-size:24px">0001</text>
+    <text x="0" y="83" class="formula" style="font-size:31px"><tspan class="radius">13</tspan> × <tspan class="direction">3</tspan> = 39</text>
+  </g>
+
+  <g transform="translate(510 370)">
+    <rect x="-140" width="280" height="106" rx="12" fill="#16293e" stroke="#35516e"/>
+    <text x="-84" y="38" class="heading">B</text>
+    <text x="-14" y="38" class="bits radius" style="font-size:24px">0101</text>
+    <text x="72" y="38" class="bits direction" style="font-size:24px">0001</text>
+    <text x="0" y="83" class="formula" style="font-size:31px"><tspan class="radius">5</tspan> × <tspan class="direction">3</tspan> = 15</text>
+  </g>
+
+  <g transform="translate(854 370)">
+    <rect x="-140" width="280" height="106" rx="12" fill="#16293e" stroke="#35516e"/>
+    <text x="-84" y="38" class="heading">C</text>
+    <text x="-14" y="38" class="bits radius" style="font-size:24px">1010</text>
+    <text x="72" y="38" class="bits direction" style="font-size:24px">0001</text>
+    <text x="0" y="83" class="formula" style="font-size:31px"><tspan class="radius">10</tspan> × <tspan class="direction">3</tspan> = 30</text>
+  </g>
 </svg>
