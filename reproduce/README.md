@@ -60,7 +60,7 @@ The speed ratios use `median_paired_sweep_speedup`.
 
 ## Lossless storage
 
-Both rANS benchmarks verify every sampled byte. Run from the repository root
+The rANS benchmarks verify every sampled byte. Run from the repository root
 with the environment above. The scale test uses both expert samples and SSSE3.
 The Engram test downloads 104 MB of [pinned ranges](engram_ranges.json).
 
@@ -95,6 +95,38 @@ One EPYC 9V45 thread, GCC 14.2, two warmups and 20 timed trials.
 Engram times sum the two layer medians. Each trial averages 512 groups of
 24 random rows per layer. Mode order is shuffled. File-backed verification
 runs separately. Timings exclude storage I/O, dequantization and inference.
+
+### FP4 block packets
+
+[TAB1](blocks.cpp) compresses both FP4 codes and scales. Mode 0 models magnitudes
+by scale. Mode 1 also flags blocks missing both 0.5 and 1.5 before scaling.
+Mode 2 (default) adds counts of large magnitudes for two common block types.
+Sign bits, including signed zeros, survive unchanged.
+
+| [Bits per weight](blocks.json) | Raw | Zstd 3 | Mode 0 | Mode 1 | Mode 2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 40 held-out slices | 4.250 | 3.952 | 3.824 | 3.738 | **3.732** |
+| 18 full matrices | 4.250 | 3.950 | 3.816 | 3.732 | **3.723** |
+
+Each [slice](blocks_ranges.json) uses expert 317 in a different layer.
+Fit on 4,096 blocks, skip 1,024, score 8,192. Full matrices fit their own
+tables. Sizes include tables, framing and CRC-32 checks for packet and output.
+Each packet decodes independently in a fresh process. Storage only.
+
+```sh
+python3 reproduce/test_blocks.py
+.venv/bin/python reproduce/blocks.py block-sample --fetch --full scale-sample > blocks-run.json
+```
+
+For 1–368,640 blocks, supply all packed weights first (16 bytes per block,
+low nibble first), then one scale byte per block. Raw fallback adds 17 bytes.
+
+```sh
+c++ -std=c++17 -O3 reproduce/blocks.cpp -o blocks
+./blocks pack < matrix.raw > matrix.tab
+./blocks unpack < matrix.tab > restored.raw
+cmp matrix.raw restored.raw
+```
 
 ## Weight error
 
