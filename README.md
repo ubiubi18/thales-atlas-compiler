@@ -9,7 +9,7 @@ speed up inference.
 ## Research disclaimer
 
 Experimental results depend on hardware and workload. Full-model speed,
-quality, peak RAM and native ARM performance remain untested.
+quality, peak RAM and native ARM performance still need to be tested.
 
 ## How two outputs reuse one result
 
