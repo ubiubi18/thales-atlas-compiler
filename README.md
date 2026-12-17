@@ -6,9 +6,14 @@ CPU benchmarks for 4-bit neural network inference.
 scales and the shared table. Reading fewer bytes and reusing dot products can
 speed up inference.
 
-![Thales circle, packed byte 0xD1 and a shared lookup giving 13 × 3 = 39.](thales.svg)
+## Research disclaimer
+
+Experimental results depend on hardware and workload. Full-model speed,
+quality, peak RAM and native ARM performance remain untested.
 
 ## How two outputs reuse one result
+
+![Thales circle, packed byte 0xD1 and a shared lookup giving 13 × 3 = 39.](thales.svg)
 
 Four bits store magnitude and four select direction. At scale 1, input `(2, 3)`
 projects onto direction 1 as `(2 × 12 + 3 × 5) / 13 = 3`.
@@ -34,10 +39,22 @@ eight directions. Four axis directions and four diagonals complete the 128-byte 
 
 </details>
 
-## Run the benchmarks
+## Speed and trade-offs
 
-> **Research prototype.** Results depend on hardware and workload.
-> Full-model speed and quality remain untested.
+Speed ratios are medians of paired runs on one AMD EPYC 9V74 thread.
+Below 1× means slower.
+
+| Comparison | Result |
+| --- | --- |
+| Atlas vs INT4, synthetic `--large` | 1.15× with AVX-512, **0.41×** with `--portable` |
+| Digit accuracy, five classifiers | Atlas 96.17%, INT4 96.56%, FP32 96.83% |
+| FP4 lookup vs tiled decode | 1.11×, bit-identical outputs |
+| VNNI vs FP4 lookup | 1.94×, 0.535% relative L2 output error |
+
+FP4 tests rotated through nine DeepSeek expert matrices with simulated inputs.
+Both paths keep the original weight size. Timings exclude one-time repacking.
+
+## Run the benchmarks
 
 Little-endian Linux, Python 3.12 and C++17.
 
