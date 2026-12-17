@@ -1,32 +1,22 @@
 # Thales Atlas Compiler
 
-CPU experiments with **one byte per weight pair**. For a given input pair,
-outputs that share a direction reuse its dot product.
+One byte per weight pair. Outputs sharing a direction reuse one dot product
+per input pair. The fixed atlas uses Thales circle radii as directions.
+The adaptive atlas learns a 1 KiB table per matrix.
 
-![The Thales circle gives direction (12, 5)/13. With input (2, 3), three outputs reuse the value 3.](thales.svg)
+![Three weight pairs share direction (12, 5)/13. Input (2, 3) gives one projection of 3, reused as 39, 15 and 30.](thales.svg)
 
-In the fixed atlas, the radius from the Thales circle’s center to P gives
-the direction. The adaptive atlas learns a 1 KiB table of pairs per matrix.
-One bit flips both signs.
+## DeepSeek V4.1 Flash 1214
 
-## DeepSeek V4.1 Flash
+| CPU benchmark | Measured result |
+| --- | --- |
+| [MXFP4 projections](reproduce/#matrix-specific-tables) | Two nine-matrix samples. Per-matrix tables matched 99.02% and 98.28% of pairs. With corrections, all decoded weights matched at 1.28× and 1.20× shared-atlas throughput. |
+| [MXFP4 storage](reproduce/#lossless-storage) | 18 matrices, original codes and scales preserved. 4.250 → 4.002 bits/weight (−5.83%). |
+| [Engram storage](reproduce/#lossless-storage) | 393,216 FP8 rows, byte-exact random access. 103.81 → 84.81 MB (−18.30%). |
 
-Shared → per-matrix tables, compared with decoded MXFP4 weights.
-
-| Nine matrices each | Exact pairs before correction | Relative L2 weight error |
-| --- | ---: | ---: |
-| Original sample | 95.67% → **99.02%** | 2.55% → 2.53% |
-| Additional sample | 96.10% → **98.28%** | 2.17% → 2.16% |
-
-Sparse corrections recovered every decoded MXFP4 weight. With corrections,
-the new tables ran **1.28× and 1.20×** as fast as the previous atlas
-on Gaussian inputs. INT16 VNNI ran slightly faster with 0.0021% output error.
-An optional input check saves work but can miss large errors.
-
-**Research only.** One EPYC 9V45 thread, AVX-512, simulated inputs.
-Full-model speed, perplexity and ARM performance remain untested.
-
-[Reproduce the measurements](reproduce/#matrix-specific-tables) · [Other benchmarks](reproduce/)
+**Research only.** One EPYC 9V45 thread. Simulated activations.
+INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies. SSD latency, ARM,
+full-model speed and perplexity remain untested.
 
 ## License
 
