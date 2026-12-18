@@ -1,0 +1,57 @@
+[
+  {
+    "model": "tinyllamas",
+    "role": "input",
+    "filename": "tinyllamas-input.tensor",
+    "offset": 28,
+    "length": 98304000,
+    "rows": 32000,
+    "width": 768,
+    "dtype": "F32",
+    "sha256": "7bba3665bb276c226474e23ebae4fd594f21b6d46bd624404246c291fc82dbfe"
+  },
+  {
+    "model": "SmolLM2-135M-Instruct",
+    "role": "input",
+    "filename": "SmolLM2-135M-Instruct-input.tensor",
+    "offset": 30536,
+    "length": 56623104,
+    "rows": 49152,
+    "width": 576,
+    "dtype": "BF16",
+    "sha256": "4af1341b29fe1dc67f81c951a4d4e84d99213e5fce7c853f18cd710f9bf95445"
+  },
+  {
+    "model": "Qwen2.5-0.5B-Instruct",
+    "role": "input",
+    "filename": "Qwen2.5-0.5B-Instruct-input.tensor",
+    "offset": 32288,
+    "length": 272269312,
+    "rows": 151936,
+    "width": 896,
+    "dtype": "BF16",
+    "sha256": "4e96b0df6d274768cbb7e72404011853d23349999b658dc2f4dfb3c431ea223f"
+  },
+  {
+    "model": "TinyLlama-1.1B-Chat-v1.0",
+    "role": "input",
+    "filename": "TinyLlama-1.1B-Chat-v1.0-input.tensor",
+    "offset": 131095096,
+    "length": 131072000,
+    "rows": 32000,
+    "width": 2048,
+    "dtype": "BF16",
+    "sha256": "c952a8a4c6d2068af4b08914e450bba41983b886088d2e559813694a9781a78c"
+  },
+  {
+    "model": "TinyLlama-1.1B-Chat-v1.0",
+    "role": "output",
+    "filename": "TinyLlama-1.1B-Chat-v1.0-output.tensor",
+    "offset": 23096,
+    "length": 131072000,
+    "rows": 32000,
+    "width": 2048,
+    "dtype": "BF16",
+    "sha256": "30fdac3dec9c0e1e5e057348270dfa2d62c2aa45b40809ac391fb4ac10cca223"
+  }
+]

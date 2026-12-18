@@ -26,7 +26,7 @@ full-model speed and perplexity remain untested.
 ## TinyStories on Apple M1 Max
 
 [**stories15M benchmark and reproduction**](reproduce/stories15m/) · 32 stories, 2,048 next-token predictions, five timed passes.
-Only the tied input and output table changes. The six transformer layers stay in FP32.
+In this first benchmark only the tied vocabulary changes. The six transformer layers stay in FP32.
 
 | Table method | Model MB | Tokens/s | vs FP32 | Top-1 accuracy | Perplexity ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -40,6 +40,27 @@ Only the tied input and output table changes. The six transformer layers stay in
 Both chose the same token at every tested position. The six-field variant gained one correct
 prediction over the smaller, faster 12-bit control. This comparison does not establish a
 benefit from the circle geometry. [Method, limitations and third-party terms](reproduce/stories15m/README.md).
+
+### Hybrid Q8 and Q4 with a shared vocabulary
+
+[**Hybrid benchmarks and local build**](reproduce/hybrid/) · [**Optimization and controls**](reproduce/hybrid/reuse.md)
+
+These models also quantize the 42 inner matrices. Sizes include the tokenizer.
+The speed comparison below uses one CPU thread and the same 2,048 positions
+in five shuffled rounds. The final path selects a token directly from the
+shared rows.
+
+| Model | File size before → after | Standard → greedy tokens/s | Correct / 4,096 additional predictions |
+| --- | ---: | ---: | ---: |
+| A · Q8 body | 11.52 → **9.36 MB** | 3,664 → **4,536** | 3,196 |
+| B · Q4 body | 8.53 → **6.38 MB** | 3,807 → **4,681** | 3,126 |
+
+All tested logits matched each model’s quantized predecessor bit for bit.
+Most of the speedup came from token selection. With the same SIMD maximum
+and full logits, sharing additional dot products gained 1.71% and 0.78%.
+The Cartesian grid beat both fixed and learned circle directions in speed
+and perplexity. Larger checkpoints were evaluated for vocabulary storage only.
+[Third-party terms and attribution](reproduce/hybrid/licenses/NOTICE.md).
 
 ## License
 

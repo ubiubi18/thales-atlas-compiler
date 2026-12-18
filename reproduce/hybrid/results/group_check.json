@@ -1,0 +1,17 @@
+{
+  "intersection": 16938,
+  "different_ids": 0,
+  "stories15M_group_sha256": "63538a78e0ead4a161b881711b3aac7b96c0e6176357e902578cd1d223878f6f",
+  "stories110M_group_sha256": "63538a78e0ead4a161b881711b3aac7b96c0e6176357e902578cd1d223878f6f",
+  "holdout": {
+    "targets": 2048,
+    "targets_in_group": 0,
+    "unique_ids": 476
+  },
+  "fresh": {
+    "targets": 4096,
+    "targets_in_group": 0,
+    "unique_ids": 675
+  },
+  "start_marker_in_group": false
+}

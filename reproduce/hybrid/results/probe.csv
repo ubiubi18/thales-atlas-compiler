@@ -1,0 +1,3 @@
+method,merged_ids,different_input_vectors,distinct_full_top_choices,changed_choices,mean_total_variation,max_total_variation,max_input_l2
+A-Q8,16938,16935,1,0,0.05802787347,0.06540029021,0.003320255048
+B-Q4,16938,16935,2,811,0.05372081161,0.06881162596,0.003320255048

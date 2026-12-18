@@ -1,0 +1,34 @@
+[
+  {
+    "repo": "karpathy/tinyllamas",
+    "rev": "0bd21da7698eaf29a0d7de3992de8a46ef624add",
+    "file": "stories110M.bin",
+    "bytes": 438381596,
+    "sha": "515267168726a1ed1317a64a408492e6af3b67c1f71c5bd98c01d9d721803a24",
+    "license": "mit"
+  },
+  {
+    "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "rev": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "file": "model.safetensors",
+    "bytes": 269060552,
+    "sha": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+    "license": "apache-2.0"
+  },
+  {
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+    "rev": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "file": "model.safetensors",
+    "bytes": 988097824,
+    "sha": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "license": "apache-2.0"
+  },
+  {
+    "repo": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "rev": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+    "file": "model.safetensors",
+    "bytes": 2200119864,
+    "sha": "6e6001da2106d4757498752a021df6c2bdc332c650aae4bae6b0c004dcf14933",
+    "license": "apache-2.0"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "revision": "4724c9612ac3278f58aa2dbd4d79457e2672247d",
+  "files": {
+    "stories15M.F32.gguf": "a4a429f2a6527275de0d53ffa5e3e8eabe320f618004120d51e1b1faae8bb567",
+    "stories15M.Q4_0.gguf": "722699de41294995045d27032cec34186a8702c41f381edfe60eb77b7575c0bd",
+    "stories15M.Q6_K.gguf": "09099d96de2d1bfa8e607a1e9a836fdd94ed5470d11246430351f49e2cd507bc",
+    "stories15M.Q8_0.gguf": "ba30bfbbfef35dfc5919a1f5d16ab517624e6fe9ee7c54d47cde8e1968ae6ad1"
+  }
+}
