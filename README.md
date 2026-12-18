@@ -15,7 +15,10 @@ The adaptive atlas learns a 1 KiB table per matrix.
 | [MXFP4 storage](reproduce/#fp4-block-packets) | 4.250 → **3.723 bits/weight** on 18 full matrices, 3.732 on 40 held-out slices. All codes and scales recovered exactly. |
 | [Engram storage](reproduce/#lossless-storage) | 393,216 FP8 rows, byte-exact random access. 103.81 → 84.81 MB (−18.30%). |
 
-**Research only.** Single-thread EPYC tests with simulated activations.
+[22-point FP4 atlas](reproduce/difference.md) · 128 → 22 projections.
+Exact on tested FP8 inputs. Six experts took 17.2% longer than mirrored lookup on Xeon.
+
+**Research only.** Single-thread tests with simulated activations. Table above uses EPYC.
 Fused scales won 262/384 expert trials. Native scales were faster for INT8 VNNI.
 INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies. SSD latency, ARM,
 full-model speed and perplexity remain untested.
