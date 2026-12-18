@@ -53,7 +53,7 @@ def summarize(path):
     print(f"{30720 * len(a):,} final output values matched bit for bit")
 
 
-def benchmark(sample, path, cores, pairs, short):
+def run_benchmarks(sample, path, runs, short):
     from blocks import full_matrices
 
     flags = set(
@@ -85,10 +85,7 @@ def benchmark(sample, path, cores, pairs, short):
         output = io.StringIO()
         out = csv.writer(output, lineterminator="\n")
         out.writerow(FIELDS)
-        for cpus, reps, seed, extra in [
-            (cores, 48, 61000, []),
-            (pairs, 96, 86000, ["-DFUSED_CONFIRM"]),
-        ]:
+        for cpus, reps, seed, extra in runs:
             subprocess.run(
                 [
                     "g++",
@@ -127,6 +124,14 @@ def benchmark(sample, path, cores, pairs, short):
                     out.writerow([cpu, *row])
         with path.open("x") as f:
             f.write(output.getvalue())
+
+
+def benchmark(sample, path, cores, pairs, short):
+    runs = [
+        (cores, 48, 61000, []),
+        (pairs, 96, 86000, ["-DFUSED_CONFIRM"]),
+    ]
+    run_benchmarks(sample, path, runs, short)
 
 
 if __name__ == "__main__":
