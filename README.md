@@ -20,8 +20,26 @@ Exact on tested FP8 inputs. Six experts took 17.2% longer than mirrored lookup o
 
 **Research only.** Single-thread tests with simulated activations. Table above uses EPYC.
 Fused scales won 262/384 expert trials. Native scales were faster for INT8 VNNI.
-INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies. SSD latency, ARM,
+INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies. For DeepSeek, SSD latency, ARM,
 full-model speed and perplexity remain untested.
+
+## TinyStories on Apple M1 Max
+
+[**stories15M benchmark and reproduction**](reproduce/stories15m/) · 32 stories, 2,048 next-token predictions, five timed passes.
+Only the tied input and output table changes. The six transformer layers stay in FP32.
+
+| Table method | Model MB | Tokens/s | vs FP32 | Top-1 accuracy | Perplexity ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FP32 | 60.82 | 707 | 1.00× | 74.02% | 3.0266 |
+| Row-wise Q8 | 33.30 | 1,193 | 1.69× | 73.93% | 3.0295 |
+| Shared rows + Q8 | 28.41 | 1,346 | 1.90× | 73.93% | 3.0295 |
+| 12-bit anchor | 25.21 | 1,498 | 2.12× | 73.49% | 3.2035 |
+| Two 12+8+4-bit groups | 25.50 | 1,400 | 1.98× | 73.54% | 3.1790 |
+
+**Shared rows + Q8** cut model storage by 14.66% and raised throughput by 12.81% over row-wise Q8.
+Both chose the same token at every tested position. The six-field variant gained one correct
+prediction over the smaller, faster 12-bit control. This comparison does not establish a
+benefit from the circle geometry. [Method, limitations and third-party terms](reproduce/stories15m/README.md).
 
 ## License
 
