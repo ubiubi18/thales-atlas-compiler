@@ -512,6 +512,10 @@ void suite(Set &a, std::mt19937 &rng, const char *tag, const Methods &methods, i
         fflush(stdout);
     }
 }
+#ifdef FUSED_DIFFERENCE
+#include "difference_simd.h"
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 4)
         return 1;
@@ -541,7 +545,9 @@ int main(int argc, char **argv) {
 #endif
     int reps = std::stoi(argv[2]);
     check(reps > 0);
-#ifdef FUSED_CONFIRM
+#ifdef FUSED_DIFFERENCE
+    difference_suite(a, rng, reps);
+#elif defined(FUSED_CONFIRM)
     // Fresh seeds. Compare only the two preselected layouts, with no intervening kernels.
     const Methods selected = {{"bf4_inline", 0, bf<3, 4>}, {"bf4_mask", 0, bf<2, 4>}};
     suite(a, rng, "confirm", selected, reps, true, true);
