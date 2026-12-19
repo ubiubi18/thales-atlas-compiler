@@ -21,6 +21,7 @@ bit for bit. This measures a gate workload with synthetic inputs.
 improved paired aggregate decode throughput by **22.8% on the Pi and 27.6% on the Mac** over
 matched stock CPU runs. Sharing decoded weights was one contributor. The study also tests
 direction-constrained training, stronger Q4 controls and simulated FPGA designs.
+[Run the offline completion worker](reproduce/arm-atlas/LOCAL.md) with one to eight prompts.
 
 ## Qwen3 on Raspberry Pi 4
 
