@@ -1,6 +1,6 @@
 # Attribution and scope
 
-The [repository MITNC-1.0 license](../../../LICENSE) covers original contributions by
+The [repository MIT license](../../../LICENSE) covers original contributions by
 ubiubi18. External components retain their own licenses. This is independent
 research. No endorsement is implied.
 
