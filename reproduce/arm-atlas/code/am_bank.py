@@ -8,12 +8,15 @@ from amaranth import Elaboratable, Module, Mux, Signal, signed, unsigned
 from amaranth.lib.memory import Memory
 from amaranth.back import rtlil
 from amaranth.sim import Simulator
-from am_spec import BANKS, LANES, VECTORS, bank_width, weight_width
+from am_spec import BANKS, LANES, VECTORS, accumulation_width, bank_width, weight_width
 from am_rtl import Tile
 
 
 class Bank(Elaboratable):
-    def __init__(self, mode, pipeline=False):
+    def __init__(self, mode, pipeline=False, *, host_gain=False):
+        if host_gain and mode == 'dense4_pack':
+            raise ValueError('Grouped Q4 needs a different gain for each partial sum')
+        self.host_gain = host_gain
         self.pipeline = pipeline
         self.extra = (1 if mode == "dense4_pack" else 2) if pipeline else 0
         self.mode = mode
@@ -30,8 +33,9 @@ class Bank(Elaboratable):
         self.valid = Signal()
         self.pair = Signal(16)
         self.ready_pair = Signal()
-        self.lo = Signal(signed(bank_width(mode)))
-        self.hi = Signal(signed(bank_width(mode)))
+        width = accumulation_width(mode) if host_gain else bank_width(mode)
+        self.lo = Signal(signed(width))
+        self.hi = Signal(signed(width))
         self.ports = [self.load, self.target, self.address, self.word,
                       self.valid, self.pair, self.ready_pair, self.lo, self.hi]
 
@@ -41,20 +45,23 @@ class Bank(Elaboratable):
         m.submodules.dot = core
         grouped = self.mode == 'dense4_pack'
         weights = Memory(shape=unsigned(self.width), depth=2048, init=[])
-        scales = Memory(shape=unsigned(32), depth=self.num_scales, init=[])
         m.submodules.weights = weights
-        m.submodules.scales = scales
         ww, wr = weights.write_port(), weights.read_port()
-        sw, sr = scales.write_port(), scales.read_port()
+        if not self.host_gain:
+            scales = Memory(shape=unsigned(32), depth=self.num_scales, init=[])
+            m.submodules.scales = scales
+            sw, sr = scales.write_port(), scales.read_port()
         line = Signal(32*self.words, reset_less=True)
         for i in range(self.words):
             with m.If(self.load & (self.target == i)):
                 m.d.sync += line.word_select(i, 32).eq(self.word)
         m.d.comb += [
             ww.en.eq(self.load & (self.target == self.words)), ww.addr.eq(self.address),
-            ww.data.eq(line[:self.width]), sw.en.eq(self.load & (self.target == self.words+1)),
-            sw.addr.eq(self.address), sw.data.eq(self.word)
+            ww.data.eq(line[:self.width])
         ]
+        if not self.host_gain:
+            m.d.comb += [sw.en.eq(self.load & (self.target == self.words+1)),
+                         sw.addr.eq(self.address), sw.data.eq(self.word)]
 
         def reg(value):
             v = Signal(value.shape())
@@ -101,6 +108,10 @@ class Bank(Elaboratable):
             m.d.sync += remaining.eq(remaining-1)
             m.d.sync += [a.eq(b) for a,b in zip(lanes[:-2],lanes[2:])]
 
+        if self.host_gain:
+            # One fixed gain per row can be restored by the consumer after transport.
+            m.d.comb += [self.ready_pair.eq(issue), self.lo.eq(lanes[0]), self.hi.eq(lanes[1])]
+            return m
         address = Signal(range(self.num_scales))
         m.d.comb += [sr.addr.eq(address), sr.en.eq(issue)]
         with m.If(issue):
