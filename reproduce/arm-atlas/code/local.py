@@ -95,8 +95,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('prompts', nargs='*')
     parser.add_argument('--max-tokens', type=int, default=32)
-    parser.add_argument('--mode', choices=('shared','stock','prefix'), default='shared',
-                        help='prefix is experimental and may change generated tokens')
+    parser.add_argument('--mode', choices=('shared','stock','prefix','cache'), default='shared',
+                        help='cache requires the AU worker, prefix is experimental and may change generated tokens')
     io = parser.add_mutually_exclusive_group()
     io.add_argument('--interactive', action='store_true', help='enter batches of prompts in a terminal')
     io.add_argument('--jsonl', action='store_true', help='read local batches until EOF, one JSON object per line')
@@ -114,7 +114,9 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
     root = opts.work.resolve()/'batch'
-    binary = root/'bin/local_worker'
+    binary = root/'bin'/('au_worker' if opts.mode=='cache' else 'local_worker')
+    if opts.mode == 'cache' and not binary.is_file():
+        parser.error('prepare the AU backend and run bash kit/code/au.sh worker first')
     if not binary.is_file() or not (root/'compact.gguf').is_file():
         parser.error('prepare the AL runtime and run bash kit/code/batch.sh --local first')
     with (root/'compact.gguf').open('rb') as model:

@@ -1,14 +1,33 @@
-# CPU inference and direction reuse on two ARM machines
+# ARM inference and projection reuse on the Pi 4 and M1 Max
 
 [Run locally](LOCAL.md) · [ULX3S validation](BOARD.md) · [Activation reuse and host transfers](FEEDBACK.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
 
-**Four independent Qwen3 completions ran faster on both machines.** Each group of four inputs can use the same unpacked weight block before the CPU moves to the next one. This is the strongest practical result from these experiments. The exact geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
+**Reusing unpacked weights sped up independent Qwen3 requests on both machines.** The latest [cache worker](AU.md) extends the earlier IQ4_XS path to the Q5_K vocabulary. The geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
 
-All Qwen3 tests used the same 349,791,712-byte [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) with two CPU threads for the complete model. The Pi 4 was a shared machine. We used the M1 Max CPU with GPU layers disabled. All accelerator results below are simulations or routing estimates. There was no physical accelerator test.
+All Qwen3 tests used the same 349,791,712-byte [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) with two CPU threads for the complete model. The Pi 4 was a shared machine. We used the M1 Max CPU with GPU layers disabled. The separate AR study uses the physical M1 Max GPU for small byte models. FPGA results come from simulations and routing estimates.
 
-[AJ · Memory and arithmetic](AJ.md) · [AK · Kernel selection](AK.md) · [AL · Shared decoding](AL.md) · [AN · Training](AN.md) · [AM · FPGA simulation](AM.md)
+[AR · Metal](AR.md) · [AU · CPU cache](AU.md) · [AS · Learned sharing](AS.md) · [AJ · Memory and arithmetic](AJ.md) · [AK · Kernel selection](AK.md) · [AL · Shared decoding](AL.md) · [AN · Training](AN.md) · [AM · FPGA simulation](AM.md)
 
 The [offline runner](LOCAL.md) accepts one to eight prompts, different output limits and repeated groups. It uses the shared CPU path by default. The separate common-prefix experiment changed some generated tokens.
+
+## AR · Metal projection reuse
+
+[Ten trained networks](AR.md) used 35.56% fewer parameter-buffer bytes with shared projections. The fastest conventional path selected on validation still won both generation workloads in the aggregate. Comparing only to Metal Performance Shaders would have overstated the benefit.
+
+## AU · Qwen3 vocabulary reuse
+
+| Host | Requests | Stock | Earlier shared | Cache | Paired improvement over earlier shared |
+|---|---:|---:|---:|---:|---:|
+| Pi 4 | 4 | 7.04 | 9.47 | **11.85** | 23.5% |
+| Pi 4 | 8 | 7.41 | 10.16 | **11.91** | 16.6% |
+| M1 Max | 4 | 83.96 | 106.77 | **126.16** | 18.1% |
+| M1 Max | 8 | 87.50 | 117.34 | **145.22** | 23.9% |
+
+These are median aggregate decode tokens/s for two CPU threads, 12 tokens per request and a fixed context. The last column uses eight paired time ratios per row. The [AU report](AU.md) gives the one-request case, warm group latencies, memory measurements and a control that isolates multi-input reuse. [Build the optional cache worker](AU.md#build-and-run-locally).
+
+## AS · Learned sharing
+
+[Forty trained models](AS.md) compare projection choices and conventional quantizers on five matched seeds. Learned projections improved on fixed Thales axes in all five comparisons. At **67,996 bytes** per file, ordinary three-bit rows scored 2.60746 bits per byte against 2.62159 for learned projections. Lower is better. In the [interleaved CPU replay](AS.md#interleaved-comparison-at-67996-bytes), the tuned projection path was 3.7% faster than rearranged Q3 on the Pi and 1.4% slower on the Mac. The [lossless Qwen3 trial](AS.md#lossless-reuse-on-qwen3) found that decoding a learned pair dictionary cost much more time than direct reuse of the Q5_K vocabulary.
 
 ## AL · Four independent greedy completions
 

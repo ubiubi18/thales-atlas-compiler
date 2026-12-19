@@ -35,7 +35,16 @@ struct Model {
     const llama_vocab *v;
     int nv;
     array<int,10> digits;
-    Model(const char *path,ggml_backend_sched_eval_callback cb=nullptr,void *ud=nullptr,int sequences=1,bool transfer=false){
+    static llama_context_params cpu_params(int sequences){
+        auto cp=llama_context_default_params();
+        cp.n_ctx=sequences>1?4096:256;cp.n_batch=cp.n_ubatch=sequences>1?256:128;
+        cp.n_threads=2;cp.n_threads_batch=sequences>1?6:2;
+        cp.n_seq_max=sequences;
+        if(sequences>1)cp.kv_unified=true;
+        cp.offload_kqv=false;cp.op_offload=false;cp.no_perf=true;
+        return cp;
+    }
+    Model(const char *path,ggml_backend_sched_eval_callback cb=nullptr,void *ud=nullptr,int sequences=1,bool transfer=false,uint32_t initial_ctx=0){
         llama_log_set([](enum ggml_log_level level,const char* msg,void*){
             if(level>=GGML_LOG_LEVEL_ERROR)cerr<<msg;
         },nullptr);
@@ -54,12 +63,8 @@ struct Model {
         for(int i=0;i<10;i++){
             auto a=tokens(to_string(i));check(a.size()==1,"digit split");digits[i]=a[0];
         }
-        auto cp=llama_context_default_params();
-        cp.n_ctx=sequences>1?4096:256;cp.n_batch=cp.n_ubatch=sequences>1?256:128;
-        cp.n_threads=2;cp.n_threads_batch=sequences>1?6:2;
-        cp.n_seq_max=sequences;
-        if(sequences>1)cp.kv_unified=true;
-        cp.offload_kqv=false;cp.op_offload=false;cp.no_perf=true;
+        auto cp=cpu_params(sequences);
+        if(initial_ctx)cp.n_ctx=initial_ctx;
         cp.cb_eval=cb;cp.cb_eval_user_data=ud;
         ctx=llama_init_from_model(m,cp);
         check(ctx&&llama_n_threads(ctx)==2,"context init");

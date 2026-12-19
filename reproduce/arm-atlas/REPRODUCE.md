@@ -6,7 +6,7 @@ Work from a fresh local scratch directory per host. The scripts use private sour
 
 * Start with the [compact conversion instructions](../qwen-pi/compact/REPRODUCE.md). The input is the selected aaE 349,791,712-byte Qwen3-0.6B-Base GGUF with SHA-256 `7ae21aae2c78d694f09d062935c9907e25e9da45c77a27840226e204686cb68d`. The conversion requires external weights, a calibration corpus and a preparation machine. Preserve this exact GGUF. No weights or prompts from a dataset are distributed here.
 * Use the pinned b13467 CPU headers and libraries under `include/` and `lib/` from the same instructions. To obtain the runtime alone on either host, the `engine` function of `reproduce/qwen-pi/code/fetch.py` accepts `pi` or `mac` in a new scratch directory. It checks the archive and header hashes. Keep the two hosts' binaries separate.
-* Requirements include Python 3.11+, a native C++17 compiler and Bash. AK on the Mac and AL on both hosts additionally use Git, CMake and native developer tools to build private CPU code from [llama.cpp at ef5421c](https://github.com/ggml-org/llama.cpp/tree/ef5421c58de4dc8a16d43b920701f5e83589621c). Each build inserts a setter in its separate copy of ggml-cpu.c. Installed runtimes stay unchanged.
+* Requirements include Python 3.11+, a native C++17 compiler and Bash. AK on the Mac and the AL, AU and AS Qwen3 runs on both hosts also use Git, CMake and native developer tools to build private CPU code from [llama.cpp at ef5421c](https://github.com/ggml-org/llama.cpp/tree/ef5421c58de4dc8a16d43b920701f5e83589621c). Each build inserts a setter in its separate copy of ggml-cpu.c. Installed runtimes stay unchanged.
 * For replication from the repository root or extracted archive root, set `MODEL` to the prepared file. The following commands create a fresh experiment workspace and download only the pinned runtime and headers.
 
 ```bash
@@ -47,7 +47,7 @@ AK reranks candidates locally. The extra 96-step Mac check is specific to the SD
 | Raspberry Pi 4 Model B rev 1.5, 4 GB | Linux aarch64 6.8.0-1068-raspi | GCC 13.3, Cortex-A72 | 3.12.3 |
 | Apple M1 Max, 32 GiB | macOS 27.2.1, arm64 | Apple clang 17, apple-m1 | 3.13.15 |
 
-The Pi remained in ordinary shared use. The scripts do not set a fixed frequency or pin threads to cores. Apple efficiency and performance core selection is left to the scheduler. No energy meter or physical accelerator is involved. Keep the archived results unchanged when measuring a different environment.
+The Pi remained in ordinary shared use. The scripts do not set a fixed frequency or pin threads to cores. Apple efficiency and performance core selection is left to the scheduler. The AR experiment runs on the M1 Max GPU. No energy meter or physical FPGA is involved. Keep the archived results unchanged when measuring a different environment.
 
 ## AL
 
@@ -137,6 +137,10 @@ For the input buffer, receiver and closed-loop experiments, follow [the addition
 
 See [ULX3S builds and pin simulations](BOARD-BUILD.md) and [offline loader checks](BOARD-LOADERS.md) for the board interface. The generated test vectors can run independently. See the [activation study and fourth image](RESONANCE-REPRODUCE.md) for the additional runs.
 
+## Additional GPU and CPU experiments
+
+[AR on Metal](AR.md#reproduce) uses the Mac AN models. [AU on both CPUs](AU.md#build-and-run-locally) uses a fresh Qwen3 workspace on each host. [AS training and CPU replay](AS-REPRODUCE.md) use the AN dense models and a separate AU workspace for the Qwen3 trial. Each page gives its own build and measurement commands.
+
 ## Audit the archived data without downloading a model
 
 Use Python 3.11 or newer from the repository root or extracted archive root. The following self-contained check processes a temporary copy. It verifies trial counts, equality flags, recorded hashes, paired results, training sample order, RTL checks and the post-route reports. It also regenerates the chart and metric tables. This step does not run inference, repeat training, or require third-party packages.
@@ -153,6 +157,9 @@ python3 -B "$AUDIT/arm-atlas/code/board_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/board_loader.py"
 python3 -B "$AUDIT/arm-atlas/code/resonance_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/packed_summary.py"
+python3 -B "$AUDIT/arm-atlas/code/ar_summary.py"
+python3 -B "$AUDIT/arm-atlas/code/au_summary.py"
+python3 -B "$AUDIT/arm-atlas/code/as_summary.py"
 diff -ru reproduce/arm-atlas/results "$AUDIT/arm-atlas/results"
 ```
 

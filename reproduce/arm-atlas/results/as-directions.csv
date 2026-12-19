@@ -1,0 +1,5 @@
+mode,tiles,lanes,outside_fixed_pct,refitted_pct,mean_distinct_pairs
+even,10240,163840,0.0,0.0,4
+thales,10240,163840,0.0,0.0,4
+pairs,10240,163840,61.5429688,0.0,20.1
+learned,10240,163840,61.5136719,8.4875488,19.975
