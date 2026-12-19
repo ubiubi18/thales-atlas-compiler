@@ -1,6 +1,6 @@
 # Physical checkout of the ULX3S 85F
 
-**Pending hardware validation.** The client, simulator, three routed images and offline checks are available. No hardware run is recorded here. The first test uses generated weights and inputs, so it needs no model download.
+**Pending hardware validation.** The [offline loader check](BOARD-LOADERS.md) verified the three configuration files with two parser versions. No hardware run is recorded here. The first test uses generated weights and inputs, so it needs no model download.
 
 ## Before connecting
 
