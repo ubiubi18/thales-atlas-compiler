@@ -1,0 +1,2 @@
+0.00.524.463 I perplexity: calculating perplexity over 583 chunks, n_ctx=512, batch_size=512, n_seq=1
+1.28.412.734 I Final estimate: PPL = 14.6267 +/- 0.10907

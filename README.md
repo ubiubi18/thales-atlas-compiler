@@ -8,6 +8,11 @@ The adaptive atlas learns a 1 KiB table per matrix.
 
 ## Qwen3 on Raspberry Pi 4
 
+[**Compact 349.79 MB benchmark**](reproduce/qwen-pi/compact/) · On the same Qwen3-0.6B-Base file,
+our ARM kernels increased median decode speed from **5.94 to 6.78 tokens/s (+14.16%)** over stock llama.cpp.
+All 4,861,952 checked logits matched. WikiText-2 perplexity was 14.6267, above the 14.50 target.
+The comparison below used a separate timing run.
+
 [**Benchmarks, code and reproduction**](reproduce/qwen-pi/) · Qwen3-0.6B-Base, two CPU threads, matched runners.
 
 | Model | GGUF MB | Decode tok/s | First token ms | WikiText-2 perplexity ↓ |

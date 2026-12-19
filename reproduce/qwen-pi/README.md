@@ -4,6 +4,10 @@ The adaptive Qwen3-0.6B-Base conversion fits in **378.77 MB**, including vocabul
 
 [Run the experiments](REPRODUCE.md) · [Methods](METHOD.md) · [Measurements](results/) · [Licenses and attribution](licenses/NOTICE.md)
 
+### Follow-up under 350 MB
+
+The [349.79 MB conversion and IQ4_XS benchmark](compact/) reached 6.78 tokens/s versus 5.94 with stock llama.cpp on identical compact weights. The 14.16% speedup is a separate comparison from the three-checkpoint rotation below. See the [reproduction guide](compact/REPRODUCE.md) for all five conversion candidates and the Pi checks.
+
 ## Which model to use
 
 | 0.6B Base checkpoint | GGUF MB | WikiText-2 perplexity ↓ | Five-shot MMLU | Correct |
