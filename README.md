@@ -6,6 +6,20 @@ The adaptive atlas learns a 1 KiB table per matrix.
 
 ![Three weight pairs share direction (12, 5)/13. Input (2, 3) gives one projection of 3, reused as 39, 15 and 30.](thales.svg)
 
+## Qwen3 on Raspberry Pi 4
+
+[**Benchmarks, code and reproduction**](reproduce/qwen-pi/) · Qwen3-0.6B-Base, two CPU threads, matched runners.
+
+| Model | GGUF MB | Decode tok/s | First token ms | WikiText-2 perplexity ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| Arm Q4_K_M | 434.38 | 5.61 | **861** | **14.225** |
+| Fixed mix | **378.03** | 6.59 | 913 | 14.788 |
+| Adaptive mix | 378.77 | **6.82** | 893 | 14.378 |
+
+The adaptive file was 12.8% smaller and decoded 21.5% faster than Arm’s file in six warm runs per model.
+Arm delivered the first token sooner. We evaluated precision allocation and NEON kernels separately from
+the arithmetic experiment, where Thales and Cartesian coordinates selected identical swaps.
+
 ## DeepSeek V4.1 Flash 1214
 
 | CPU benchmark | Measured result |

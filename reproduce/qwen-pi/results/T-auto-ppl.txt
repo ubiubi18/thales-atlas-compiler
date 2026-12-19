@@ -1,0 +1,3 @@
+0.00.305.196 I perplexity: tokenizing the input ..
+0.00.506.625 I perplexity: calculating perplexity over 583 chunks, n_ctx=512, batch_size=512, n_seq=1
+1.23.485.007 I Final estimate: PPL = 14.3784 +/- 0.10807

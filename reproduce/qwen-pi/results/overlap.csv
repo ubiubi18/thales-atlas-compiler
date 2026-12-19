@@ -1,0 +1,11 @@
+method,control,common_candidates_of_72,common_selected_moves
+P,Q-cartesian,1,0
+P,Q-thales,1,0
+P,Q-lens,0,0
+P,Q-cart-lens,0,0
+Q-cartesian,Q-thales,72,12
+Q-cartesian,Q-lens,51,7
+Q-cartesian,Q-cart-lens,51,7
+Q-thales,Q-lens,51,7
+Q-thales,Q-cart-lens,51,7
+Q-lens,Q-cart-lens,71,12

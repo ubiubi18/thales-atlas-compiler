@@ -1,0 +1,21 @@
+# Attribution and changes
+
+This is an independent research benchmark. No endorsement by Arm, the Qwen team, Raspberry Pi, the ggml authors or the dataset authors is implied. The Qwen benchmark directory contains source, evaluation metrics and notices. Model files, activation captures, third-party binaries and datasets stay outside this directory. The repository [MIT license](../../../LICENSE) covers original project code. Each third-party work retains its own terms.
+
+## Model lineage
+
+* The Qwen team at Alibaba Cloud developed [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base).
+* [Arm's pinned release](https://huggingface.co/Arm/qwen3-0-6b-base-q4-k-m-llamacpp-raspberrypi5/tree/d4fc9e60f94d73c6442dc8ca705c2965b1ead63e) supplied the original BF16 file and optimized Q4_K_M baseline. Both the Qwen and Arm model cards identify Apache 2.0. See the [Apache license](Qwen-Apache-2.0.txt).
+* Our 0.6B experiments convert Arm’s BF16 reference to uniform Q4_0, fixed mixed precision and adaptive mixed precision. We collected a separate importance matrix from WikiText-2 validation for the calibrated variants. Arm’s own calibration matrix is absent from these conversions. The optional runtime adapters permute 64-row blocks without modifying the GGUF. The Pi executables include local Q4_K, Q6_K and output projection kernels. Arm did not produce the new conversion, adapters or code. Preserve license, attribution, modification notices and any applicable original notices when redistributing models. The [checksums](../results/models.sha256) identify the exact inputs and conversions.
+
+* The separate W experiment uses the Qwen team’s published [Qwen3-1.7B GGUF](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/tree/90862c4b9d2787eaed51d12237eafdfe7c5f6077) and [Qwen3-4B GGUF](https://huggingface.co/Qwen/Qwen3-4B-GGUF/tree/bc640142c66e1fdd12af0bd68f40445458f3869b). Both cards designate Apache 2.0. We requantize Q8_0 files locally and extract local matrix and activation samples to measure kernel performance. The source revisions and SHA-256 digests are recorded in [transfer.py](../code/transfer.py).
+
+## Implementation and evaluation
+
+* [llama.cpp b13467](https://github.com/ggml-org/llama.cpp/tree/ef5421c58de4dc8a16d43b920701f5e83589621c) by the ggml authors supplies inference, tokenization, conversion and perplexity. The NEON implementation follows the b13467 quantized block layouts and ARM rounding order. See [MIT terms](llama.cpp-MIT.txt). The pinned library's internal test interfaces can change across builds.
+* The page-swap experiments extend the local I/J and N/L/M/K work. The original idea of using virtual page mappings and the interleaved norm grouping come from [alesha-pro's PTE tuning experiment](https://github.com/alesha-pro/weird-silicon/tree/063d4e43b0018a066648b13bc0c42a55a02f220c/02-pte-tuning). See the [upstream MIT notice](weird-silicon-MIT.txt). No upstream trained swap lists are used.
+* [MMLU](https://huggingface.co/datasets/cais/mmlu/tree/c30699e8356da336a370243923dbaf21066bb9fe) by Hendrycks and colleagues is distributed through the cited dataset repository with an MIT license designation. See [Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300). Per-question records contain subject, row number, correctness, loss and counts. Prompts, choices and answer keys are excluded.
+* [WikiText-2](https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3) is from Merity and colleagues and contains text from Wikipedia contributors. Its card identifies [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) and [GFDL](https://www.gnu.org/licenses/fdl-1.3.html). The local calibration and scoring inputs join raw rows with newlines. The published results contain metrics and file digests. No Wikipedia text is included.
+* The new timing tables store digests of normalized completions. Other runtime packages, Python, NumPy, PyArrow, zlib, and system components are separately distributed. Their respective licenses apply.
+
+The archive does not grant rights to third-party material beyond its applicable licenses. Experimental results and software are provided without warranty. Use the optimized executable only with the pinned CPU backend and supported hardware.
