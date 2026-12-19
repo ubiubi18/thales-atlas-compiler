@@ -133,6 +133,8 @@ nice -n 10 rtl-tools/bin/python -B kit/code/am_bank.py test --pipeline
 
 All 45 placement and routing jobs use a 100 MHz constraint. A timing miss stays in the data. A synthesis failure, routing error, incorrect arithmetic value or wrong result cycle stops the corresponding script. Unpacked synthesis logs and intermediate netlists stay in `rtl/`. The `raw/` directory receives CSV measurements and the combined JSON reports. Both hosts must use the same vector bytes. Report checksums and simulator outputs should agree across the hosts. See [the circuit description](AM.md) for what the timing model covers.
 
+For the input buffer, receiver and closed-loop experiments, follow [the additional reproduction steps](FEEDBACK-REPRODUCE.md) after AM.
+
 ## Audit the archived data without downloading a model
 
 Use Python 3.11 or newer from the repository root or extracted archive root. The following self-contained check processes a temporary copy. It verifies trial counts, equality flags, recorded hashes, paired results, training sample order, RTL checks and the post-route reports. It also regenerates the chart and metric tables. This step does not run inference, repeat training, or require third-party packages.
@@ -142,6 +144,9 @@ set -euo pipefail
 AUDIT=$(mktemp -d)
 cp -R reproduce/arm-atlas "$AUDIT/arm-atlas"
 python3 -B "$AUDIT/arm-atlas/code/analyze.py"
+python3 -B "$AUDIT/arm-atlas/code/local_summary.py"
+python3 -B "$AUDIT/arm-atlas/code/feedback_summary.py"
+python3 -B "$AUDIT/arm-atlas/code/receiver_summary.py"
 diff -ru reproduce/arm-atlas/results "$AUDIT/arm-atlas/results"
 ```
 

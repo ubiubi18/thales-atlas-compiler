@@ -1,6 +1,6 @@
 # CPU inference and direction reuse on two ARM machines
 
-[Run locally](LOCAL.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
+[Run locally](LOCAL.md) · [Activation reuse and host transfers](FEEDBACK.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
 
 **Four independent Qwen3 completions ran faster on both machines.** Each group of four inputs can use the same unpacked weight block before the CPU moves to the next one. This is the strongest practical result from these experiments. The exact geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
 
@@ -86,3 +86,11 @@ The 17-bit projection retained almost all of the wide variant’s quality. Pipel
 **Practical choice.** On the CPUs, share unpacked weights when several requests are ready. For the tiny trained models, grouped Q4 is the stronger quality choice at about 124 KB. In the simulated hardware, the directional design saves one RAM block at a cost of six more multipliers compared with packed Q4. The replay covers the eight linear matrices with inputs supplied to each one. The timing excludes attention, nonlinearities and host transport.
 
 [Circuit, units and limitations](AM.md) · [Routing and quality](results/am-pipe-summary.csv) · [All placement results](results/m1/am-pipe-routes.csv) · [Offline audit](REPRODUCE.md#audit-the-archived-data-without-downloading-a-model)
+
+## Follow-up · What happens when outputs must travel back?
+
+The [closed-loop simulation](FEEDBACK.md) passes actual computed activations through all eight maps, then feeds predictions back as inputs. A small input buffer replays each vector across output tiles. For models with one fixed scale per row, the CPU can apply it after receiving the integer sum. These changes reduce the Thales payload from **9,248 to 4,000 bytes** per position.
+
+In the 8-bit-per-direction link model, the Thales design went from 6,112 to 4,096 clocks including the return transfer. Evenly spaced directions reached the same count. Dense Q8 took 3,372 clocks. These figures exclude host computation and physical I/O. The [measured CPU costs](results/receiver-host.csv) and [modeled transfers](results/receiver-links.csv) are reported separately.
+
+[Verification and limitations](FEEDBACK.md) · [Reproduce the follow-up](FEEDBACK-REPRODUCE.md)
