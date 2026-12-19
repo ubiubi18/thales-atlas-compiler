@@ -4,7 +4,7 @@ import os
 import struct
 import subprocess
 from time import perf_counter_ns
-from board_data import MAPS, PATHS, unpack
+from board_data import MAPS, TARGETS, unpack, unpack_packed
 
 
 def frame(op, tag, body):
@@ -99,7 +99,7 @@ class BoardClient:
     def __init__(self, link, path):
         self.link = link
         self.path = path
-        self.width = 30 if path=='receiver' else 46
+        self.width = 30 if path in ('receiver','packed') else 46
         self.tag = 0
         self.clear_stats()
         self.gains = None
@@ -129,7 +129,7 @@ class BoardClient:
 
     def identify(self, **kwargs):
         result = self.command(1,**kwargs)
-        expected = bytes((1,PATHS.index(self.path),self.width,25,1,0))
+        expected = bytes((1,TARGETS.index(self.path),self.width,25,1,0))
         if len(result)!=8 or result[:6]!=expected or result[6]>1 or result[7]>7:
             raise RuntimeError('wrong board image or protocol revision')
         return tuple(result[6:])
@@ -138,7 +138,7 @@ class BoardClient:
         if len(weights)!=2048 or len(gains)!=896:
             raise ValueError('wrong parameter count')
         blob = b''.join(w.to_bytes(20,'little') for w in weights)
-        if self.path!='receiver':
+        if self.width==46:
             blob += struct.pack('<896H',*gains)
         if self.command(2,blob,corrupt=corrupt,expect=int(corrupt)):
             raise ValueError('unexpected upload payload')
@@ -151,12 +151,13 @@ class BoardClient:
         data = vector*(rows//16) if self.path=='original' else vector
         result = self.command(0x10+index,data,fault=fault)
         ticks = int.from_bytes(result[:2],'little')
-        expected = n*rows//32 + {'original':20, 'reuse':21, 'receiver':16}[self.path]
+        expected = n*rows//32 + {'original':20, 'reuse':21, 'receiver':16, 'packed':16}[self.path]
         if ticks!=expected:
             raise RuntimeError(f'wrong pipeline latency {ticks}, expected {expected}')
         self.compute += ticks
-        y = unpack(result[2:], self.width, rows)
-        if self.path=='receiver':
+        y = (unpack_packed(result[2:],rows) if self.path=='packed'
+             else unpack(result[2:], self.width, rows))
+        if self.width==30:
             start = sum(r for _,r in MAPS[:index])
             return [x*self.gains[start+j] for j,x in enumerate(y)]
         return y

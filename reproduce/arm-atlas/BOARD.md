@@ -4,6 +4,8 @@
 
 [Run the hardware check](BOARD-TEST.md) · [Rebuild the images and reproduce the simulations](BOARD-BUILD.md) · [Timing summary](results/board-summary.csv) · [Notices](NOTICE.md)
 
+This page covers the original three designs. A [fourth design](PACKED.md) packs the reply losslessly and takes 35.97 ms per position in the same simulated feedback run.
+
 ## What changes on a real serial interface?
 
 In the simulation, a complete pass through the eight Thales linear maps takes **41.66 ms with CPU scaling**, down from **94.22 ms** for the original design. The pin simulation runs the UART at 1 Mbaud. The arithmetic pipeline accounts for less than 0.1 ms in each case. Reducing the bytes sent over this slow interface explains most of the difference.

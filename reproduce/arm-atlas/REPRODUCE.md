@@ -135,7 +135,7 @@ All 45 placement and routing jobs use a 100 MHz constraint. A timing miss stays 
 
 For the input buffer, receiver and closed-loop experiments, follow [the additional reproduction steps](FEEDBACK-REPRODUCE.md) after AM.
 
-See [ULX3S builds and pin simulations](BOARD-BUILD.md) and [offline loader checks](BOARD-LOADERS.md) for the board interface. The generated test vectors can run independently.
+See [ULX3S builds and pin simulations](BOARD-BUILD.md) and [offline loader checks](BOARD-LOADERS.md) for the board interface. The generated test vectors can run independently. See the [activation study and fourth image](RESONANCE-REPRODUCE.md) for the additional runs.
 
 ## Audit the archived data without downloading a model
 
@@ -151,6 +151,8 @@ python3 -B "$AUDIT/arm-atlas/code/feedback_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/receiver_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/board_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/board_loader.py"
+python3 -B "$AUDIT/arm-atlas/code/resonance_summary.py"
+python3 -B "$AUDIT/arm-atlas/code/packed_summary.py"
 diff -ru reproduce/arm-atlas/results "$AUDIT/arm-atlas/results"
 ```
 

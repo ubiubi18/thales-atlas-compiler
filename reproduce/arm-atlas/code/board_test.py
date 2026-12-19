@@ -6,13 +6,13 @@ from pathlib import Path
 import struct
 import sys
 from time import perf_counter_ns
-from board_data import MAPS, PATHS, captured, synthetic
+from board_data import MAPS, PATHS, TARGETS, captured, synthetic
 from board_host import BoardClient, Port, Simulator, frame, parse
 
 
 def arguments(description):
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument('--path',choices=PATHS,help='image to test, required for hardware')
+    parser.add_argument('--path',choices=TARGETS,help='image to test, required for hardware')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--sim-dir',type=Path,default=Path('board-build'))
     group.add_argument('--port',help='explicit device path of a programmed ULX3S')

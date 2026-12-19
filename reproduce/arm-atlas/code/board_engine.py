@@ -5,8 +5,7 @@ from amaranth.lib.memory import Memory
 from am_bank import Bank
 from feedback_rtl import Reuse, MAPS
 from board_uart import Serial, update_crc
-
-PATHS = ('original', 'reuse', 'receiver')
+from board_data import TARGETS
 
 
 class Board(Elaboratable):
@@ -28,7 +27,8 @@ class Board(Elaboratable):
         m.d.comb += [uart.rx.eq(self.rx), self.tx.eq(uart.tx)]
 
         reuse = self.path != 'original'
-        host_gain = self.path == 'receiver'
+        packed = self.path == 'packed'
+        host_gain = packed or self.path == 'receiver'
         engine = (Reuse('thales17', host_gain=host_gain) if reuse
                   else Bank('thales17', pipeline=True))
         bank = engine.bank if reuse else engine
@@ -58,6 +58,13 @@ class Board(Elaboratable):
         m.d.comb += [engine.pair.eq(get.data), capture.addr.eq(returned),
                      capture.data.eq(Cat(bank.lo, bank.hi))]
         ready = engine.ready if reuse else Const(1)
+        if packed:
+            from board_packed import PackedReturn
+            m.submodules.compressor = compressor = PackedReturn()
+            m.d.comb += [compressor.pairs.eq(out_pairs), compressor.number.eq(returned),
+                         compressor.push.eq(capture.en), compressor.data.eq(capture.data),
+                         read.en.eq(compressor.read), read.addr.eq(compressor.address),
+                         compressor.result.eq(read.data)]
 
         # Stage a little-endian 32-bit chunk every four bytes. A separate clock
         # commits a completed five-word line to the resident weight RAM.
@@ -175,7 +182,7 @@ class Board(Elaboratable):
                         m.d.sync += status.eq(1)
                     with m.Elif(status == 0):
                         with m.If(op == 1):
-                            ident = bytes((1, PATHS.index(self.path), width, 25, 1, 0))
+                            ident = bytes((1, TARGETS.index(self.path), width, 25, 1, 0))
                             m.d.sync += [reply_bytes.eq(8),
                                          body.eq(Cat(Const(int.from_bytes(ident, 'little'), 48),
                                                      loaded, Const(0,7), layer, Const(0,5)))]
@@ -184,6 +191,8 @@ class Board(Elaboratable):
                         with m.Else():
                             m.d.comb += [get.en.eq(1), get.addr.eq(0)]
                             m.d.sync += [offered.eq(0), returned.eq(0), ticks.eq(0)]
+                            if packed:
+                                m.d.comb += compressor.begin.eq(1)
                             m.next = 'RUN'
             with m.State('RUN'):
                 m.d.sync += ticks.eq(ticks+1)
@@ -197,12 +206,20 @@ class Board(Elaboratable):
                     m.d.comb += capture.en.eq(1)
                     m.d.sync += returned.eq(Mux(returned+1 == out_pairs, 0, returned+1))
                     with m.If(returned+1 == out_pairs):
-                        m.d.sync += [body.eq(ticks), send_outputs.eq(1), reply_bytes.eq(out_bytes+2),
-                                     layer.eq(layer+1)]
-                        m.next = 'REPLY'
+                        if packed:
+                            m.d.sync += [body.eq(ticks), send_outputs.eq(1), layer.eq(layer+1)]
+                            m.next = 'SIZE'
+                        else:
+                            m.d.sync += [body.eq(ticks), send_outputs.eq(1), reply_bytes.eq(out_bytes+2),
+                                         layer.eq(layer+1)]
+                            m.next = 'REPLY'
                 with m.Elif(ticks == 1023):
                     # Require a fresh load after an internal pipeline error.
                     m.d.sync += [loaded.eq(0), status.eq(5)]
+                    m.next = 'REPLY'
+            if packed:
+                with m.State('SIZE'):
+                    m.d.sync += reply_bytes.eq(compressor.size+2)
                     m.next = 'REPLY'
             with m.State('REPLY'):
                 m.d.sync += [header.eq(Cat(Const(0x3352,16), status, tag, reply_bytes, body)),
@@ -217,31 +234,44 @@ class Board(Elaboratable):
                     m.d.sync += [header.eq(header >> 8), left.eq(left-1), pos.eq(pos+1)]
                     with m.If(left == 1):
                         with m.If(send_outputs):
-                            m.next = 'READ0'
+                            if packed:
+                                m.d.comb += compressor.start.eq(1)
+                                m.next = 'COMPRESSED'
+                            else:
+                                m.next = 'READ0'
                         with m.Else():
                             m.next = 'CHECK0'
-            # Four signed results fit exactly in 15 or 23 bytes.
-            with m.State('READ0'):
-                m.d.comb += [read.en.eq(1), read.addr.eq(pair_index)]
-                m.next = 'READ1'
-            with m.State('READ1'):
-                m.d.comb += [read.en.eq(1), read.addr.eq(pair_index+1)]
-                m.d.sync += group[:2*width].eq(read.data)
-                m.next = 'PACK'
-            with m.State('PACK'):
-                m.d.sync += [group[2*width:].eq(read.data), left.eq(width//2),
-                             pair_index.eq(pair_index+2)]
-                m.next = 'RESULTS'
-            with m.State('RESULTS'):
-                m.d.comb += [uart.send.eq(1), uart.byte.eq(group[:8])]
-                with m.If(uart.ready):
-                    m.d.sync += [group.eq(group >> 8), left.eq(left-1),
-                                 pos.eq(pos+1), crc.eq(crc_in)]
-                    with m.If(left == 1):
+            if packed:
+                with m.State('COMPRESSED'):
+                    m.d.comb += [uart.send.eq(compressor.valid), uart.byte.eq(compressor.byte),
+                                 compressor.ready.eq(uart.ready)]
+                    with m.If(uart.ready & compressor.valid):
+                        m.d.sync += [pos.eq(pos+1), crc.eq(crc_in)]
                         with m.If(pos+1 == 6+reply_bytes):
                             m.next = 'CHECK0'
-                        with m.Else():
-                            m.next = 'READ0'
+            else:
+                # Four signed results fit exactly in 15 or 23 bytes.
+                with m.State('READ0'):
+                    m.d.comb += [read.en.eq(1), read.addr.eq(pair_index)]
+                    m.next = 'READ1'
+                with m.State('READ1'):
+                    m.d.comb += [read.en.eq(1), read.addr.eq(pair_index+1)]
+                    m.d.sync += group[:2*width].eq(read.data)
+                    m.next = 'PACK'
+                with m.State('PACK'):
+                    m.d.sync += [group[2*width:].eq(read.data), left.eq(width//2),
+                                 pair_index.eq(pair_index+2)]
+                    m.next = 'RESULTS'
+                with m.State('RESULTS'):
+                    m.d.comb += [uart.send.eq(1), uart.byte.eq(group[:8])]
+                    with m.If(uart.ready):
+                        m.d.sync += [group.eq(group >> 8), left.eq(left-1),
+                                     pos.eq(pos+1), crc.eq(crc_in)]
+                        with m.If(left == 1):
+                            with m.If(pos+1 == 6+reply_bytes):
+                                m.next = 'CHECK0'
+                            with m.Else():
+                                m.next = 'READ0'
             with m.State('CHECK0'):
                 m.d.comb += [uart.send.eq(1), uart.byte.eq(crc[8:])]
                 with m.If(uart.ready):
