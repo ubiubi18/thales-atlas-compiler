@@ -1,5 +1,7 @@
 # Thales Atlas Compiler
 
+[![License MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 One byte per weight pair. Outputs sharing a direction reuse one dot product
 per input pair. The fixed atlas uses Thales circle radii as directions.
 The adaptive atlas learns a 1 KiB table per matrix.
@@ -105,8 +107,17 @@ and perplexity. Larger checkpoints were evaluated for vocabulary storage only.
 
 ## License
 
-[MIT](LICENSE) covers original contributions by `ubiubi18`, including any
-rights held in `weights.npz`. Third-party licenses still apply.
+The [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) covers original contributions
+by `ubiubi18`, including any rights held in `weights.npz`. This is a
+source-available license. Section 2 excludes Anthropic, PBC and the other
+parties it defines. Preserve the notice and exclusion when redistributing
+covered work. See the [license text](LICENSE) for the full terms.
+
+This change leaves earlier [MIT grants](https://github.com/ubiubi18/thales-atlas-compiler/blob/4364346c97b14973ba37752ccd2369f9fe5bef7c/LICENSE)
+intact. Third-party code, models, data and other materials retain their own
+terms. See the notices in each experiment directory.
+
+SPDX `LicenseRef-MITNC-1.0` · [Template from The Shop](https://github.com/the-shop/mitnc/blob/c60939f0d38bcd3368c16680de33d2cf96adb87a/LICENSE)
 
 The classifiers use scikit-learn’s `load_digits` subset of
 [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49),

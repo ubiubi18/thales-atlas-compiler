@@ -45,4 +45,4 @@ We converted the pinned BF16 source on an Apple M1 Max. Each build targeted 349,
 
 The held-out evaluation covered 583 complete 512-token WikiText-2 test windows and 20 MMLU questions in each of 57 subjects. Quality ran on the Mac separately from the Pi timing. [Test summary](results/aa-test.csv) · [Perplexity log excerpt](results/aaE-ppl.txt) · [Per-question metrics](results/aa-mmlu.csv)
 
-The [project MIT license](../../../LICENSE) covers original code. The download contains code and metrics. Model weights, prompts from evaluation datasets, answer keys, runtime binaries and activations are excluded. [Third-party terms and modification notices](../licenses/NOTICE.md) apply.
+The [project MITNC-1.0 license](../../../LICENSE) covers original code. The download contains code and metrics. Model weights, prompts from evaluation datasets, answer keys, runtime binaries and activations are excluded. [Third-party terms and modification notices](../licenses/NOTICE.md) apply.

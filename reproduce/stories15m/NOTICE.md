@@ -1,6 +1,6 @@
 # Third-party notices for the stories15M benchmark
 
-The [repository MIT license](../../LICENSE) covers original contributions
+The [repository MITNC-1.0 license](../../LICENSE) covers original contributions
 by ubiubi18. Upstream assets retain their own terms. The benchmark is an
 independent experiment. No affiliation or endorsement is implied.
 

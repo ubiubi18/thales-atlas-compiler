@@ -9,7 +9,7 @@ Upstream's demo already illustrates multiple virtual views. The timed baseline
 is the reset-and-remap call used by its live generation script.
 
 Our benchmark code, documentation and results are released under the
-[repository MIT license](../../LICENSE). Please preserve both MIT notices
+[repository MITNC-1.0 license](../../LICENSE). Please preserve both license notices
 when redistributing this package or substantial portions of its sources.
 
 [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218)
@@ -31,7 +31,7 @@ in [bench_live.py](live/bench_live.py) include material by alesha-pro,
 copyright 2026, covered by the [upstream MIT license](LICENSE.upstream).
 The original C demo already showed multiple mappings. We added optional
 cached PyTorch bindings, ownership and cleanup checks, and a benchmark.
-The [repository MIT license](../../LICENSE) covers our original contributions.
+The [repository MITNC-1.0 license](../../LICENSE) covers our original contributions.
 
 The full-model benchmark separately downloads the [pinned Qwen3-8B
 checkpoint](https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218)
