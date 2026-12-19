@@ -1,0 +1,13 @@
+host,runner,base,time,wins,pairs,paired_speedup,round_resample_low,round_resample_high
+pi4,tuned,stock,decode_ms,8,12,1.0402176,0.9560233,1.1290841
+pi4,tuned,stock,total_ms,10,12,1.0835666,1.0134468,1.1589155
+pi4,tuned,previous,decode_ms,5,12,0.9560432,0.8880886,1.0193
+pi4,tuned,previous,total_ms,6,12,0.9696858,0.9200718,1.017908
+pi4,previous,stock,decode_ms,10,12,1.0880445,1.0345381,1.1448737
+pi4,previous,stock,total_ms,11,12,1.117441,1.0678127,1.1693757
+m1,tuned,stock,decode_ms,10,12,1.0284773,1.0175604,1.0374609
+m1,tuned,stock,total_ms,10,12,1.0377001,1.0297652,1.0447738
+m1,tuned,previous,decode_ms,12,12,1.1307921,1.1050206,1.1476531
+m1,tuned,previous,total_ms,12,12,1.162515,1.1405746,1.1769411
+m1,previous,stock,decode_ms,0,12,0.9095194,0.9018502,0.9215354
+m1,previous,stock,total_ms,0,12,0.8926337,0.8860192,0.9034733

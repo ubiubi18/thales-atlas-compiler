@@ -15,6 +15,13 @@ base → SQL → math → base cycle from **2.664 s to 0.860 s (3.10×)** includ
 passes through eight gate matrices. All 6,193,152 timed outputs matched the reference
 bit for bit. This measures a gate workload with synthetic inputs.
 
+## ARM inference and projection reuse
+
+[**Pi 4 and M1 Max experiments**](reproduce/arm-atlas/) · Four simultaneous Qwen3-0.6B-Base completions
+improved paired aggregate decode throughput by **22.8% on the Pi and 27.6% on the Mac** over
+matched stock CPU runs. Sharing decoded weights was one contributor. The study also tests
+direction-constrained training, stronger Q4 controls and simulated FPGA designs.
+
 ## Qwen3 on Raspberry Pi 4
 
 [**Compact 349.79 MB benchmark**](reproduce/qwen-pi/compact/) · On the same Qwen3-0.6B-Base file,

@@ -1,0 +1,4 @@
+host,runner,prompt,output,decode_tps,first_ms,total_ms,paired_tuned_vs_runner,tuned_wins
+m1,release,80,96,63.0717873,220.6503125,1741.180917,1.1304151,6
+m1,matched,80,96,68.4638993,220.889604,1609.638417,1.0272401,5
+m1,tuned,80,96,70.6481445,226.892208,1567.9561665,1.0,0
