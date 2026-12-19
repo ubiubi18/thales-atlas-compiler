@@ -25,6 +25,17 @@ matched stock CPU runs. Sharing decoded weights was one contributor. The study a
 direction-constrained training, stronger Q4 controls and simulated FPGA designs.
 [Run one to eight prompts locally](reproduce/arm-atlas/LOCAL.md) · [Simulated FPGA transfers and measured CPU costs](reproduce/arm-atlas/FEEDBACK.md)
 
+[**Qwen3 cache worker**](reproduce/arm-atlas/AU.md) · Reusing vocabulary weights improved paired
+decode throughput over the previous shared runner by **23.5% on the Pi 4 at four requests**
+and **23.9% on the M1 Max at eight**. Both used the same quantized file and matched all checked logits.
+[Metal on small byte models](reproduce/arm-atlas/AR.md) reduced parameter buffers by 35.56%.
+A tuned dense GPU path still generated faster.
+
+[**Learned projection sharing**](reproduce/arm-atlas/AS.md) · At an equal 67,996-byte budget,
+learned projections beat fixed Thales directions on all five training seeds.
+Ordinary three-bit rows predicted better on all five. The separate lossless Qwen3
+experiment saved less than 1% of the model's size in equivalent bytes and slowed decoding.
+
 [**ULX3S return packing**](reproduce/arm-atlas/PACKED.md) · In a separate byte model,
 lossless packing reduced simulated serial time from **41.66 to 35.97 ms per position**.
 [Three test samples](reproduce/arm-atlas/RESONANCE.md) compare simple predictors and oscillators.

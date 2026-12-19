@@ -44,6 +44,19 @@ class Engine {
         return n;
     }
 
+    // A group starts with an empty KV cache. Grow only here, after validation
+    // and before prefill. Free the old context first to bound peak memory.
+    void reserve_context(uint32_t required) {
+        if (required<=llama_n_ctx(q.ctx)) return;
+        auto params=Model::cpu_params(max_requests);
+        params.n_ctx=(required+255u)&~255u;
+        params.n_threads_batch=2;
+        llama_free(q.ctx);
+        q.ctx=llama_init_from_model(q.m,params);
+        check(q.ctx && llama_n_ctx(q.ctx)>=required,"context allocation failed");
+        check(llama_n_threads(q.ctx)==2 && llama_n_threads_batch(q.ctx)==2,"thread count");
+    }
+
     void evaluate(bool optimized) {
         check(batch.batch.n_tokens>0, "empty batch");
         atlas_set_chunk(optimized ? (batch.batch.n_tokens==1 ? dispatch<1> : dispatch<3>) : nullptr);
@@ -51,13 +64,16 @@ class Engine {
     }
 
 public:
-    Engine() : q("compact.gguf",nullptr,nullptr,max_requests) {
+    explicit Engine(bool grow=false)
+        : q("compact.gguf",nullptr,nullptr,max_requests,false,grow ? 256u : 0u) {
         llama_set_n_threads(q.ctx,2,2);
         check(llama_n_threads(q.ctx)==2 && llama_n_threads_batch(q.ctx)==2,"thread count");
-        check(llama_n_ctx(q.ctx)>=max_requests*(max_prompt+max_generated),"insufficient context");
+        check(llama_n_ctx(q.ctx)>=(grow ? 256u : max_requests*(max_prompt+max_generated)),
+              "insufficient context");
         check(q.nv==151936, "unexpected vocabulary");
     }
     int vocab() const { return q.nv; }
+    uint32_t capacity() const { return llama_n_ctx(q.ctx); }
 
     string text(const Result& r) {
         string result;
@@ -91,6 +107,10 @@ public:
         }
         Reset reset;
         auto t=Clock::now();
+        // The last predicted token in each request is never fed back.
+        uint32_t required=out.input;
+        for (const auto& item:req) required+=item.limit-1;
+        reserve_context(required);
         auto memory=llama_get_memory(q.ctx);
         llama_memory_clear(memory,false);
         out.prefix=reuse ? common(inputs) : 0;

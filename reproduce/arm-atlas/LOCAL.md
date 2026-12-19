@@ -1,6 +1,6 @@
 # Offline Qwen3 completion on the Pi 4 and M1 Max
 
-The worker loads [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) once, then handles groups of one to eight prompts. **Use the default `shared` mode for the stock output checks.** It reuses the work of unpacking an IQ4_XS weight block across active inputs. Each request retains its own sequence and output limit. The optional prefix experiment changes some predictions.
+The worker loads [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) once, then handles groups of one to eight prompts. **Use the default `shared` mode for the stock output checks.** It reuses the work of unpacking an IQ4_XS weight block across active inputs. Each request retains its own sequence and output limit. For a smaller initial context and vocabulary reuse, choose [AU cache mode](AU.md#build-and-run-locally). The optional prefix experiment changes some predictions.
 
 ## Run locally
 
@@ -24,10 +24,10 @@ python3 -B kit/code/local.py --jsonl <<'JSON'
 JSON
 ```
 
-* Python 3.11+ verifies the model digest once per process. The C++ worker uses two CPU threads, no GPU layers, a 4,096-position unified KV cache and prefill batches of up to 256 tokens. Valid prompts have 1–256 tokens and at most 16,384 UTF-8 bytes. The per-request generation limit is 1–128 tokens, default 32. Finished sequences leave the batch.
+* Python 3.11+ verifies the model digest once per process. The C++ worker uses two CPU threads, no GPU layers, a unified KV cache and prefill batches of up to 256 tokens. The default worker reserves 4,096 positions. The optional cache worker starts at 256 and grows between groups as needed. Valid prompts have 1–256 tokens and at most 16,384 UTF-8 bytes. The per-request generation limit is 1–128 tokens, default 32. Finished sequences leave the batch.
 * The worker uses local pipes, processes one group at a time and clears the logical sequence state between groups. The CPU callback is process-wide. Use one owner. The program opens no listening socket and writes no prompt or response files. Logical reset does not securely erase memory.
 * A JSON response contains `results` with `text`, `tokens` and `finish` per prompt. End markers are excluded from the text and token count. Incomplete UTF-8 sequences are replaced on display. Invalid groups return an error and the next line can still run. The interactive display replaces terminal control characters with spaces.
-* `--mode stock` disables the callback in the same private CPU build. `--mode shared` applies the [AL kernels](AL.md) to eligible prefill and decode work, including a one-input path. The earlier AL timing study kept the prefill common. Each comparison here uses the same model, thread count, request order and output limits.
+* `--mode stock` disables the callback in the same private CPU build. `--mode shared` applies the [AL kernels](AL.md) to eligible prefill and decode work, including a one-input path. `--mode cache` adds Q5_K vocabulary reuse to the shared path. It requires the separate [AU build](AU.md#build-and-run-locally). The earlier AL timing study kept the prefill common. Each comparison here uses the same model, thread count, request order and output limits.
 
 ## Warm completion measurements
 

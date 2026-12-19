@@ -141,10 +141,17 @@ struct Net {
         for(int i=0;i<d;i++)y[i]=x[i]*s*g[i];
     }
     void forward(int token,int t,float* logits,int packed){
+        forward_with(token,t,logits,[&](int i,const float* x,float* y){
+            blocks[i/4].w[i%4].linear(x,y,packed,axes.data());
+        });
+    }
+    // AS reuses the same attention, cache and vocabulary with packed linear maps.
+    template<class Linear> void forward_with(int token,int t,float* logits,Linear linear){
+        int slot=0;
         float x[64],z[64],qkv[192],mixed[64],hidden[128],y[64],a[64];
         for(int i=0;i<d;i++)x[i]=embed[token*d+i]+pos[t*d+i];
         for(auto& l:blocks){
-            norm(x,z,l.g1);l.w[0].linear(z,qkv,packed,axes.data());
+            norm(x,z,l.g1);linear(slot++,z,qkv);
             copy_n(qkv+d,d,l.keys.data()+t*d);
             copy_n(qkv+2*d,d,l.values.data()+t*d);
             int dk=d/4;float scale=1.f/sqrtf(float(dk));
@@ -158,11 +165,11 @@ struct Net {
                     for(int k=0;k<dk;k++)mixed[off+k]+=weight*v[k];
                 }
             }
-            l.w[1].linear(mixed,y,packed,axes.data());
+            linear(slot++,mixed,y);
             for(int i=0;i<d;i++)x[i]+=y[i];
-            norm(x,z,l.g2);l.w[2].linear(z,hidden,packed,axes.data());
+            norm(x,z,l.g2);linear(slot++,z,hidden);
             for(int j=0;j<h;j++)hidden[j]=max(hidden[j],0.f);
-            l.w[3].linear(hidden,y,packed,axes.data());
+            linear(slot++,hidden,y);
             for(int i=0;i<d;i++)x[i]+=y[i];
         }
         norm(x,z,gain);for(int i=0;i<256;i++)logits[i]=dot(z,embed.data()+d*i,d);
