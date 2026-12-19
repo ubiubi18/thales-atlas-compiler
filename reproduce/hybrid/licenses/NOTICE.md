@@ -1,6 +1,6 @@
 # Attribution and scope
 
-The [repository MIT license](../../../LICENSE) covers original contributions by
+The [repository MITNC-1.0 license](../../../LICENSE) covers original contributions by
 ubiubi18. External components retain their own licenses. This is independent
 research. No endorsement is implied.
 
@@ -13,8 +13,8 @@ research. No endorsement is implied.
   The upstream [tokenizer export](https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/tokenizer.py)
   identifies Meta's tokenizer. See the [attribution](Notice),
   [Llama 2 Community License](https://github.com/meta-llama/llama/blob/llama_v2/LICENSE) and
-  [Acceptable Use Policy](https://github.com/meta-llama/llama/blob/llama_v2/USE_POLICY.md). MIT does not extend to
-  Meta materials. Retain all applicable notices and check the terms before redistribution.
+  [Acceptable Use Policy](https://github.com/meta-llama/llama/blob/llama_v2/USE_POLICY.md). The project license does
+  not extend to Meta materials. Retain all applicable notices and check the terms before redistribution.
 - The [GGUF conversions](https://huggingface.co/shibatch/stories-converted/tree/4724c9612ac3278f58aa2dbd4d79457e2672247d)
   are labelled MIT by shibatch. The comparison runtime is
   [llama.cpp b13467](https://github.com/ggml-org/llama.cpp/releases/tag/b13467),
