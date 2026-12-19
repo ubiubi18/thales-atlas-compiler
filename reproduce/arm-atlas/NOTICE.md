@@ -10,7 +10,7 @@ The earlier experimental GGUF is a calibrated and requantized derivative of the 
 
 The published OpenAI and Etched work motivated the questions about measured ceilings and feedback-driven tuning. This study uses separate code, hardware, models and baselines. There is no Etched measurement here.
 
-The archive contains source and measurements only. It excludes third-party runtimes, text corpora, activation captures, trained parameters and GGUF files. The external tools, model files and datasets retain their respective terms.
+The repository contains source and measurements. It excludes third-party runtimes, text corpora, activation captures, trained parameters and GGUF files. The external tools, model files and datasets retain their respective terms.
 
 ## Byte model experiments
 
@@ -18,4 +18,10 @@ The small language models were trained from scratch for this experiment on [Wiki
 
 ## Hardware tools
 
-The RTL, numeric reference and experiments are original project code. They use separately installed [Amaranth](https://github.com/amaranth-lang/amaranth), [Yosys](https://github.com/YosysHQ/yosys), [nextpnr](https://github.com/YosysHQ/nextpnr) and [YoWASP](https://yowasp.org/). Their individual terms apply to those tools. The archive includes timing and utilization reports from the open-source toolchain. It excludes tool binaries, FPGA databases, bitstreams and board-specific configurations. Lattice and ECP5 identify the selected timing model. No FPGA manufacturer, chip designer or model provider has validated these estimates.
+The RTL, numeric reference and experiments are original project code. They use separately installed [Amaranth](https://github.com/amaranth-lang/amaranth), [Yosys](https://github.com/YosysHQ/yosys), [nextpnr](https://github.com/YosysHQ/nextpnr) and [YoWASP](https://yowasp.org/). Their individual terms apply to those tools. The archive includes timing and utilization reports from the open-source toolchain. The source repository excludes tool binaries, FPGA databases and generated bitstreams. Lattice and ECP5 identify the selected timing model. No FPGA manufacturer, chip designer or model provider has validated these estimates.
+
+## ULX3S interface
+
+The clock and USB serial assignments follow [EMARD’s ULX3S constraints](https://github.com/emard/ulx3s/blob/6a92cec6b177191c5b0f80e260013a1f8ec147dd/doc/constraints/ulx3s_v20.lpf) and [board manual](https://github.com/emard/ulx3s/blob/6a92cec6b177191c5b0f80e260013a1f8ec147dd/doc/MANUAL.md). Copyright (c) 2016–2018 EMARD. The [original license notice](licenses/ULX3S.md) is included. This project uses three renamed ports and its own top level. It does not redistribute the PCB design.
+
+The simulation uses the separately installed [Yosys CXXRTL runtime](https://github.com/YosysHQ/yosys) and the serial client uses [pySerial](https://github.com/pyserial/pyserial). The checkout procedure refers to [openFPGALoader](https://github.com/trabucayre/openFPGALoader). Those tools retain their own licenses. The local checkout package may include three generated FPGA configuration files. They contain this circuit with empty parameter memory, have been checked in software only, and are specific to the stated device and pin assignments. No affiliation, endorsement or physical validation by EMARD, Radiona, Lattice or FTDI is implied.

@@ -1,6 +1,6 @@
 # CPU inference and direction reuse on two ARM machines
 
-[Run locally](LOCAL.md) · [Activation reuse and host transfers](FEEDBACK.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
+[Run locally](LOCAL.md) · [ULX3S validation](BOARD.md) · [Activation reuse and host transfers](FEEDBACK.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
 
 **Four independent Qwen3 completions ran faster on both machines.** Each group of four inputs can use the same unpacked weight block before the CPU moves to the next one. This is the strongest practical result from these experiments. The exact geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
 
@@ -94,3 +94,9 @@ The [closed-loop simulation](FEEDBACK.md) passes actual computed activations thr
 In the 8-bit-per-direction link model, the Thales design went from 6,112 to 4,096 clocks including the return transfer. Evenly spaced directions reached the same count. Dense Q8 took 3,372 clocks. These figures exclude host computation and physical I/O. The [measured CPU costs](results/receiver-host.csv) and [modeled transfers](results/receiver-links.csv) are reported separately.
 
 [Verification and limitations](FEEDBACK.md) · [Reproduce the follow-up](FEEDBACK-REPRODUCE.md)
+
+## Board interface · ULX3S 85F
+
+[Pin simulation and full device builds](BOARD.md) extend the Thales path through a serial port. Including frame overhead, one pass through the eight matrices fell from 9,392 to 4,144 bytes. A 25 MHz clock and 1 Mbaud serial line give simulated times of 94.22 and 41.66 ms per position. The core itself went from 2,208 to 2,176 clocks. These figures describe a tiny byte model. Physical board timing is still open.
+
+[Reproduce the simulation](BOARD-BUILD.md) · [Physical checkout](BOARD-TEST.md) · [Raw routing data](results/m1/board-routes.csv)

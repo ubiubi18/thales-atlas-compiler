@@ -29,6 +29,8 @@ class Bank(Elaboratable):
         self.load = Signal()
         self.target = Signal(4)
         self.address = Signal(11)
+        # Shared loader address by default. A narrower scale RAM can be driven separately.
+        self.scale_address = self.address
         self.word = Signal(32)
         self.valid = Signal()
         self.pair = Signal(16)
@@ -61,7 +63,7 @@ class Bank(Elaboratable):
         ]
         if not self.host_gain:
             m.d.comb += [sw.en.eq(self.load & (self.target == self.words+1)),
-                         sw.addr.eq(self.address), sw.data.eq(self.word)]
+                         sw.addr.eq(self.scale_address), sw.data.eq(self.word)]
 
         def reg(value):
             v = Signal(value.shape())

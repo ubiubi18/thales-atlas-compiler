@@ -1,0 +1,13 @@
+transport,path,source,phase,trial,injection,sent_bytes,received_bytes,matrix_clocks,verified_integers,pin_sim_clocks,serial_roundtrip_ns,host_elapsed_ns,result_sha256
+cxxrtl,original,captured,setup,-1,0,42776,40,0,0,10704019,,,
+cxxrtl,original,captured,pass,0,0,4160,5232,2208,896,2355392,,,fd032c43883260ad814db3a2ef205b9de0ef2d7c053e16e9a5e4912fc16d3aab
+cxxrtl,original,captured,pass,1,0,4160,5232,2208,896,2355392,,,bbe869c2a208706a3819b51c511f539cb7fa533ebfc9ad44a36b5e69122be967
+cxxrtl,original,captured,pass,2,0,4160,5232,2208,896,2355392,,,753b694fc17c1489284fb88f7086cae94bbbc90fa671377fca72b5b0379d0a10
+cxxrtl,reuse,captured,setup,-1,0,42776,40,0,0,10704019,,,
+cxxrtl,reuse,captured,pass,0,0,704,5232,2216,896,1491400,,,fd032c43883260ad814db3a2ef205b9de0ef2d7c053e16e9a5e4912fc16d3aab
+cxxrtl,reuse,captured,pass,1,0,704,5232,2216,896,1491400,,,bbe869c2a208706a3819b51c511f539cb7fa533ebfc9ad44a36b5e69122be967
+cxxrtl,reuse,captured,pass,2,0,704,5232,2216,896,1491400,,,753b694fc17c1489284fb88f7086cae94bbbc90fa671377fca72b5b0379d0a10
+cxxrtl,receiver,captured,setup,-1,0,40984,40,0,0,10256019,,,
+cxxrtl,receiver,captured,pass,0,0,704,3440,2176,896,1041568,,,fd032c43883260ad814db3a2ef205b9de0ef2d7c053e16e9a5e4912fc16d3aab
+cxxrtl,receiver,captured,pass,1,0,704,3440,2176,896,1041568,,,bbe869c2a208706a3819b51c511f539cb7fa533ebfc9ad44a36b5e69122be967
+cxxrtl,receiver,captured,pass,2,0,704,3440,2176,896,1041568,,,753b694fc17c1489284fb88f7086cae94bbbc90fa671377fca72b5b0379d0a10
