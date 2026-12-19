@@ -1,0 +1,2 @@
+cached_setup_ms=519.305530 first_two_gemv_ms=1254.051690
+pages_per_view=196608 gemv_outputs_per_pass=98304 verified_timed_passes=63 verified_warmups=9 page_mismatches=0 output_mismatches=0

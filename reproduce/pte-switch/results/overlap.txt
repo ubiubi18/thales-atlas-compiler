@@ -1,0 +1,1 @@
+groups_active_in_both=712 equal=27 one_endpoint=244 exceptions=7,9

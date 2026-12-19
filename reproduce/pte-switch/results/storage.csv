@@ -1,0 +1,5 @@
+method,bytes,shared_header,dependent_streams
+independent,6878,0,0
+pooled,6845,1,0
+conditional,6840,1,1
+endpoints,6836,1,1

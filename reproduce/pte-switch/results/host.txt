@@ -1,0 +1,11 @@
+Linux 6.8.0-1068-raspi aarch64
+4096
+1048576
+Raspberry Pi 4 Model B Rev 1.5
+throttled=0x0
+temp=49.6'C
+2.23 2.78 2.47
+13.3.0
+throttled=0x0
+temp=54.0'C
+1.97 2.52 2.40

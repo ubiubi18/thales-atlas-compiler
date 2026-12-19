@@ -6,6 +6,13 @@ The adaptive atlas learns a 1 KiB table per matrix.
 
 ![Three weight pairs share direction (12, 5)/13. Input (2, 3) gives one projection of 3, reused as 39, 15 and 30.](thales.svg)
 
+## Qwen3-8B page adapters on Raspberry Pi 4
+
+[**PTE switching benchmark**](reproduce/pte-switch/) · Pre-mapped views cut the median
+base → SQL → math → base cycle from **2.664 s to 0.860 s (3.10×)** including three
+passes through eight gate matrices. All 6,193,152 timed outputs matched the reference
+bit for bit. This measures a gate workload with synthetic inputs.
+
 ## Qwen3 on Raspberry Pi 4
 
 [**Compact 349.79 MB benchmark**](reproduce/qwen-pi/compact/) · On the same Qwen3-0.6B-Base file,
