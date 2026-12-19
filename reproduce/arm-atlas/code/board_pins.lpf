@@ -1,0 +1,10 @@
+# ULX3S v3.0.x, LFE5U-85F-6BG381C. Three pins only.
+# Pin assignments checked against emard/ulx3s doc/constraints/ulx3s_v20.lpf.
+LOCATE COMP "clk" SITE "G2";
+IOBUF PORT "clk" IO_TYPE=LVCMOS33 PULLMODE=NONE;
+FREQUENCY PORT "clk" 25 MHZ;
+# FPGA RX is the FT231XS transmitter. FPGA TX is its receiver.
+LOCATE COMP "rx" SITE "M1";
+IOBUF PORT "rx" IO_TYPE=LVCMOS33 PULLMODE=UP;
+LOCATE COMP "tx" SITE "L4";
+IOBUF PORT "tx" IO_TYPE=LVCMOS33 PULLMODE=UP DRIVE=4;
