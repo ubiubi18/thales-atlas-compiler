@@ -99,4 +99,4 @@ In the 8-bit-per-direction link model, the Thales design went from 6,112 to 4,09
 
 [Pin simulation and full device builds](BOARD.md) extend the Thales path through a serial port. Including frame overhead, one pass through the eight matrices fell from 9,392 to 4,144 bytes. A 25 MHz clock and 1 Mbaud serial line give simulated times of 94.22 and 41.66 ms per position. The core itself went from 2,208 to 2,176 clocks. These figures describe a tiny byte model. Physical board timing is still open.
 
-[Reproduce the simulation](BOARD-BUILD.md) · [Physical checkout](BOARD-TEST.md) · [Raw routing data](results/m1/board-routes.csv)
+[Reproduce the simulation](BOARD-BUILD.md) · [Loader compatibility](BOARD-LOADERS.md) · [Physical checkout](BOARD-TEST.md) · [Raw routing data](results/m1/board-routes.csv)

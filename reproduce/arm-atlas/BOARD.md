@@ -1,6 +1,6 @@
 # ULX3S serial validation for the Thales byte model
 
-**Status — simulated, placed, routed and packed. The physical board test is open.** No physical FPGA was used for these results. The M1 Max and Raspberry Pi 4 ran CXXRTL simulations of the same top-level designs. All figures below are simulated cycle counts or tool estimates. There are no measured USB transfer rates, FPGA clock measurements or energy results.
+**Status — simulated, placed, routed and packed. The physical board test is open.** No physical FPGA was used for these results. The M1 Max and Raspberry Pi 4 ran CXXRTL simulations of the same top-level designs. The timing figures below come from simulation and static timing analysis. There are no measured USB transfer rates, FPGA clock measurements or energy results.
 
 [Run the hardware check](BOARD-TEST.md) · [Rebuild the images and reproduce the simulations](BOARD-BUILD.md) · [Timing summary](results/board-summary.csv) · [Notices](NOTICE.md)
 
@@ -41,5 +41,7 @@ The provisional target is the [ULX3S v3.0.x](https://github.com/emard/ulx3s/tree
 | Reuse inputs, scale on CPU | 20 | 19 | 3,447 | 3,695 | 93.13 |
 
 All nine routes met the 25 MHz constraint. **The images use the 25 MHz clock.** The higher estimates show timing headroom for the internal register paths. The actual design has no PLL multiplying that clock. The full builds include the UART, checksum logic, protocol controller and input/output buffers, so these resource counts differ from the earlier isolated core builds. Placement seed 1 was chosen in advance for every configuration file. Each file was unpacked and repacked and the bytes compared.
+
+The [offline loader comparison](BOARD-LOADERS.md) found identical configuration payloads and ECP5 device IDs on both hosts for every seed-1 image. The test read files only.
 
 [Individual routes and image digests](results/m1/board-routes.csv) · [nextpnr reports](results/m1/board-reports.json) · [Top level](code/board_engine.py) · [Serial logic](code/board_uart.py)
