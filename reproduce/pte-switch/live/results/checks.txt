@@ -1,0 +1,15 @@
+Upstream alesha-pro/weird-silicon 063d4e43b0018a066648b13bc0c42a55a02f220c
+libpte_mmu.c blob 2b5fe50ccf1af170ae58838569021a845180b88b
+live_mmu_generate.py blob 01bafd7428c328143c89822a894c0f75633b18aa
+Original SQL and Style-Math adapter files verified against upstream Git blobs.
+git apply --check --whitespace=error-all passed on a fresh checkout of the pinned commit.
+git apply --whitespace=error-all passed. Both code files and test matched the measured sources byte for byte.
+C helper built with gcc -O3 -Wall -Wextra -Werror -fPIC -shared on Raspberry Pi 4, ARM64.
+The clean-application test used that identical compiled helper in an ARM64 Linux guest.
+PASS 24 gate tensors, restoration, aliases, thread, invalid page size, failed setup and remap, descriptor and mapping cleanup
+FINISH:0
+Validated 24 generation requests and two unbound references.
+standalone_switch_ms 25.0846 0.0265
+in_request_switch_ms 99.4282 0.9793
+cycle_ms 116820.3169 117282.213
+total_incl_setup_ms 473783.1191 472649.6048

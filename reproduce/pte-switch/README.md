@@ -1,4 +1,8 @@
-# Qwen3-8B page adapters on a Raspberry Pi 4
+# Qwen3-8B page adapters
+
+[**Full-model patch and benchmark**](live/) · On an ARM64 Linux VM, cached views reduced in-request switch time by **99.0%** with matching tokens and logits. Full generation time stayed close. The Pi results below measure the gate workload separately.
+
+## Raspberry Pi 4 gate benchmark
 
 On a Raspberry Pi 4 Model B Rev 1.5 running 64-bit Linux with 4 KiB
 pages, pre-mapping two adapters cut the median time for a complete cycle

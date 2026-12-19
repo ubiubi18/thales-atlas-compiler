@@ -1,0 +1,425 @@
+diff --git a/02-pte-tuning/libpte_mmu.c b/02-pte-tuning/libpte_mmu.c
+index 2b5fe50ccf1af170ae58838569021a845180b88b..1671713074100bbcc8bc08f29ff72f0f647a8b1e 100644
+--- a/02-pte-tuning/libpte_mmu.c
++++ b/02-pte-tuning/libpte_mmu.c
+@@ -40,6 +40,7 @@ void *pte_mmap_base(int fd, size_t size) {
+ }
+ 
+ int pte_reset_base(void *va, int fd, size_t size) {
++    if (sysconf(_SC_PAGESIZE) != PAGE_BYTES || size % PAGE_BYTES) return -1;
+     void *r = mmap(va, size, PROT_READ, MAP_FIXED | MAP_SHARED, fd, 0);
+     return (r == va) ? 0 : -1;
+ }
+@@ -77,3 +78,20 @@ int pte_apply_file(void *va, int fd, size_t size, const char *pte_path) {
+ 
+ int pte_munmap(void *va, size_t size) { return munmap(va, size); }
+ int pte_close(int fd) { return close(fd); }
++
++// Prepare an independent read-only view. A partial mapping is never published.
++// On success the caller owns the entire range and must eventually unmap it.
++void *pte_map_adapter(int fd, size_t size, const char *path, int *applied) {
++    if (!applied) return NULL;
++    *applied = -1;
++    if (!path || sysconf(_SC_PAGESIZE) != PAGE_BYTES || !size || size % PAGE_BYTES)
++        return NULL;
++    void *view = pte_mmap_base(fd, size);
++    if (!view) return NULL;
++    *applied = pte_apply_file(view, fd, size, path);
++    if (*applied <= 0) {
++        pte_munmap(view, size);
++        return NULL;
++    }
++    return view;
++}
+diff --git a/02-pte-tuning/live_mmu_generate.py b/02-pte-tuning/live_mmu_generate.py
+index 01bafd7428c328143c89822a894c0f75633b18aa..4f9ca6817e20ecf515b694ef3b12c0c46cf538ad 100644
+--- a/02-pte-tuning/live_mmu_generate.py
++++ b/02-pte-tuning/live_mmu_generate.py
+@@ -1,13 +1,18 @@
+ #!/usr/bin/env python3
+-"""End-to-end live Qwen3-8B text generation on AMD EPYC where all 8 adapted gate_proj layers
+-are backed ZERO-COPY by a single read-only Linux mmap(PROT_READ, MAP_SHARED) virtual address space,
+-and Base / Adapter A / Adapter B are switched purely via Linux MMU mmap(MAP_FIXED | MAP_SHARED)!
++"""Read-only Qwen3-8B BF16 gate views on Linux CPUs with 4 KiB pages.
++
++By default, remap one region on every switch. With --cached-views, prepare
++the multiple mappings illustrated in the upstream demo once, then rebind
++eight PyTorch parameters between synchronous requests.
+ """
+ import argparse
+ import ctypes
+ import hashlib
+ import json
+ import time
++import os
++import threading
++import weakref
+ from pathlib import Path
+ 
+ import torch
+@@ -39,6 +44,132 @@ def read_smaps_summary() -> dict:
+     return out
+ 
+ 
++def load_mmu(cached):
++    lib = ctypes.CDLL(LIB_PATH)
++    ptr, size, fd, path = ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int, ctypes.c_char_p
++    lib.pte_open_ro.argtypes = [path, ctypes.POINTER(size)]
++    lib.pte_open_ro.restype = fd
++    lib.pte_mmap_base.argtypes = [fd, size]
++    lib.pte_mmap_base.restype = ptr
++    if cached:
++        lib.pte_map_adapter.argtypes = [fd, size, path, ctypes.POINTER(ctypes.c_int)]
++        lib.pte_map_adapter.restype = ptr
++    lib.pte_reset_base.argtypes = [ptr, fd, size]
++    lib.pte_apply_file.argtypes = [ptr, fd, size, path]
++    lib.pte_munmap.argtypes = [ptr, size]
++    lib.pte_close.argtypes = [fd]
++    return lib
++
++
++def gate_parameters(lib, address):
++    # torch.frombuffer retains the exporting object until the last storage
++    # alias disappears, even if a caller retains a detached tensor after exit.
++    size = LAYER_BYTES * len(LAYERS)
++    try:
++        owner = (ctypes.c_ubyte * size).from_address(address)
++        cleanup = weakref.finalize(owner, lib.pte_munmap, address, size)
++    except BaseException:
++        lib.pte_munmap(address, size)
++        raise
++    cleanup.atexit = False  # process teardown reclaims any surviving mappings
++    weights = torch.frombuffer(memoryview(owner).toreadonly(), dtype=torch.bfloat16)
++    if weights.data_ptr() != address:
++        raise RuntimeError("expected zero-copy gate weights")
++    return tuple(torch.nn.Parameter(w, requires_grad=False)
++                 for w in weights.view(len(LAYERS), 12288, 4096).unbind())
++
++
++class GateViews:
++    """Exclusive CPU inference only. Switch between requests with no live KV cache.
++
++    Use a single owning Python thread, with no overlapping forwards, model
++    mutation, training, compilation or writes through weight aliases. Intra-op
++    CPU workers may be used inside each synchronous request.
++    """
++    def __init__(self, model, backing, adapter_a, adapter_b, cached=False):
++        self.modules = [model.model.layers[i].mlp.gate_proj for i in LAYERS]
++        self.backing = os.fsencode(backing)
++        self.paths = {"sql": os.fsencode(adapter_a), "math": os.fsencode(adapter_b)}
++        self.cached = cached
++        self.lib = load_mmu(cached)
++        self.views = {}
++        self.prepared = {}
++        self.fd = -1
++        self.original = None
++
++    def __enter__(self):
++        if self.fd != -1:
++            raise RuntimeError("gate views are already active")
++        if os.sysconf("SC_PAGE_SIZE") != 4096:
++            raise RuntimeError("PTE adapters require 4096-byte Linux pages")
++        self.owner = threading.get_ident()
++        size = ctypes.c_size_t()
++        self.fd = self.lib.pte_open_ro(self.backing, ctypes.byref(size))
++        if self.fd < 0:
++            raise OSError("cannot open gate backing file")
++        try:
++            self.size = size.value
++            if self.size != len(LAYERS) * LAYER_BYTES:
++                raise ValueError("unexpected backing size")
++            self.base = self.lib.pte_mmap_base(self.fd, self.size)
++            if not self.base:
++                raise OSError("base mapping failed")
++            self.views["base"] = gate_parameters(self.lib, self.base)
++            for i, module, mapped in zip(LAYERS, self.modules, self.views["base"]):
++                w = module.weight
++                if w.device.type != "cpu" or w.dtype != torch.bfloat16 or not torch.equal(w, mapped):
++                    raise ValueError(f"backing mismatch at layer {i}")
++            self.prepared.clear()
++            if self.cached:
++                for key, path in self.paths.items():
++                    count = ctypes.c_int()
++                    va = self.lib.pte_map_adapter(self.fd, self.size, path, ctypes.byref(count))
++                    if not va:
++                        raise OSError(f"{key} mapping failed ({count.value})")
++                    self.views[key] = gate_parameters(self.lib, va)
++                    self.prepared[key] = count.value
++            self.original = tuple(m.weight for m in self.modules)
++            self._bind(self.views["base"])
++            return self
++        except BaseException:
++            self.__exit__(None, None, None)
++            raise
++
++    def _bind(self, weights):
++        for module, weight in zip(self.modules, weights):
++            module.weight = weight
++
++    def switch(self, key):
++        if self.fd < 0 or self.owner != threading.get_ident():
++            raise RuntimeError("switch only from the active context's owning thread")
++        if key != "base" and key not in self.paths:
++            raise ValueError(f"unknown view {key}")
++        if self.cached:
++            self._bind(self.views[key])
++            return 0
++        if key == "base":
++            if self.lib.pte_reset_base(self.base, self.fd, self.size) != 0:
++                raise OSError("base reset failed")
++            return 0
++        count = self.lib.pte_apply_file(self.base, self.fd, self.size, self.paths[key])
++        if count <= 0:
++            # An adapter may have failed partway through a series of remaps.
++            self.switch("base")
++            raise OSError(f"{key} remap failed ({count})")
++        return count
++
++    def __exit__(self, exc_type, exc_value, traceback):
++        try:
++            if self.original is not None:
++                self._bind(self.original)
++        finally:
++            self.original = None
++            self.views.clear()
++            if self.fd >= 0:
++                self.lib.pte_close(self.fd)
++                self.fd = -1
++
++
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--model_path", default="Qwen/Qwen3-8B")
+@@ -47,33 +178,17 @@ def main():
+     ap.add_argument("--adapter_b", default=str(BASE_DIR / "adapters" / "adapter_style_math.pte"))
+     ap.add_argument("--out_json", default=str(BASE_DIR / "live_mmu_generation.json"))
+     ap.add_argument("--max_new_tokens", type=int, default=64)
++    ap.add_argument("--cached-views", action="store_true",
++                    help="Prepare base and both adapters once for serial CPU inference")
++    ap.add_argument("--threads", type=int, default=32)
+     args = ap.parse_args()
+ 
+     backing_path = Path(args.backing)
+     sha_before = file_sha256(backing_path)
+     print(f"Backing file SHA-256 before: {sha_before}", flush=True)
+ 
+-    # Load native Linux MMU helper
+-    lib = ctypes.CDLL(LIB_PATH)
+-    lib.pte_open_ro.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_size_t)]
+-    lib.pte_open_ro.restype = ctypes.c_int
+-    lib.pte_mmap_base.argtypes = [ctypes.c_int, ctypes.c_size_t]
+-    lib.pte_mmap_base.restype = ctypes.c_void_p
+-    lib.pte_reset_base.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_size_t]
+-    lib.pte_reset_base.restype = ctypes.c_int
+-    lib.pte_apply_file.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_size_t, ctypes.c_char_p]
+-    lib.pte_apply_file.restype = ctypes.c_int
+-    lib.pte_munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+-    lib.pte_close.argtypes = [ctypes.c_int]
+-
+-    sz = ctypes.c_size_t(0)
+-    fd = lib.pte_open_ro(str(backing_path).encode(), ctypes.byref(sz))
+-    assert fd >= 0 and sz.value == len(LAYERS) * LAYER_BYTES
+-    va = lib.pte_mmap_base(fd, sz.value)
+-    assert va is not None
+-
+-    torch.set_num_threads(32)
+-    print("Loading Qwen3-8B BF16 on EPYC CPU...", flush=True)
++    torch.set_num_threads(args.threads)
++    print("Loading Qwen3-8B BF16 on CPU...", flush=True)
+     t0 = time.time()
+     tokenizer = AutoTokenizer.from_pretrained(args.model_path, local_files_only=True)
+     model = AutoModelForCausalLM.from_pretrained(
+@@ -85,23 +200,13 @@ def main():
+     model.eval()
+     print(f"Loaded on CPU in {time.time()-t0:.1f}s", flush=True)
+ 
+-    # Bind all 8 gate_proj.weight tensors ZERO-COPY to the read-only mmap VA!
+-    PyMemoryView_FromMemory = ctypes.pythonapi.PyMemoryView_FromMemory
+-    PyMemoryView_FromMemory.argtypes = [ctypes.c_void_p, ctypes.c_ssize_t, ctypes.c_int]
+-    PyMemoryView_FromMemory.restype = ctypes.py_object
+-    keep_mvs = []
+-    for slot, layer_idx in enumerate(LAYERS):
+-        layer_va = va + slot * LAYER_BYTES
+-        mv = PyMemoryView_FromMemory(layer_va, LAYER_BYTES, 0x100)  # PyBUF_READ
+-        keep_mvs.append(mv)
+-        w_view = torch.frombuffer(mv, dtype=torch.bfloat16).view(12288, 4096)
+-        assert w_view.data_ptr() == layer_va, "Not zero-copy!"
+-        # Verify bitwise equality with original safetensors weight before replacing reference
+-        orig_w = model.model.layers[layer_idx].mlp.gate_proj.weight.data
+-        assert torch.equal(orig_w, w_view), f"Mismatch on layer {layer_idx}!"
+-        model.model.layers[layer_idx].mlp.gate_proj.weight = torch.nn.Parameter(w_view, requires_grad=False)
+-    print("All 8 gate_proj layers bound ZERO-COPY to Linux read-only mmap VA!", flush=True)
++    start = time.perf_counter()
++    with GateViews(model, backing_path, args.adapter_a, args.adapter_b, args.cached_views) as views:
++        setup_ms = (time.perf_counter() - start) * 1000
++        run_demo(args, model, tokenizer, views, setup_ms, backing_path, sha_before)
+ 
++
++def run_demo(args, model, tokenizer, views, setup_ms, backing_path, sha_before):
+     # Prompts: 1 SQL-domain (unseen schema), 1 Math-domain (unseen noun), 1 shared neutral prompt
+     prompts = [
+         {
+@@ -143,27 +248,24 @@ def main():
+     # 1) Base
+     out_base, logits_base = run_gen("BASE")
+ 
+-    # 2) Attach Adapter A via Linux MMU MAP_FIXED
++    # 2) Attach Adapter A via the selected mapping strategy
+     t_sw = time.perf_counter()
+-    remaps_a = lib.pte_apply_file(va, fd, sz.value, args.adapter_a.encode())
++    remaps_a = views.switch("sql")
+     ms_a = (time.perf_counter() - t_sw) * 1000.0
+-    assert remaps_a > 0
+     print(f"Attached Adapter A via Linux MMU ({remaps_a} 4-KiB page remaps) in {ms_a:.3f} ms", flush=True)
+     out_a, logits_a = run_gen("ADAPTER_A_SQL")
+ 
+-    # 3) Hot-switch to Adapter B via Linux MMU MAP_FIXED
++    # 3) Hot-switch to Adapter B via the selected mapping strategy
+     t_sw = time.perf_counter()
+-    remaps_b = lib.pte_apply_file(va, fd, sz.value, args.adapter_b.encode())
++    remaps_b = views.switch("math")
+     ms_b = (time.perf_counter() - t_sw) * 1000.0
+-    assert remaps_b > 0
+     print(f"Hot-switched to Adapter B via Linux MMU ({remaps_b} 4-KiB page remaps) in {ms_b:.3f} ms", flush=True)
+     out_b, logits_b = run_gen("ADAPTER_B_MATH")
+ 
+-    # 4) Restore Base in ONE mmap call & verify BIT-EXACT logit restoration!
++    # 4) Restore Base and verify BIT-EXACT logit restoration!
+     t_sw = time.perf_counter()
+-    rc = lib.pte_reset_base(va, fd, sz.value)
++    views.switch("base")
+     ms_reset = (time.perf_counter() - t_sw) * 1000.0
+-    assert rc == 0
+     p0 = tokenizer.encode(prompts[0]["prompt"], add_special_tokens=False)
+     with torch.no_grad():
+         logits_restored = model(input_ids=torch.tensor([p0]), use_cache=False).logits[0, -1, :].float()
+@@ -180,7 +282,10 @@ def main():
+ 
+     res = {
+         "backing_file": str(backing_path),
+-        "backing_bytes": sz.value,
++        "backing_bytes": views.size,
++        "cached_views": views.cached,
++        "setup_ms": setup_ms,
++        "setup_remaps": views.prepared,
+         "sha256_before": sha_before,
+         "sha256_after": sha_after,
+         "sha256_unchanged": (sha_before == sha_after),
+@@ -204,13 +309,6 @@ def main():
+     Path(args.out_json).write_text(json.dumps(res, indent=2) + "\n")
+     print(f"Saved live MMU generation proof to {args.out_json}", flush=True)
+ 
+-    # Clean teardown before munmap
+-    for layer_idx in LAYERS:
+-        model.model.layers[layer_idx].mlp.gate_proj.weight = torch.nn.Parameter(torch.empty(0), requires_grad=False)
+-    del keep_mvs
+-    lib.pte_munmap(va, sz.value)
+-    lib.pte_close(fd)
+-
+ 
+ if __name__ == "__main__":
+     main()
+diff --git a/02-pte-tuning/test_views.py b/02-pte-tuning/test_views.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9cc139f65220afb6f6c41cc26d21b4eb43630fe
+--- /dev/null
++++ b/02-pte-tuning/test_views.py
+@@ -0,0 +1,98 @@
++"""Exercise the actual mmap helper on all eight gate matrices, without loading the rest of the model."""
++import argparse
++import gc
++import os
++import tempfile
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
++import torch
++from live_mmu_generate import GateViews, LAYERS, LAYER_BYTES, file_sha256
++
++BACKING = "b39561f7971b83172d4a57bb404b26f3c2bbba55da6c87ab069fac847fb6816e"
++
++
++def expect(error, fn, *args):
++    try:
++        fn(*args)
++    except error:
++        return
++    raise AssertionError(f"expected {error.__name__}")
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("backing", type=Path)
++    parser.add_argument("adapters", type=Path)
++    args = parser.parse_args()
++    a, b = [args.adapters / name for name in ("adapter_sql_json.pte", "adapter_style_math.pte")]
++    assert file_sha256(args.backing) == BACKING
++    torch.set_num_threads(4)
++    flat = torch.from_file(str(args.backing), shared=False, size=len(LAYERS)*LAYER_BYTES//2, dtype=torch.bfloat16)
++    layers = [None] * (max(LAYERS) + 1)
++    modules = []
++    for layer, orig in zip(LAYERS, flat.view(len(LAYERS), 12288, 4096)):
++        gate = torch.nn.Module()
++        gate.weight = torch.nn.Parameter(orig, requires_grad=False)
++        layers[layer] = SimpleNamespace(mlp=SimpleNamespace(gate_proj=gate))
++        modules.append(gate)
++    model = SimpleNamespace(model=SimpleNamespace(layers=layers))
++    originals = [m.weight for m in modules]
++
++    def count_views():
++        gc.collect()
++        return sum(str(args.backing.resolve()) in row for row in Path("/proc/self/maps").read_text().splitlines())
++
++    def fds():
++        return sum(os.readlink(p) == str(args.backing.resolve()) for p in Path("/proc/self/fd").iterdir()
++                   if p.exists())
++
++    before, initial_fds = count_views(), fds()
++    with patch("os.sysconf", return_value=16384):
++        expect(RuntimeError, GateViews(model, args.backing, a, b, True).__enter__)
++    with tempfile.TemporaryDirectory() as tmp:
++        broken = Path(tmp)/"broken.pte"
++        broken.write_bytes(b.read_bytes()[:-8])
++        expect(ValueError, GateViews(model, broken, a, b, True).__enter__)
++        expect(OSError, GateViews(model, args.backing, a, broken, True).__enter__)
++        with GateViews(model, args.backing, a, broken) as default:
++            expect(OSError, default.switch, "math")
++            assert all(torch.equal(m.weight, w) for m,w in zip(modules, originals))
++    assert count_views() == before and fds() == initial_fds
++    with GateViews(model, args.backing, a, b, True) as cached:
++        assert cached.prepared == {"sql":5838, "math":4606}
++        expect(ValueError, cached.switch, "other")
++        with ThreadPoolExecutor(1) as pool:
++            expect(RuntimeError, pool.submit(cached.switch, "math").result)
++        pointers = {}
++        for key in ("base", "sql", "math", "base", "sql", "math", "base"):
++            assert cached.switch(key) == 0
++            addresses = tuple(m.weight.data_ptr() for m in modules)
++            assert pointers.setdefault(key, addresses) == addresses
++            assert all(not m.weight.requires_grad for m in modules)
++            assert all(torch.equal(m.weight, w) for m,w in zip(modules, originals)) == (key == "base")
++            if key == "sql":
++                retained = modules[0].weight.detach()
++        assert len(set(pointers.values())) == 3
++    assert all(m.weight is w for m,w in zip(modules, originals))
++    expect(RuntimeError, cached.switch, "base")
++    assert count_views() > before and fds() == initial_fds
++    assert torch.isfinite(retained[0]).all()
++    del retained
++    assert count_views() == before
++    for key in ("sql", "math", "base"):
++        for cache in (False, True):
++            with GateViews(model, args.backing, a, b, cache) as view:
++                view.switch(key)
++                if cache:
++                    assert all(torch.equal(m.weight, w) for m,w in zip(modules, reference))
++                else:
++                    reference = [m.weight.detach().clone() for m in modules]
++    assert count_views() == before and fds() == initial_fds
++    assert file_sha256(args.backing) == BACKING
++    print("PASS 24 gate tensors, restoration, aliases, thread, invalid page size, failed setup and remap, descriptor and mapping cleanup")
++
++
++if __name__ == "__main__":
++    main()

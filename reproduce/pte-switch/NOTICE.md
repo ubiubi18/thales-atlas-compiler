@@ -22,3 +22,21 @@ This independent evaluation has no implied upstream endorsement. The software
 is provided without warranty. Use trusted adapter files and an isolated
 single-reader process. The original loader uses fixed virtual addresses
 within its reserved mapping. Do not edit weights through any view.
+
+## Live generation extension
+
+[The patch](live/cached-views.patch) modifies the upstream C loader and
+Python demo at the revision above. The patch and the two prompts reused
+in [bench_live.py](live/bench_live.py) include material by alesha-pro,
+copyright 2026, covered by the [upstream MIT license](LICENSE.upstream).
+The original C demo already showed multiple mappings. We added optional
+cached PyTorch bindings, ownership and cleanup checks, and a benchmark.
+The [repository MIT license](../../LICENSE) covers our original contributions.
+
+The full-model benchmark separately downloads the [pinned Qwen3-8B
+checkpoint](https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218)
+under [Apache 2.0](LICENSE.Qwen). It changes which gate pages the model
+reads in memory. It distributes no checkpoint, gate data, VM images or
+runtime binaries. PyTorch, Transformers and other independently installed
+dependencies retain their respective licenses. This work has no implied
+endorsement from the original author, Qwen or the runtime maintainers.
