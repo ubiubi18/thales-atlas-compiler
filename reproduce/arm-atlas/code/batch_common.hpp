@@ -34,7 +34,8 @@ void dispatch(const void* weights,const void* input,void* output,int width,int r
     }
 }
 struct Batch{
-    llama_batch batch=llama_batch_init(256,0,1);
+    llama_batch batch;
+    explicit Batch(int ids=1):batch(llama_batch_init(256,0,ids)){}
     void clear(){batch.n_tokens=0;}
     void add(int seq,int pos,int tok,bool last){
         int i=batch.n_tokens++;check(i<256,"batch overflow");

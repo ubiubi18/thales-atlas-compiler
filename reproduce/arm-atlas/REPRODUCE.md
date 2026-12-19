@@ -69,6 +69,8 @@ bash kit/code/batch.sh --four \
 
 Subsequent runs can call `bin/four` directly from the `batch` subdirectory, setting `LD_LIBRARY_PATH="$PWD/lib"` for that one invocation on Linux. Each output contains only the generated continuation.
 
+For arbitrary groups of one to eight requests and a persistent local worker, see [Offline Qwen3 completion](LOCAL.md).
+
 ## AN
 
 On the Mac, in the same private working directory, create a Python environment for training. We used the CPU on arm64 with Python 3.13. Training uses the three hash-verified public WikiText-2 splits. The model snapshots, the small replay input and the logits remain in `private/models` for local verification. Keep this directory out of version control.

@@ -16,6 +16,8 @@ src=batch
 case "${1:-}" in
     --greedy) src=greedy; shift ;;
     --four) src=four; shift ;;
+    --local) src=local_worker; shift ;;
+    --local-bench) src=local_bench; shift ;;
 esac
 "$cxx" "${flags[@]}" "kit/code/$src.cpp" "${libs[@]}" -o "batch/bin/$src"
-(cd batch && "bin/$src" "$@")
+if [[ "$src" != local_worker ]]; then (cd batch && "bin/$src" "$@"); fi

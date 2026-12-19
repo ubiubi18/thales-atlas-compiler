@@ -1,12 +1,14 @@
 # CPU inference and direction reuse on two ARM machines
 
-[Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
+[Run locally](LOCAL.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
 
 **Four independent Qwen3 completions ran faster on both machines.** Each group of four inputs can use the same unpacked weight block before the CPU moves to the next one. This is the strongest practical result from these experiments. The exact geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
 
 All Qwen3 tests used the same 349,791,712-byte [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) with two CPU threads for the complete model. The Pi 4 was a shared machine. We used the M1 Max CPU with GPU layers disabled. All accelerator results below are simulations or routing estimates. There was no physical accelerator test.
 
 [AJ · Memory and arithmetic](AJ.md) · [AK · Kernel selection](AK.md) · [AL · Shared decoding](AL.md) · [AN · Training](AN.md) · [AM · FPGA simulation](AM.md)
+
+The [offline runner](LOCAL.md) accepts one to eight prompts, different output limits and repeated groups. It uses the shared CPU path by default. The separate common-prefix experiment changed some generated tokens.
 
 ## AL · Four independent greedy completions
 
