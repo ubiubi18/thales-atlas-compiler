@@ -1,0 +1,9 @@
+host,base,metric,shared_speedup,shared_wins,rounds,resample_low,resample_high
+pi4,stock,decode_ms,1.2283259,6,6,1.1791803,1.2765553
+pi4,stock,total_ms,1.1478171,6,6,1.1098574,1.1885017
+pi4,solo,decode_ms,1.0293711,3,6,0.9816467,1.0847094
+pi4,solo,total_ms,1.0180625,4,6,0.9898774,1.0494435
+m1,stock,decode_ms,1.2755506,6,6,1.2739328,1.2769827
+m1,stock,total_ms,1.2019996,6,6,1.1992756,1.2046352
+m1,solo,decode_ms,1.123608,6,6,1.1198885,1.1276162
+m1,solo,total_ms,1.0908542,6,6,1.0886981,1.0928425

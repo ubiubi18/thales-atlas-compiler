@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="494" viewBox="0 0 1000 494" role="img" aria-labelledby="t d">
+<title id="t">Qwen3 throughput by batch size</title>
+<desc id="d">Two charts with separate vertical scales compare stock CPU, one input per tile and shared weight decoding. The ordinary Mac BLAS result is called out at batch 32.</desc>
+<rect width="1000" height="494" rx="14" fill="#fafbf9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="35" y="40" text-anchor="start" font-size="26" fill="#172e39" font-weight="700">Qwen3 throughput by batch size</text>
+<text x="35" y="68" text-anchor="start" font-size="16" fill="#446070" font-weight="400">Total tokens/s across active sequences · Two CPU threads · Separate vertical scales</text>
+<path d="M35 101L57 101" stroke="#7b8498" stroke-width="4"/>
+<text x="66" y="106" text-anchor="start" font-size="15" fill="#7b8498" font-weight="700">Stock CPU</text>
+<path d="M220 101L242 101" stroke="#1767ac" stroke-width="4"/>
+<text x="251" y="106" text-anchor="start" font-size="15" fill="#1767ac" font-weight="700">One input per tile</text>
+<path d="M440 101L462 101" stroke="#007754" stroke-width="4"/>
+<text x="471" y="106" text-anchor="start" font-size="15" fill="#007754" font-weight="700">Shared weights</text>
+<path d="M650 101L672 101" stroke="#a04715" stroke-width="4"/>
+<text x="681" y="106" text-anchor="start" font-size="15" fill="#a04715" font-weight="700">Mac default at 32</text>
+<text x="35" y="152" text-anchor="start" font-size="19" fill="#172e39" font-weight="700">Raspberry Pi 4</text>
+<path d="M76 366.0L447 366.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="64" y="371.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">0</text>
+<path d="M76 318.0L447 318.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="64" y="323.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">3</text>
+<path d="M76 270.0L447 270.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="64" y="275.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">6</text>
+<path d="M76 222.0L447 222.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="64" y="227.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">9</text>
+<path d="M76 174.0L447 174.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="64" y="179.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">12</text>
+<text x="76.0" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">1</text>
+<text x="150.2" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">2</text>
+<text x="224.4" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">4</text>
+<text x="298.6" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">8</text>
+<text x="372.8" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">16</text>
+<text x="447.0" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">32</text>
+<text x="261.5" y="417" text-anchor="middle" font-size="15" fill="#172e39" font-weight="400">Simultaneous sequences</text>
+<polyline points="76.00,274.75 150.20,258.17 224.40,257.35 298.60,243.80 372.80,243.72 447.00,244.67" fill="none" stroke="#7b8498" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="76.0" cy="274.749632" r="4" fill="#7b8498"/>
+<circle cx="150.2" cy="258.1702816" r="4" fill="#7b8498"/>
+<circle cx="224.4" cy="257.3545456" r="4" fill="#7b8498"/>
+<circle cx="298.6" cy="243.7951248" r="4" fill="#7b8498"/>
+<circle cx="372.8" cy="243.7194288" r="4" fill="#7b8498"/>
+<circle cx="447.0" cy="244.671832" r="4" fill="#7b8498"/>
+<polyline points="76.00,255.25 150.20,236.85 224.40,229.20 298.60,222.43 372.80,218.44 447.00,219.40" fill="none" stroke="#1767ac" stroke-width="3" stroke-dasharray="3 4"/>
+<circle cx="76.0" cy="255.24995359999997" r="4" fill="#1767ac"/>
+<circle cx="150.2" cy="236.8469776" r="4" fill="#1767ac"/>
+<circle cx="224.4" cy="229.1988528" r="4" fill="#1767ac"/>
+<circle cx="298.6" cy="222.4335648" r="4" fill="#1767ac"/>
+<circle cx="372.8" cy="218.4392368" r="4" fill="#1767ac"/>
+<circle cx="447.0" cy="219.4002624" r="4" fill="#1767ac"/>
+<polyline points="76.00,266.17 150.20,230.68 224.40,211.14 298.60,196.59 372.80,195.47 447.00,197.90" fill="none" stroke="#007754" stroke-width="3" />
+<circle cx="76.0" cy="266.166632" r="4" fill="#007754"/>
+<circle cx="150.2" cy="230.6756176" r="4" fill="#007754"/>
+<circle cx="224.4" cy="211.136424" r="4" fill="#007754"/>
+<circle cx="298.6" cy="196.5873888" r="4" fill="#007754"/>
+<circle cx="372.8" cy="195.4707984" r="4" fill="#007754"/>
+<circle cx="447.0" cy="197.8978576" r="4" fill="#007754"/>
+<text x="527" y="152" text-anchor="start" font-size="19" fill="#172e39" font-weight="700">Apple M1 Max</text>
+<path d="M568 366.0L939 366.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="556" y="371.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">0</text>
+<path d="M568 318.0L939 318.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="556" y="323.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">40</text>
+<path d="M568 270.0L939 270.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="556" y="275.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">80</text>
+<path d="M568 222.0L939 222.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="556" y="227.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">120</text>
+<path d="M568 174.0L939 174.0" stroke="#d4dfdf" stroke-width="1"/>
+<text x="556" y="179.0" text-anchor="end" font-size="13" fill="#446070" font-weight="400">160</text>
+<text x="568.0" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">1</text>
+<text x="642.2" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">2</text>
+<text x="716.4" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">4</text>
+<text x="790.6" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">8</text>
+<text x="864.8" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">16</text>
+<text x="939.0" y="389" text-anchor="middle" font-size="14" fill="#446070" font-weight="400">32</text>
+<text x="753.5" y="417" text-anchor="middle" font-size="15" fill="#172e39" font-weight="400">Simultaneous sequences</text>
+<polyline points="568.00,273.81 642.20,272.92 716.40,264.40 790.60,260.61 864.80,258.93 939.00,258.52" fill="none" stroke="#7b8498" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="568.0" cy="273.80680788" r="4" fill="#7b8498"/>
+<circle cx="642.2" cy="272.9206056" r="4" fill="#7b8498"/>
+<circle cx="716.4" cy="264.4029372" r="4" fill="#7b8498"/>
+<circle cx="790.6" cy="260.60771472" r="4" fill="#7b8498"/>
+<circle cx="864.8" cy="258.93478236" r="4" fill="#7b8498"/>
+<circle cx="939.0" cy="258.52020396" r="4" fill="#7b8498"/>
+<polyline points="568.00,263.04 642.20,262.72 716.40,251.15 790.60,244.97 864.80,243.40 939.00,242.44" fill="none" stroke="#1767ac" stroke-width="3" stroke-dasharray="3 4"/>
+<circle cx="568.0" cy="263.04054852" r="4" fill="#1767ac"/>
+<circle cx="642.2" cy="262.71615984" r="4" fill="#1767ac"/>
+<circle cx="716.4" cy="251.14927296000002" r="4" fill="#1767ac"/>
+<circle cx="790.6" cy="244.97258928000002" r="4" fill="#1767ac"/>
+<circle cx="864.8" cy="243.39710076" r="4" fill="#1767ac"/>
+<circle cx="939.0" cy="242.4370146" r="4" fill="#1767ac"/>
+<polyline points="568.00,262.71 642.20,242.73 716.40,227.46 790.60,221.54 864.80,221.71 939.00,219.82" fill="none" stroke="#007754" stroke-width="3" />
+<circle cx="568.0" cy="262.70858112" r="4" fill="#007754"/>
+<circle cx="642.2" cy="242.72567687999998" r="4" fill="#007754"/>
+<circle cx="716.4" cy="227.45969868" r="4" fill="#007754"/>
+<circle cx="790.6" cy="221.53778532" r="4" fill="#007754"/>
+<circle cx="864.8" cy="221.70834744" r="4" fill="#007754"/>
+<circle cx="939.0" cy="219.82092540000002" r="4" fill="#007754"/>
+<path d="M939.0 187.32805151999997l6 6 -6 6 -6 -6Z" fill="#a04715"/>
+<text x="926.0" y="197.32805151999997" text-anchor="end" font-size="14" fill="#a04715" font-weight="700">BLAS 143.9</text>
+<text x="35" y="459" text-anchor="start" font-size="14" fill="#446070" font-weight="400">Each sequence receives three fixed next tokens. The CPU curves show medians over four measured rounds.</text>
+<text x="35" y="480" text-anchor="start" font-size="14" fill="#446070" font-weight="400">At 32 inputs the default Mac runtime bypasses our CPU path. The isolated Mac curve uses the CPU without BLAS.</text>
+</g></svg>

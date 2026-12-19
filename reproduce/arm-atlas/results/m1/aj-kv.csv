@@ -1,0 +1,2 @@
+layers,kv_heads,head_width,key_type,value_type,key_bytes,value_bytes,context
+28,8,128,f16,f16,57344,57344,256
