@@ -11,12 +11,13 @@ from board_data import PATHS
 VERSIONS = {'m1': '1.2.0', 'pi4': '0.12.0-1'}
 
 
-def archived():
-    builds = [r for r in read('m1', 'board-routes.csv') if r['seed'] == '1']
-    assert [r['path'] for r in builds] == list(PATHS)
+def archived(packed=False):
+    prefix = 'packed' if packed else 'board'
+    builds = [r for r in read('m1', prefix+'-routes.csv') if r['seed'] == '1']
+    assert [r['path'] for r in builds] == (['packed'] if packed else list(PATHS))
     records = []
     for host, version in VERSIONS.items():
-        rows = read(host, 'board-loader.csv')
+        rows = read(host, prefix+'-loader.csv')
         for row, build in zip(rows, builds, strict=True):
             assert row.pop('loader_version') == version
             assert row['idcode'] == '41113043'
@@ -51,11 +52,12 @@ def check_parser(probe, images, rows):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--probe', type=Path, help='compiled board_loader.cpp executable')
-    parser.add_argument('--images', type=Path, help='directory containing the three seed-1 files')
+    parser.add_argument('--images', type=Path, help='directory containing the selected seed-1 files')
+    parser.add_argument('--packed', action='store_true', help='check the packed return image only')
     args = parser.parse_args()
     if bool(args.probe) != bool(args.images):
         parser.error('specify --probe and --images together')
-    records = archived()
-    print('Matched both archived loader records to all three seed-1 builds.')
+    records = archived(args.packed)
+    print(f'Matched both archived loader records to {len(records)} seed-1 build(s).')
     if args.probe:
         check_parser(args.probe, args.images, records)

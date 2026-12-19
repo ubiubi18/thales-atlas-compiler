@@ -2,6 +2,8 @@
 
 Use a fresh scratch directory per host. The scripts do not program devices. The first test uses generated signed inputs and weights and requires no dataset or trained model. The [board test guide](BOARD-TEST.md) covers a separate physical measurement.
 
+The default build creates the original three designs. For the optional fourth design, follow the [packed receiver build and simulation](RESONANCE-REPRODUCE.md#host-timing-and-pin-simulation) in the same workspace.
+
 ## Pin simulators and images
 
 The recorded build ran on the M1 Max with Python 3.13 and Apple clang 17. Start at the repository root or the extracted archive root. The C++ test adapter requires a little-endian host and a C++17 compiler. The CLI uses Python 3.11 or newer. The pinned toolchain emits all intermediate files into `board-build/` inside the working directory. Intermediate C++, logs and FPGA configuration files stay outside Git.

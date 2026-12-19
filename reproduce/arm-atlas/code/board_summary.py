@@ -9,7 +9,7 @@ import struct
 from statistics import median
 from analyze import HOSTS, OUT, ROOT, read, save
 from board_build import digest, report_fields
-from board_data import MAPS, PATHS, synthetic
+from board_data import MAPS, PATHS, TARGETS, synthetic
 
 CLOCK = 25_000_000
 
@@ -115,9 +115,10 @@ def simulations():
     print('Verified two hosts, 36 replays, 384 model positions and nine constrained routes.')
 
 
-def verify_images(directory):
-    rows = [r for r in read('m1','board-routes.csv') if r['seed']=='1']
-    assert [r['path'] for r in rows]==list(PATHS)
+def verify_images(directory, packed=False):
+    prefix = 'packed' if packed else 'board'
+    rows = [r for r in read('m1',prefix+'-routes.csv') if r['seed']=='1']
+    assert [r['path'] for r in rows]==(['packed'] if packed else list(PATHS))
     for r in rows:
         bit = directory/(r['path']+'-1.bit')
         if bit.stat().st_size != int(r['bit_bytes']) or digest(bit)!=r['bit_sha256']:
@@ -128,12 +129,20 @@ def verify_images(directory):
 def serial_runs(files):
     """Report only observations marked as serial by the device client. Never mix with simulation."""
     baseline = fixture_hashes()
+    choices = {2: ('receiver','packed'), 3: PATHS, 4: TARGETS}
+    if len(files) not in choices:
+        raise ValueError('supply the receiver pair, the original three, or all four captures')
+    paths = choices[len(files)]
+    if 'packed' in paths:
+        packed_sizes = [int(r['received_bytes']) for r in read('m1','packed-synthetic.csv')
+                        if r['phase']=='pass']
+        assert len(packed_sizes)==3
     values = {}
     for file in files:
         with file.open() as f:
             setup,*passes = list(csv.DictReader(f))
         name = setup['path']
-        assert name in PATHS and name not in values
+        assert name in paths and name not in values
         assert setup['phase']=='setup' and len(passes)>=6 and len(passes)%3==0
         for r in [setup,*passes]:
             assert r['path']==name and r['source']=='synthetic' and r['transport']=='serial'
@@ -142,27 +151,33 @@ def serial_runs(files):
         for i,r in enumerate(passes):
             assert int(r['trial'])==i and r['phase']=='pass' and int(r['verified_integers'])==896
             assert r['result_sha256']==baseline[i%3]
-            assert all(int(r[k])==v for k,v in expected(name).items())
+            fields = expected('receiver' if name=='packed' else name)
+            if name=='packed':
+                fields['received_bytes'] = packed_sizes[i%3]
+            assert all(int(r[k])==v for k,v in fields.items())
         # Leave one full three-input round out of the steady-state measurement.
         samples = [int(x['host_elapsed_ns'])/1e6 for x in passes[3:]]
         values[name] = (int(setup['host_elapsed_ns'])/1e6, samples)
-    assert set(values)==set(PATHS) and len({len(v[1]) for v in values.values()})==1
+    assert set(values)==set(paths) and len({len(v[1]) for v in values.values()})==1
     print('path,setup_ms,warm_passes,median_ms,p95_ms,ratio_of_medians')
-    for name in PATHS:
+    for name in paths:
         setup,samples = values[name]
         p95 = sorted(samples)[math.ceil(.95*len(samples))-1]
         print(f'{name},{setup:.3f},{len(samples)},{median(samples):.3f},{p95:.3f},'
-              f'{median(values["original"][1])/median(samples):.4f}')
+              f'{median(values[paths[0]][1])/median(samples):.4f}')
 
 
 if __name__=='__main__':
     arg = argparse.ArgumentParser(description=__doc__)
     group = arg.add_mutually_exclusive_group()
-    group.add_argument('--images',type=Path,help='verify the three local configuration digests')
-    group.add_argument('--serial',type=Path,nargs=3,help='three physical synthetic trial CSVs')
+    group.add_argument('--images',type=Path,help='verify the selected seed-1 configuration digests')
+    group.add_argument('--serial',type=Path,nargs='+',help='two, three or four physical synthetic trial CSVs')
+    arg.add_argument('--packed',action='store_true',help='check only the packed image with --images')
     args = arg.parse_args()
+    if args.packed and not args.images:
+        arg.error('--packed requires --images')
     if args.images:
-        verify_images(args.images)
+        verify_images(args.images, args.packed)
     elif args.serial:
         serial_runs(args.serial)
     else:

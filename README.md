@@ -23,6 +23,11 @@ matched stock CPU runs. Sharing decoded weights was one contributor. The study a
 direction-constrained training, stronger Q4 controls and simulated FPGA designs.
 [Run one to eight prompts locally](reproduce/arm-atlas/LOCAL.md) · [Simulated FPGA transfers and measured CPU costs](reproduce/arm-atlas/FEEDBACK.md)
 
+[**ULX3S return packing**](reproduce/arm-atlas/PACKED.md) · In a separate byte model,
+lossless packing reduced simulated serial time from **41.66 to 35.97 ms per position**.
+[Three test samples](reproduce/arm-atlas/RESONANCE.md) compare simple predictors and oscillators.
+Physical board timing is pending.
+
 ## Qwen3 on Raspberry Pi 4
 
 [**Compact 349.79 MB benchmark**](reproduce/qwen-pi/compact/) · On the same Qwen3-0.6B-Base file,

@@ -1,4 +1,4 @@
-"""Build the three pin simulators or routed ECP5 images in a private scratch directory."""
+"""Build the default or packed pin simulators or routed ECP5 images in a private scratch directory."""
 import argparse
 import csv
 import hashlib
@@ -98,13 +98,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['sim','compile','route'])
     parser.add_argument('--runtime',type=Path,help='directory containing cxxrtl/cxxrtl.h')
+    parser.add_argument('--packed', action='store_true', help='build only the packed return image')
     args = parser.parse_args()
     BUILD.mkdir(exist_ok=True)
     RAW.mkdir(exist_ok=True)
     rows, reports = [], {}
     if args.action=='route':
         shutil.copyfile(CODE/'board_pins.lpf',BUILD/'atlas.lpf')
-    for name in PATHS:
+    for name in (('packed',) if args.packed else PATHS):
         if args.action!='compile':
             emit(name)
         if args.action=='sim':
@@ -115,11 +116,12 @@ def main():
         else:
             compile_sim(name,args.runtime)
     if rows:
-        with (RAW/'board-routes.csv').open('w',newline='') as f:
+        prefix = 'packed' if args.packed else 'board'
+        with (RAW/f'{prefix}-routes.csv').open('w',newline='') as f:
             writer=csv.DictWriter(f,fieldnames=rows[0].keys(),lineterminator='\n')
             writer.writeheader()
             writer.writerows(rows)
-        (RAW/'board-reports.json').write_text(json.dumps(reports,sort_keys=True,separators=(',',':'))+'\n')
+        (RAW/f'{prefix}-reports.json').write_text(json.dumps(reports,sort_keys=True,separators=(',',':'))+'\n')
 
 
 if __name__=='__main__':

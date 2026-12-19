@@ -100,3 +100,7 @@ In the 8-bit-per-direction link model, the Thales design went from 6,112 to 4,09
 [Pin simulation and full device builds](BOARD.md) extend the Thales path through a serial port. Including frame overhead, one pass through the eight matrices fell from 9,392 to 4,144 bytes. A 25 MHz clock and 1 Mbaud serial line give simulated times of 94.22 and 41.66 ms per position. The core itself went from 2,208 to 2,176 clocks. These figures describe a tiny byte model. Physical board timing is still open.
 
 [Reproduce the simulation](BOARD-BUILD.md) · [Loader compatibility](BOARD-LOADERS.md) · [Physical checkout](BOARD-TEST.md) · [Raw routing data](results/m1/board-routes.csv)
+
+## Lossless return packing
+
+The [activation study](RESONANCE.md) found that one signed width per 16 results saved 13.70% of traffic across five Thales seeds. Reusing earlier results saved a little more. A [fourth ULX3S image](PACKED.md) implements plain packing without history. In the 64-position model run, the simulator returned the same integers and logits in 35.97 ms per position. [Reproduce the study and build](RESONANCE-REPRODUCE.md).

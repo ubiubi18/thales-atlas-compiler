@@ -4,6 +4,7 @@ import random
 
 MAPS = ((64,192), (64,64), (64,128), (128,64))*2
 PATHS = ('original', 'reuse', 'receiver')
+TARGETS = PATHS + ('packed',)
 AXES = ((16384,0), (15124,6302), (11585,11585), (6302,15124))
 
 
@@ -92,4 +93,32 @@ def unpack(data, width, count):
     for start in range(0,len(data),size):
         group = int.from_bytes(data[start:start+size], 'little')
         values.extend(signed((group >> (k*width)) & mask, width) for k in range(4))
+    return values
+
+
+def unpack_packed(data, rows):
+    """Decode one 30-bit matrix, including the original full-size fallback."""
+    raw = rows*30//8
+    groups = rows//16
+    pos = (groups*5+7)//8
+    if len(data)==raw:
+        return unpack(data,30,rows)
+    if len(data)<pos or len(data)>raw:
+        raise ValueError('invalid packed response length')
+    tags = int.from_bytes(data[:pos],'little')
+    if tags >> (groups*5):
+        raise ValueError('nonzero width padding')
+    values = []
+    for _ in range(groups):
+        width = tags & 31
+        tags >>= 5
+        end = pos+2*width
+        if not 1<=width<=30 or end>len(data):
+            raise ValueError('invalid result width or truncated tile')
+        group = int.from_bytes(data[pos:end],'little')
+        mask = (1<<width)-1
+        values.extend(signed((group >> (k*width)) & mask,width) for k in range(16))
+        pos = end
+    if pos!=len(data):
+        raise ValueError('trailing response bytes')
     return values

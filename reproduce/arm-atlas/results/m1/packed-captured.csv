@@ -1,0 +1,5 @@
+transport,path,source,phase,trial,injection,sent_bytes,received_bytes,matrix_clocks,verified_integers,pin_sim_clocks,serial_roundtrip_ns,host_elapsed_ns,result_sha256
+cxxrtl,packed,captured,setup,-1,0,40984,40,0,0,10256019,,,
+cxxrtl,packed,captured,pass,0,0,704,2856,2176,896,894992,,,fd032c43883260ad814db3a2ef205b9de0ef2d7c053e16e9a5e4912fc16d3aab
+cxxrtl,packed,captured,pass,1,0,704,2882,2176,896,901518,,,bbe869c2a208706a3819b51c511f539cb7fa533ebfc9ad44a36b5e69122be967
+cxxrtl,packed,captured,pass,2,0,704,2864,2176,896,897000,,,753b694fc17c1489284fb88f7086cae94bbbc90fa671377fca72b5b0379d0a10
