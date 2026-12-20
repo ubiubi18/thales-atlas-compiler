@@ -1,0 +1,6 @@
+method,decisions,disagreements
+cd_guided,32768,0
+cd_scalar,32768,0
+fp32,32768,0
+pair,32768,0
+search_scalar,32768,0

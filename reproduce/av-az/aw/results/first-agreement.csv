@@ -1,0 +1,10 @@
+method,decisions,disagreements
+activation,32768,0
+affine,32768,0
+fp32,32768,0
+guided,32768,0
+peak_mixed,32768,0
+peak_scalar,32768,0
+polar,32768,0
+scalar,32768,0
+weight,32768,0

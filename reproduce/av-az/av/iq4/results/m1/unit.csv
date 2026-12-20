@@ -1,0 +1,7 @@
+path,test,outputs,pr_mismatches,corrected_mismatches
+neon,gemv_basis,128,128,0
+neon,gemv_random,40688,40688,0
+neon,gemm_all,247616,0,0
+dotprod,gemv_basis,128,0,0
+dotprod,gemv_random,40688,0,0
+dotprod,gemm_all,247616,0,0
