@@ -1,0 +1,2 @@
+method,targets,correct,mean_nll
+tied,256,83,3.85718996450305

@@ -1,0 +1,4 @@
+mode,margin,minimum_suffix,calls,offered,matched,copied,draft_calls,estimated_cost
+gate,1.0,0,552,305,216,0,536,667.5082461883636
+copy,0.0,2,703,102,65,102,0,738.7000000000015
+mix,1.0,4,543,314,225,35,494,660.971965703455

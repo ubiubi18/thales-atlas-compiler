@@ -1,0 +1,14 @@
+method,layer,positions,matched
+exit,1,768,5
+exit,2,768,14
+exit,4,768,14
+exit,8,768,40
+exit,12,768,52
+exit,16,768,88
+exit,20,768,226
+exit,24,768,385
+exit,26,768,501
+exit,27,768,559
+exit,28,768,764
+index,28,768,679
+learned,28,768,698
