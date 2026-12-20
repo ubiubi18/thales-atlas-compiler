@@ -11,6 +11,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 namespace tiny {
 using namespace std;
@@ -114,6 +115,7 @@ struct Matrix {
 struct Block {
     vector<float> g1,g2,keys,values;
     vector<Matrix> w;
+    Block(vector<float> a,vector<float> b):g1(std::move(a)),g2(std::move(b)),keys(64*64),values(64*64){}
     Block(istream& f,int d,int h,int kind,const float* axes){
         g1=read<float>(f,d);g2=read<float>(f,d);keys.resize(64*d);values.resize(64*d);
         for(auto pair:array<pair<int,int>,4>{{{3*d,d},{d,d},{h,d},{d,h}}})
@@ -124,6 +126,15 @@ struct Net {
     int d,h,kind;
     vector<float> axes,embed,pos,gain;
     vector<Block> blocks;
+    // AS02 supplies packed maps to forward_with. No dense copies are needed.
+    Net(vector<float> token,vector<float> position,array<vector<float>,5> gains)
+        :d(64),h(128),kind(-1),embed(std::move(token)),pos(std::move(position)),gain(std::move(gains[0])){
+        check(embed.size()==256*64 && pos.size()==64*64 && gain.size()==64,"common shape");
+        for(int i:{1,3}){
+            check(gains[i].size()==64 && gains[i+1].size()==64,"normalization shape");
+            blocks.emplace_back(std::move(gains[i]),std::move(gains[i+1]));
+        }
+    }
     explicit Net(string path){
         ifstream f(path,ios::binary);
         auto head=read<uint32_t>(f,7);
@@ -141,15 +152,21 @@ struct Net {
         for(int i=0;i<d;i++)y[i]=x[i]*s*g[i];
     }
     void forward(int token,int t,float* logits,int packed){
+        check(kind>=0,"packed maps require forward_with");
         forward_with(token,t,logits,[&](int i,const float* x,float* y){
             blocks[i/4].w[i%4].linear(x,y,packed,axes.data());
         });
     }
     // AS reuses the same attention, cache and vocabulary with packed linear maps.
     template<class Linear> void forward_with(int token,int t,float* logits,Linear linear){
-        int slot=0;
-        float x[64],z[64],qkv[192],mixed[64],hidden[128],y[64],a[64];
+        float x[64],z[64];
         for(int i=0;i<d;i++)x[i]=embed[token*d+i]+pos[t*d+i];
+        hidden_with(x,z,t,linear);
+        for(int i=0;i<256;i++)logits[i]=dot(z,embed.data()+d*i,d);
+    }
+    template<class Linear> void hidden_with(float* x,float* z,int t,Linear linear){
+        int slot=0;
+        float qkv[192],mixed[64],hidden[128],y[64],a[64];
         for(auto& l:blocks){
             norm(x,z,l.g1);linear(slot++,z,qkv);
             copy_n(qkv+d,d,l.keys.data()+t*d);
@@ -172,7 +189,7 @@ struct Net {
             linear(slot++,hidden,y);
             for(int i=0;i<d;i++)x[i]+=y[i];
         }
-        norm(x,z,gain);for(int i=0;i<256;i++)logits[i]=dot(z,embed.data()+d*i,d);
+        norm(x,z,gain);
     }
 };
 }

@@ -95,13 +95,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('prompts', nargs='*')
     parser.add_argument('--max-tokens', type=int, default=32)
-    parser.add_argument('--mode', choices=('shared','stock','prefix','cache'), default='shared',
-                        help='cache requires the AU worker, prefix is experimental and may change generated tokens')
+    parser.add_argument('--mode', choices=('shared','stock','prefix','cache','cache2'), default='shared',
+                        help='cache and cache2 need their own builds. Experimental prefix sharing can change outputs')
+    parser.add_argument('--threads', type=int, choices=(2,3,4), default=2,
+                        help='CPU threads for cache2 only (default 2)')
+    parser.add_argument('--reuse-prefix', action='store_true',
+                        help='cache2 only. Retain the previous single prompt in memory for one trusted session')
     io = parser.add_mutually_exclusive_group()
     io.add_argument('--interactive', action='store_true', help='enter batches of prompts in a terminal')
     io.add_argument('--jsonl', action='store_true', help='read local batches until EOF, one JSON object per line')
     parser.add_argument('--work', type=Path, default=Path.cwd(), help='directory containing the batch build')
     opts = parser.parse_args()
+    if opts.reuse_prefix and opts.mode != 'cache2':
+        parser.error('prefix retention requires --mode cache2')
+    if opts.threads != 2 and opts.mode != 'cache2':
+        parser.error('select --mode cache2 to change the CPU thread count')
     if opts.mode == 'prefix':
         print('Experimental prefix sharing can change predictions.', file=sys.stderr)
     if (opts.jsonl or opts.interactive) == bool(opts.prompts):
@@ -114,9 +122,10 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
     root = opts.work.resolve()/'batch'
-    binary = root/'bin'/('au_worker' if opts.mode=='cache' else 'local_worker')
-    if opts.mode == 'cache' and not binary.is_file():
-        parser.error('prepare the AU backend and run bash kit/code/au.sh worker first')
+    build = {'cache':'au','cache2':'au2'}.get(opts.mode)
+    binary = root/'bin'/((build or 'local')+'_worker')
+    if build and not binary.is_file():
+        parser.error(f'prepare the AU backend and run bash kit/code/{build}.sh worker first')
     if not binary.is_file() or not (root/'compact.gguf').is_file():
         parser.error('prepare the AL runtime and run bash kit/code/batch.sh --local first')
     with (root/'compact.gguf').open('rb') as model:
@@ -125,7 +134,12 @@ def main():
     env = os.environ.copy()
     if sys.platform.startswith('linux'):
         env['LD_LIBRARY_PATH'] = str(root/'lib')
-    with subprocess.Popen([binary,opts.mode], cwd=root, env=env, stdin=subprocess.PIPE,
+    command = [binary,opts.mode]
+    if opts.mode == 'cache2':
+        command.append(str(opts.threads))
+        if opts.reuse_prefix:
+            command.append('reuse')
+    with subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as worker:
         try:
             if opts.interactive:

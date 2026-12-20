@@ -83,15 +83,19 @@ def memory_checks(host):
         assert int(x['prompt_ids'])==(5,248,249,9)[i]
         assert int(x['decisions'])==(6,16,16,8)[i] and int(x['checked_logits'])==int(x['decisions'])*VOCAB
 
-    runs = read(host,'au-memory.csv')
     modes = ['shared','cache-fixed','cache']
-    assert [r['mode'] for r in runs]==modes+modes[::-1]
+    return worker_peaks(host,'au-memory.csv',modes+modes[::-1])
+
+
+def worker_peaks(host,filename,order):
+    runs = read(host,filename)
+    assert [r['mode'] for r in runs]==order
     for j,r in enumerate(runs):
         assert int(r['order'])==j and int(r['peak_rss_bytes'])>0
         assert 0<float(r['first_ms'])<float(r['total_ms'])
         assert [int(r[k]) for k in ('requests','input_ids','generated_ids','same_results')]==[8,44,104,1]
     summary = []
-    for mode in modes:
+    for mode in dict.fromkeys(order):
         pairs = [r for r in runs if r['mode']==mode]
         rss = [int(x['peak_rss_bytes'])/2**20 for x in pairs]
         summary.append(dict(host=host,mode=mode,workers=len(pairs),median_mib=median(rss),
