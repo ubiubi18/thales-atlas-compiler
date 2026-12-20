@@ -1,0 +1,13 @@
+method,rotated_maps,frame_bytes,window,checked_logits,unequal,peak,choices,changed
+atlas_guided,84,15360,0,8356480,0,0.0,32,0
+atlas_guided,84,15360,1,8356480,0,0.0,32,0
+atlas_guided,84,15360,2,8356480,0,0.0,32,0
+ridge3,84,15360,0,8356480,0,0.0,32,0
+ridge3,84,15360,1,8356480,0,0.0,32,0
+ridge3,84,15360,2,8356480,0,0.0,32,0
+scaled-ridge3,0,0,0,8356480,0,0.0,32,0
+scaled-ridge3,0,0,1,8356480,0,0.0,32,0
+scaled-ridge3,0,0,2,8356480,0,0.0,32,0
+even_guided-ridge3,77,14080,0,8356480,0,0.0,32,0
+even_guided-ridge3,77,14080,1,8356480,0,0.0,32,0
+even_guided-ridge3,77,14080,2,8356480,0,0.0,32,0

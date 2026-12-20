@@ -19,6 +19,12 @@ bit for bit. This measures a gate workload with synthetic inputs.
 
 ## ARM inference and projection reuse
 
+[**BA–BC · Learning projections, rounding Q4 and verifying guesses**](reproduce/ba-bc/) ·
+On a new Qwen3-0.6B-Base panel, correcting errors across channels lowered perplexity
+from **34.25 to 32.16** at the same model size. The [compact speculative decoder](reproduce/ba-bc/bc/)
+adds a 939,028-byte predictor and an 8 KiB index. On 20 prompts, verified throughput rose
+**14.6% on the Pi 4** and **11.1% on the M1 Max CPU**. Asynchronous greedy led on Metal.
+
 [**AV–AZ · Pi 4 and M1 Max**](reproduce/av-az/) · A small speculative draft reused its input
 table through an 8 KiB index. On the Pi 4, verified greedy generation rose from **5.99 to
 10.78 tokens/s** on the second TinyStories panel. The series also covers an ARM arithmetic

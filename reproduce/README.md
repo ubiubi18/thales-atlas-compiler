@@ -1,5 +1,9 @@
 # Reproduce the Thales Atlas results
 
+For [BA–BC](ba-bc/), start with [BA’s draft vocabulary test](ba-bc/ba/REPRODUCE.md)
+or [BB’s Qwen3 conversion](ba-bc/bb/REPRODUCE.md). The [BC speculative decoder](ba-bc/bc/REPRODUCE.md)
+uses BB’s corrected checkpoint. The Mac creates the frozen inputs for both ARM processors.
+
 For the [AV–AZ experiments on Raspberry Pi 4 and Apple M1 Max](av-az/), follow the
 per-study instructions. The [tensor power and angle comparison](av-az/geometry.md)
 runs with Python alone.

@@ -1,0 +1,7 @@
+host,method,choices,mismatches,max_query_error,max_top_two_error
+m1,wide,16,0,4.5776367e-05,2.670288e-05
+m1,plain,16,0,7.6293945e-05,3.2424927e-05
+m1,corrected,16,0,8.392334e-05,2.670288e-05
+pi4,wide,16,0,4.5776367e-05,2.670288e-05
+pi4,plain,16,0,7.6293945e-05,3.2424927e-05
+pi4,corrected,16,0,8.392334e-05,2.670288e-05
