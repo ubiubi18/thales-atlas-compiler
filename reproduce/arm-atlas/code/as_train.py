@@ -43,34 +43,14 @@ def schedule(seed,train):
     return starts, calibration
 
 
-def fit(seed,mode,train,valid,payload,teacher,starts,covariance):
-    name = f'{seed}-{mode}'
-    output, record = WORK/(name+'.as01'), WORK/(name+'.csv')
-    order = sha256(starts.numpy().tobytes()).hexdigest()
-    if record.exists():
-        with record.open() as f:
-            saved = list(csv.DictReader(f))
-        assert saved[-1]['sha256']==sha256(output.read_bytes()).hexdigest()
-        assert saved[-1]['order_sha256']==order and int(saved[-1]['step'])==STEPS
-        return saved
-    torch.manual_seed(seed)
-    begin = perf_counter()
-    net = atlas.convert(unpack_model(payload),mode,covariance)
+def optimize(net, teacher, train, starts, report):
+    """Same optimizer, windows, distillation and reporting schedule for AS and AS2."""
     net.train()
     params, other = [],[]
     for key,p in net.named_parameters():
         (other if key.endswith(('log_scale','theta','table')) else params).append(p)
     opt = torch.optim.AdamW([dict(params=params,weight_decay=.01),dict(params=other,weight_decay=0.)],
                              lr=.001,betas=(.9,.98),foreach=True)
-    records = []
-    def report(step):
-        binary, model = verify(net,mode)
-        result = score(model,valid[:65537])
-        records.append(dict(seed=seed,mode=mode,step=step,bytes=len(binary),order_sha256=order,
-                            parent_sha256=sha256(payload).hexdigest(),sha256=sha256(binary).hexdigest(),
-                            validation_bpb=result['bpb'],validation_hits=result['hits'],
-                            seconds=perf_counter()-begin))
-        return binary
     report(0)
     offsets = torch.arange(CTX+1)
     for t in range(STEPS):
@@ -90,6 +70,32 @@ def fit(seed,mode,train,valid,payload,teacher,starts,covariance):
         opt.step()
         if (t+1)%512==0:
             binary = report(t+1)
+    return binary
+
+
+def fit(seed,mode,train,valid,payload,teacher,starts,covariance):
+    name = f'{seed}-{mode}'
+    output, record = WORK/(name+'.as01'), WORK/(name+'.csv')
+    order = sha256(starts.numpy().tobytes()).hexdigest()
+    if record.exists():
+        with record.open() as f:
+            saved = list(csv.DictReader(f))
+        assert saved[-1]['sha256']==sha256(output.read_bytes()).hexdigest()
+        assert saved[-1]['order_sha256']==order and int(saved[-1]['step'])==STEPS
+        return saved
+    torch.manual_seed(seed)
+    begin = perf_counter()
+    net = atlas.convert(unpack_model(payload),mode,covariance)
+    records = []
+    def report(step):
+        binary, model = verify(net,mode)
+        result = score(model,valid[:65537])
+        records.append(dict(seed=seed,mode=mode,step=step,bytes=len(binary),order_sha256=order,
+                            parent_sha256=sha256(payload).hexdigest(),sha256=sha256(binary).hexdigest(),
+                            validation_bpb=result['bpb'],validation_hits=result['hits'],
+                            seconds=perf_counter()-begin))
+        return binary
+    binary = optimize(net,teacher,train,starts,report)
     output.write_bytes(binary)
     if mode in atlas.MODES[4:]:
         usage = []

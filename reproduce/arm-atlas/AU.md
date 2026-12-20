@@ -4,6 +4,8 @@
 
 [Build the cache worker](#build-and-run-locally) · [Local interface](LOCAL.md) · [Host configuration](REPRODUCE.md#recorded-hosts) · [Attribution](NOTICE.md)
 
+**Follow-up.** [AU2](AU2.md) compares the original adaptive cache worker below with CPU-specific kernels, a second thread budget and optional prefix retention across consecutive requests.
+
 ## Full model with a fixed 4,096-position context
 
 | Host | Requests | Stock | Prior shared | One row at a time | Selected | Decode vs prior | Wins | Total vs prior |

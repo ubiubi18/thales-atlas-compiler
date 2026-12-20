@@ -8,9 +8,9 @@ from local import display
 SCRIPT = Path(__file__).with_name('local.py')
 
 
-def process(mode, lines):
+def process(mode, lines, *args):
     # A missing newline in the framed protocol must fail instead of hanging forever.
-    run = subprocess.run([sys.executable, '-B', SCRIPT, '--jsonl', '--mode', mode],
+    run = subprocess.run([sys.executable, '-B', SCRIPT, '--jsonl', '--mode', mode, *args],
                          input=b'\n'.join(lines)+b'\n', capture_output=True, check=True, timeout=360)
     rows = [json.loads(s) for s in run.stdout.splitlines()]
     assert len(rows)==len(lines)

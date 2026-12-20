@@ -1,4 +1,5 @@
-// One owner per process. The optional prefix cache exists only within a single call.
+// One owner per process. By default no KV state survives a group reset.
+// AU2 can retain one previous single prompt for an explicitly trusted session.
 #pragma once
 #include "batch_common.hpp"
 
@@ -26,6 +27,10 @@ using Observer = function<void(int,int,const float*)>;
 
 class Engine {
     Model q;
+    vector<int> previous;
+    int threads=2;
+    Chunk multi=dispatch<3>;
+    int (*select_id)(const float*,int)=nullptr;
     Batch batch{max_requests};
     struct Reset {
         ~Reset() { atlas_set_chunk(nullptr); }
@@ -50,16 +55,38 @@ class Engine {
         if (required<=llama_n_ctx(q.ctx)) return;
         auto params=Model::cpu_params(max_requests);
         params.n_ctx=(required+255u)&~255u;
-        params.n_threads_batch=2;
+        params.n_threads=params.n_threads_batch=threads;
+        previous.clear();
         llama_free(q.ctx);
         q.ctx=llama_init_from_model(q.m,params);
         check(q.ctx && llama_n_ctx(q.ctx)>=required,"context allocation failed");
-        check(llama_n_threads(q.ctx)==2 && llama_n_threads_batch(q.ctx)==2,"thread count");
+        check(llama_n_threads(q.ctx)==threads && llama_n_threads_batch(q.ctx)==threads,"thread count");
+    }
+
+    // Keep the previous prefill, a complete new prefill and its shortened
+    // suffix on the same numerical path in the pinned b13467 CPU backend.
+    static int prefill_floor(size_t n) {
+        if (n>=64) return 64;  // GGML_FA_TILE_Q for tiled attention
+#ifdef __APPLE__
+        if (n>=32) return 32;  // Accelerate BLAS
+#endif
+        return 1;              // always recompute the final prompt token
+    }
+
+    int resume(const vector<int>& ids,llama_memory_t memory) const {
+        int floor=prefill_floor(ids.size());
+        if (previous.empty() || prefill_floor(previous.size())!=floor) return 0;
+        int n=min(int(previous.size()),int(ids.size())-floor);
+        int p=0;
+        while (p<n && previous[p]==ids[p]) ++p;
+        if (p && llama_memory_seq_rm(memory,0,p,-1) &&
+            llama_memory_seq_pos_min(memory,0)==0 && llama_memory_seq_pos_max(memory,0)==p-1) return p;
+        return 0;
     }
 
     void evaluate(bool optimized) {
         check(batch.batch.n_tokens>0, "empty batch");
-        atlas_set_chunk(optimized ? (batch.batch.n_tokens==1 ? dispatch<1> : dispatch<3>) : nullptr);
+        atlas_set_chunk(optimized ? (batch.batch.n_tokens==1 ? dispatch<1> : multi) : nullptr);
         check(llama_decode(q.ctx,batch.batch)==0,"decode failed");
     }
 
@@ -71,6 +98,18 @@ public:
         check(llama_n_ctx(q.ctx)>=(grow ? 256u : max_requests*(max_prompt+max_generated)),
               "insufficient context");
         check(q.nv==151936, "unexpected vocabulary");
+    }
+    // Only configure between complete groups. Context growth retains this budget.
+    void configure(int n,Chunk body=dispatch<3>,int (*choose)(const float*,int)=nullptr) {
+        check(n>=1 && n<=4 && body,"invalid CPU configuration");
+        if (n!=threads) {
+            llama_set_n_threads(q.ctx,n,n);
+            check(llama_n_threads(q.ctx)==n && llama_n_threads_batch(q.ctx)==n,"thread count");
+            threads=n;
+        }
+        previous.clear();
+        multi=body;
+        select_id=choose;
     }
     int vocab() const { return q.nv; }
     uint32_t capacity() const { return llama_n_ctx(q.ctx); }
@@ -86,7 +125,8 @@ public:
         return result;
     }
 
-    Run run(const vector<Request>& req, bool optimized, bool reuse, const Observer& observe={}, bool split_control=false) {
+    Run run(const vector<Request>& req, bool optimized, bool reuse, const Observer& observe={},
+            bool split_control=false, bool remember=false) {
         int count=int(req.size());
         check(count>0 && count<=max_requests,"expected one to eight prompts");
         vector<vector<int>> inputs(count);
@@ -112,12 +152,15 @@ public:
         for (const auto& item:req) required+=item.limit-1;
         reserve_context(required);
         auto memory=llama_get_memory(q.ctx);
-        llama_memory_clear(memory,false);
-        out.prefix=reuse ? common(inputs) : 0;
+        bool session=remember && !reuse && !split_control && count==1;
+        int retained=session ? resume(inputs[0],memory) : 0;
+        previous.clear();
+        if (!retained) llama_memory_clear(memory,false);
+        out.prefix=reuse ? common(inputs) : retained;
 #ifdef __APPLE__
         // For a single prefill, keep the same side of b13467's BLAS threshold.
         // Leave extra tokens unshared if collapsing them would change the backend.
-        if (out.prefix && !split_control && out.input>=32)
+        if (reuse && out.prefix && !split_control && out.input>=32)
             out.prefix=min(out.prefix,(out.input-32)/(count-1));
 #endif
         if (out.prefix && split_control) {
@@ -133,7 +176,7 @@ public:
             check(p,"missing logits");
             auto& r=out.results[s];
             if (observe) observe(s,int(r.ids.size()),p);
-            int id=q.top(p);
+            int id=select_id ? select_id(p,q.nv) : q.top(p);
             ++out.decisions;
             if (llama_vocab_is_eog(q.v,id)) r.stopped=true;
             else r.ids.push_back(id);
@@ -142,7 +185,7 @@ public:
         int s=0;
         while (s<count) {
             batch.clear();
-            if (s==0 && !split_control) {
+            if (reuse && s==0 && !split_control) {
                 for (int p=0; p<out.prefix; ++p) {
                     batch.add(0,p,inputs[0][p],false);
                     batch.batch.n_seq_id[p]=count;
@@ -162,7 +205,7 @@ public:
             out.evaluated+=batch.batch.n_tokens;
             for (auto item:ends) decision(item.first,item.second);
         }
-        check(out.evaluated==out.input-(count-1)*out.prefix,"incorrect prefill count");
+        check(out.evaluated==out.input-(count-1)*out.prefix-retained,"incorrect prefill count");
         out.first_ms=ms(t);
         for (;;) {
             batch.clear();
@@ -178,6 +221,7 @@ public:
             ++out.steps;
             for (int j=0; j<batch.batch.n_tokens; ++j) decision(active[j],j);
         }
+        if (session) previous=std::move(inputs[0]);
         out.total_ms=ms(t);
         return out;
     }

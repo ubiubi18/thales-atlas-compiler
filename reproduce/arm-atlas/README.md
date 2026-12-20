@@ -2,13 +2,21 @@
 
 [Run locally](LOCAL.md) · [ULX3S validation](BOARD.md) · [Activation reuse and host transfers](FEEDBACK.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
 
-**Reusing unpacked weights sped up independent Qwen3 requests on both machines.** The latest [cache worker](AU.md) extends the earlier IQ4_XS path to the Q5_K vocabulary. The geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
+**Reusing unpacked weights sped up independent Qwen3 requests on both machines.** [AU](AU.md) extends the earlier IQ4_XS path to the Q5_K vocabulary. [AU2](AU2.md) schedules the same weights differently on each CPU. The geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
 
-All Qwen3 tests used the same 349,791,712-byte [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) with two CPU threads for the complete model. The Pi 4 was a shared machine. We used the M1 Max CPU with GPU layers disabled. The separate AR study uses the physical M1 Max GPU for small byte models. FPGA results come from simulations and routing estimates.
+All Qwen3 tests used the same 349,791,712-byte [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) with two CPU threads for the main comparisons. AU2 also measures higher thread counts separately. The Pi 4 was a shared machine. We used the M1 Max CPU with GPU layers disabled. The separate AR study uses the physical M1 Max GPU for small byte models. FPGA results come from simulations and routing estimates.
 
-[AR · Metal](AR.md) · [AU · CPU cache](AU.md) · [AS · Learned sharing](AS.md) · [AJ · Memory and arithmetic](AJ.md) · [AK · Kernel selection](AK.md) · [AL · Shared decoding](AL.md) · [AN · Training](AN.md) · [AM · FPGA simulation](AM.md)
+[AU2 · CPU scheduling](AU2.md) · [AS2 · Equal-size models](AS2.md) · [AR · Metal](AR.md) · [AU · CPU cache](AU.md) · [AS · Learned sharing](AS.md) · [AJ · Memory and arithmetic](AJ.md) · [AK · Kernel selection](AK.md) · [AL · Shared decoding](AL.md) · [AN · Training](AN.md) · [AM · FPGA simulation](AM.md)
 
-The [offline runner](LOCAL.md) accepts one to eight prompts, different output limits and repeated groups. It uses the shared CPU path by default. The separate common-prefix experiment changed some generated tokens.
+The [offline runner](LOCAL.md) accepts one to eight prompts, different output limits and repeated groups. It uses the shared CPU path by default. The earlier within-batch prefix experiment changed some generated tokens. AU2 has a separate opt-in mode for consecutive single prompts.
+
+## AU2 · Qwen3 scheduling and prompt reuse
+
+[AU2](AU2.md) took aggregate decode throughput from **146.87 to 175.85 tokens/s on the M1 Max** and **12.34 to 12.50 on the Pi 4** for eight independent prompts at two threads. Paired throughput including prefill improved by 13.9% and 1.2%. With optional [consecutive prefix reuse](AU2.md#consecutive-prompts), three short questions about the same passage ran 1.530× as fast on the Mac and 1.471× as fast on the Pi. Full-logit checks matched stock on the sampled requests. [Build the worker](AU2.md#build-and-run).
+
+## AS2 · Same-size Q3 comparison
+
+[Atlas4](AS2.md) retains both coordinates of a shared Thales frame. At **67,996 bytes per file and 68,608 active parameter bytes**, it beat Q3 in all 60 matched generation timings on each host. Paired speedups were **1.169× on the Pi 4** and **1.241× on the M1 Max**. Test bits per byte fell from 2.60797 to 2.55789, and next-byte accuracy rose from 47.67% to 48.77%. These are two-layer byte models with eight-bit inputs to the linear maps and vocabulary. The [ordinary four-bit control](results/as2-output.csv) was faster and reached 48.76% accuracy. [Reproduce AS2](AS2-REPRODUCE.md).
 
 ## AR · Metal projection reuse
 

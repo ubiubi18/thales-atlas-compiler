@@ -4,6 +4,8 @@
 
 [Reproduce](AS-REPRODUCE.md) · [Test scores](results/as-summary.csv) · [Paired differences](results/as-comparisons.csv) · [Native CPU results](results/as-native.csv) · [Qwen3 measurements](#lossless-reuse-on-qwen3) · [Attribution](NOTICE.md)
 
+**Follow-up.** [AS2](AS2.md) keeps both coordinates and reallocates the byte budget. It compares Q3 and Atlas4 with equal file size and equal active parameter storage, including greedy generation and complete test scores on both machines. The results below describe the original AS01 variants.
+
 ## Prediction quality on five small language models per method
 
 | Method | File bytes | Test bits/byte ↓ | Correct next byte, % | Agrees with parent, % | KL bits ↓ |

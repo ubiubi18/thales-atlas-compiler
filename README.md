@@ -31,6 +31,17 @@ and **23.9% on the M1 Max at eight**. Both used the same quantized file and matc
 [Metal on small byte models](reproduce/arm-atlas/AR.md) reduced parameter buffers by 35.56%.
 A tuned dense GPU path still generated faster.
 
+[**Qwen3 cache worker follow-up**](reproduce/arm-atlas/AU2.md) · With eight independent prompts
+and two CPU threads, AU2 improved paired decode throughput over AU by **19.7% on the M1 Max**
+and **1.6% on the Pi 4**. For three short requests sharing a prefix, the opt-in reuse mode
+reduced median session time from 7.51 to 5.08 seconds on the Pi and 614 to 399 ms on the Mac.
+
+[**Atlas4 vs Q3 at 67,996 bytes**](reproduce/arm-atlas/AS2.md) · In the two-layer byte model,
+Atlas4 generated **16.9% faster on the Pi 4 and 24.1% faster on the M1 Max** in paired trials.
+Both used 68,608 bytes of active parameters. Next-byte accuracy rose from **47.67% to 48.77%**
+over five matched seeds. The [plain four-bit control](reproduce/arm-atlas/results/as2-output.csv)
+was faster still and reached 48.76%. Most of the quality gain came from reallocating bits.
+
 [**Learned projection sharing**](reproduce/arm-atlas/AS.md) · At an equal 67,996-byte budget,
 learned projections beat fixed Thales directions on all five training seeds.
 Ordinary three-bit rows predicted better on all five. The separate lossless Qwen3
