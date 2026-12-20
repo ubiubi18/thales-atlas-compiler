@@ -19,6 +19,12 @@ bit for bit. This measures a gate workload with synthetic inputs.
 
 ## ARM inference and projection reuse
 
+[**Six Thales spheres · one byte per recent weight triple**](reproduce/thales-spheres/) ·
+A small character model recovered 110,203 integer model bytes from a
+25,885-byte archive. On the M1 Max, sampled generation was **1.73×**
+as fast as the expanded network with the same cache. An ordinary grid
+was just as fast and predicted better in all eight paired runs.
+
 [**BA–BC · Learning projections, rounding Q4 and verifying guesses**](reproduce/ba-bc/) ·
 On a new Qwen3-0.6B-Base panel, correcting errors across channels lowered perplexity
 from **34.25 to 32.16** at the same model size. The [compact speculative decoder](reproduce/ba-bc/bc/)

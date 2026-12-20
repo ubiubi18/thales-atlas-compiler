@@ -1,0 +1,181 @@
+{
+  "source": "https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt",
+  "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+  "seeds": [
+    1401,
+    1402,
+    1403,
+    1404,
+    1405
+  ],
+  "epochs": 5,
+  "train": 1003855,
+  "test": 111539,
+  "models": [
+    {
+      "name": "grid332",
+      "seed": 1401,
+      "training_seconds": 17.882863624952734,
+      "training_bpc": [
+        2.7941185145856164,
+        2.479345583073789,
+        2.4001737905920066,
+        2.3435315124960248,
+        2.299468531321744
+      ],
+      "sha256": "b8b1928d768bdcdaf2cd7c100b7e687e1e634108cfcb921f157efd83fa7da5b3",
+      "dense_sha256": "977fca29350e8e10267343310e65be9c0ba85d63d78bc6d769a466ab64e81e94",
+      "radii": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "active_codes": [
+        217,
+        255,
+        254,
+        256
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 55151,
+      "total": 111523,
+      "bpc": 2.4535328116505593,
+      "logits_sha256": "255f41cc9c651b0ca706988ccfae25fe250235cde7848ff6918404c6c3b4bd0c",
+      "checked": 7248995
+    },
+    {
+      "name": "grid332",
+      "seed": 1402,
+      "training_seconds": 17.77599337499123,
+      "training_bpc": [
+        2.7908127654131993,
+        2.4748467782275534,
+        2.396918223271216,
+        2.3398377763612936,
+        2.2960280804970363
+      ],
+      "sha256": "e691794fa6c3a6a8752d8adad5c5b7a8e113e96eeadf54efd65429d7b1a1fcb1",
+      "dense_sha256": "5d145e7d304940f52bf7a2a5203e5aed5499361a9411f04347b0c0f87e4b6ad9",
+      "radii": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "active_codes": [
+        225,
+        256,
+        254,
+        253
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54984,
+      "total": 111523,
+      "bpc": 2.4533824868969023,
+      "logits_sha256": "6d02f10754157aa17736da468cb7c8751abf035d388eb5deaeb28ed96b3de4d7",
+      "checked": 7248995
+    },
+    {
+      "name": "grid332",
+      "seed": 1403,
+      "training_seconds": 17.854755874956027,
+      "training_bpc": [
+        2.7915475037605817,
+        2.4742891083877807,
+        2.3950131407790747,
+        2.338064237674129,
+        2.2949117514187356
+      ],
+      "sha256": "017a1e3cf1ac4189cc21672961839f3b2377dee5729f75c3fab1a4b2ddf22626",
+      "dense_sha256": "80b7a94fc44d2e403526d96f9e9fab77e1cb2aa55f2d4a7237a195aa9277855f",
+      "radii": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "active_codes": [
+        226,
+        256,
+        255,
+        253
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 55212,
+      "total": 111523,
+      "bpc": 2.4471141123382307,
+      "logits_sha256": "432eeff4f3b8abfea40ff4446a47063d876c3ba563d812b775452f990e9677ed",
+      "checked": 7248995
+    },
+    {
+      "name": "grid332",
+      "seed": 1404,
+      "training_seconds": 16.15375774994027,
+      "training_bpc": [
+        2.7915855090541597,
+        2.476072787385607,
+        2.3957657077765004,
+        2.339557920488882,
+        2.295650074416225
+      ],
+      "sha256": "a7c350053cfafbdd9bc78a347ef3a61a79b4ebe80f8bbe042442bdb3aaef191d",
+      "dense_sha256": "f28cf3edcfba79d25cefa1d2bae75c6ed9354d2cb87941ae4b3b80301e91a743",
+      "radii": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "active_codes": [
+        219,
+        255,
+        255,
+        254
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54600,
+      "total": 111523,
+      "bpc": 2.4601141150096786,
+      "logits_sha256": "2877eb011cea5bbfecc54863db6707df4e9cf5f25a1716a75170de61bf472ffc",
+      "checked": 7248995
+    },
+    {
+      "name": "grid332",
+      "seed": 1405,
+      "training_seconds": 16.07736737502273,
+      "training_bpc": [
+        2.7885127495841373,
+        2.4781986478297253,
+        2.397941732089295,
+        2.3416071222506867,
+        2.297560116165238
+      ],
+      "sha256": "5672d994aa5b41fda03e3c7b8366623f17d9652235f51968342e84485ca841c4",
+      "dense_sha256": "b91bb8574d6330ad22b04e7c81a5ce5b5e576ecb57c446c32c3a14af6096efd4",
+      "radii": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "active_codes": [
+        222,
+        255,
+        256,
+        254
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 55004,
+      "total": 111523,
+      "bpc": 2.4595926965800987,
+      "logits_sha256": "0da628488c743038f11e6981653b167ab4ba83a27787ae373c6193bfb60fbecd",
+      "checked": 7248995
+    }
+  ]
+}

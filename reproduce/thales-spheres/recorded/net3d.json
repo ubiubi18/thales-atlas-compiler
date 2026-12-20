@@ -1,0 +1,215 @@
+{
+  "source": "https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt",
+  "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+  "seeds": [
+    801,
+    802,
+    803
+  ],
+  "epochs": 5,
+  "train": 1003854,
+  "test": 111540,
+  "alphabet": "\n !$&',-.3:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  "torch": "2.8.0",
+  "numpy": "2.5.5",
+  "models": [
+    {
+      "name": "sphere",
+      "seed": 801,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 22.382476083002985,
+      "training_bpc": [
+        3.1716987254559923,
+        2.9251252681965503,
+        2.842764979177149,
+        2.756596901443018,
+        2.663978896651527
+      ],
+      "sha256": "206e0c2006fee375cbf42cc0d785f8f553dd600b3f178daf56c0aea609f55bff",
+      "dense_sha256": "f572116d3cf5068873fc628a51a0bf6c8444a585e07e0f34d5cc76224b93ce69",
+      "exact_sphere_triples": 32768,
+      "correct": 45969,
+      "total": 111524,
+      "bpc": 2.9089661406964917,
+      "logits_sha256": "14b4b223e7119d72ada441191bd76dd962458f2eb6281e1af418b2c5655bf8f6",
+      "checked": 7249060
+    },
+    {
+      "name": "grid",
+      "seed": 801,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 16.773860958055593,
+      "training_bpc": [
+        2.9894133285332978,
+        2.6510416359256213,
+        2.550735624514993,
+        2.475138786779162,
+        2.414704512446324
+      ],
+      "sha256": "5c518bb1163d0217626508a7f90c99d57fc1abec3bac6fda0e509a8f7c7e59a0",
+      "dense_sha256": "68d59976cd1b61c1dac6f9e63518cb7f9a0907b1a5da66821cbe5810f0e4e61f",
+      "exact_sphere_triples": 0,
+      "correct": 50985,
+      "total": 111524,
+      "bpc": 2.7043124310899564,
+      "logits_sha256": "5e10d84dfa89fd59b4b1704247c5b7470b7bd85e4f91c894d9a782d1d8d41bc7",
+      "checked": 7249060
+    },
+    {
+      "name": "dense",
+      "seed": 801,
+      "bytes": 110203,
+      "dense_bytes": 110203,
+      "training_seconds": 14.670372499967925,
+      "training_bpc": [
+        2.937061820504194,
+        2.576880318535578,
+        2.4699593884068567,
+        2.386362493257559,
+        2.324627935989367
+      ],
+      "sha256": "f14fdb47c3335f0b37908a6cbbc0f32ad02244b62afe5df8a51885e84d98e082",
+      "dense_sha256": "f14fdb47c3335f0b37908a6cbbc0f32ad02244b62afe5df8a51885e84d98e082",
+      "exact_sphere_triples": 0,
+      "correct": 52335,
+      "total": 111524,
+      "bpc": 2.6284785160209174,
+      "logits_sha256": "dfc11de4986a874276aecc6a6446887f8739f3cd4306cc60ed38a1efce94f766",
+      "checked": 7249060
+    },
+    {
+      "name": "grid",
+      "seed": 802,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 16.27175629104022,
+      "training_bpc": [
+        2.980323371814695,
+        2.6521901722440644,
+        2.5531647870172285,
+        2.4767494612313703,
+        2.4159191326533445
+      ],
+      "sha256": "3396fd5212fef979cc9a938530818947e380772fea021ee4420b278ac645c446",
+      "dense_sha256": "966e6cc77f2afbb6f1ce8de172d394277760728d86892718822fac979f9ff577",
+      "exact_sphere_triples": 0,
+      "correct": 50930,
+      "total": 111524,
+      "bpc": 2.6881461724736484,
+      "logits_sha256": "39a85a629e50888c4da646cb35fdc1c209f0ecc144356f679ead62a0f9ff386e",
+      "checked": 7249060
+    },
+    {
+      "name": "dense",
+      "seed": 802,
+      "bytes": 110203,
+      "dense_bytes": 110203,
+      "training_seconds": 13.882319916039705,
+      "training_bpc": [
+        2.921684996245422,
+        2.5738488131603177,
+        2.469131251559912,
+        2.38511162530018,
+        2.323412426349091
+      ],
+      "sha256": "0819627283ca947b4f48754fc50b3b1986bfae9bc3e66b0a20ec28dda7c7ff2e",
+      "dense_sha256": "0819627283ca947b4f48754fc50b3b1986bfae9bc3e66b0a20ec28dda7c7ff2e",
+      "exact_sphere_triples": 0,
+      "correct": 52454,
+      "total": 111524,
+      "bpc": 2.6108232611656566,
+      "logits_sha256": "c919d56f8fa9651790a69c9ddb601461c404480f4bae2e03c578656fe4d857f2",
+      "checked": 7249060
+    },
+    {
+      "name": "sphere",
+      "seed": 802,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 23.825967667042278,
+      "training_bpc": [
+        3.1659319948446707,
+        2.925943472111429,
+        2.8439833926724196,
+        2.756761325118539,
+        2.663337364724222
+      ],
+      "sha256": "bb70f7bf842f34093bf0a5ea82412cd8b9ae397a57e8080167172ec97d70c3d5",
+      "dense_sha256": "562f160e239d5edec9d437375dccb328b4d2d10c605cc89137986fb732eaf412",
+      "exact_sphere_triples": 32768,
+      "correct": 46156,
+      "total": 111524,
+      "bpc": 2.8956508340784133,
+      "logits_sha256": "8a41eae02a925eac6b2a577c793fd87f42bef62acf5b04fc6903437396991fb6",
+      "checked": 7249060
+    },
+    {
+      "name": "dense",
+      "seed": 803,
+      "bytes": 110203,
+      "dense_bytes": 110203,
+      "training_seconds": 16.913431041059084,
+      "training_bpc": [
+        2.9364540503646794,
+        2.581504382601652,
+        2.474320890540872,
+        2.3912661728723634,
+        2.3296008377269977
+      ],
+      "sha256": "ebb5d98d0d82e907fe6ffd09978d7fc4364036d02bd1d087c424600cabce195a",
+      "dense_sha256": "ebb5d98d0d82e907fe6ffd09978d7fc4364036d02bd1d087c424600cabce195a",
+      "exact_sphere_triples": 0,
+      "correct": 52168,
+      "total": 111524,
+      "bpc": 2.6343867678838753,
+      "logits_sha256": "68224043da4c7427673b6c3b0be05a51053cd6572380d73b52d2bc78136b3940",
+      "checked": 7249060
+    },
+    {
+      "name": "sphere",
+      "seed": 803,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 25.302632124978118,
+      "training_bpc": [
+        3.1648490242495626,
+        2.9221291918586565,
+        2.843171588048665,
+        2.7575553677573055,
+        2.666063520070897
+      ],
+      "sha256": "fa0049c2b54dd0f41da9947ff462a19253bcb514cafab0f70aad3eba1a70f6d4",
+      "dense_sha256": "423d8144e6986ad8b619564a09b7693bb15d40809332eec5f31b25e64222d39f",
+      "exact_sphere_triples": 32768,
+      "correct": 46156,
+      "total": 111524,
+      "bpc": 2.906651377180774,
+      "logits_sha256": "d110b0bd290c038577db755f1a66b91dc49c57cc834c69373c402973372fabc3",
+      "checked": 7249060
+    },
+    {
+      "name": "grid",
+      "seed": 803,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 19.06816979101859,
+      "training_bpc": [
+        2.986139572257152,
+        2.652796795882829,
+        2.553730442320937,
+        2.4790798779931955,
+        2.4201814105701955
+      ],
+      "sha256": "b464ec2eb0c8419ab83a5771d4b164fc3072e0bd8e76461228f56e31bf899df2",
+      "dense_sha256": "73cbac40bd11a0c29bae8ec26500d3f07890f296c21c35f3c85ef60beae90daa",
+      "exact_sphere_triples": 0,
+      "correct": 50778,
+      "total": 111524,
+      "bpc": 2.687667920776962,
+      "logits_sha256": "278f710806d13b8ce89c19b757df53edf68e09bee782691e0cc7e07e20269566",
+      "checked": 7249060
+    }
+  ]
+}

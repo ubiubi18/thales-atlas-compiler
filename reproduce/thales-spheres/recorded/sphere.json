@@ -1,0 +1,65 @@
+[
+  {
+    "diameter": 3,
+    "circle": 0,
+    "sphere": 8,
+    "boxes": 1,
+    "rotated": 0,
+    "bits": 3,
+    "exact_power_of_two": true
+  },
+  {
+    "diameter": 7,
+    "circle": 0,
+    "sphere": 16,
+    "boxes": 2,
+    "rotated": 0,
+    "bits": 4,
+    "exact_power_of_two": true
+  },
+  {
+    "diameter": 9,
+    "circle": 0,
+    "sphere": 32,
+    "boxes": 4,
+    "rotated": 0,
+    "bits": 5,
+    "exact_power_of_two": true
+  },
+  {
+    "diameter": 31,
+    "circle": 0,
+    "sphere": 64,
+    "boxes": 8,
+    "rotated": 0,
+    "bits": 6,
+    "exact_power_of_two": true
+  },
+  {
+    "diameter": 33,
+    "circle": 0,
+    "sphere": 128,
+    "boxes": 16,
+    "rotated": 0,
+    "bits": 7,
+    "exact_power_of_two": true
+  },
+  {
+    "diameter": 127,
+    "circle": 0,
+    "sphere": 256,
+    "boxes": 32,
+    "rotated": 0,
+    "bits": 8,
+    "exact_power_of_two": true
+  },
+  {
+    "diameter": 1025,
+    "circle": 28,
+    "sphere": 2048,
+    "boxes": 256,
+    "rotated": 7,
+    "bits": 11,
+    "exact_power_of_two": true
+  }
+]

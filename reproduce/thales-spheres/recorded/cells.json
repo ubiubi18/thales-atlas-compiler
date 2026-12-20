@@ -1,0 +1,118 @@
+{
+  "exhaustive": 262144,
+  "corner_count": 256,
+  "smallest": 68,
+  "largest": 3368,
+  "mean": 1024.0,
+  "max_rank_bits": 12,
+  "geometry_seconds": 0.03917466604616493,
+  "shared_lookup_bytes": 1049604,
+  "model_cdf_bytes": 1049608,
+  "per_file_overhead": 141,
+  "examples": [
+    {
+      "seed": 801,
+      "original": 44667,
+      "sha256": "94b60d92303600c980af88a551593945acd8e9e9a1244684ad9f4eaf9cb46f2f",
+      "direct": {
+        "bytes": 44150,
+        "decode_seconds": 0.01632762490771711
+      },
+      "spherical": {
+        "bytes": 44150,
+        "decode_seconds": 0.016060209018178284
+      }
+    },
+    {
+      "seed": 802,
+      "original": 44667,
+      "sha256": "53c780f8ad22d130b5be1971e8e71a32a709b9fc9797286064f4de4fd317fbfd",
+      "direct": {
+        "bytes": 44163,
+        "decode_seconds": 0.015004917047917843
+      },
+      "spherical": {
+        "bytes": 44163,
+        "decode_seconds": 0.014495000010356307
+      }
+    },
+    {
+      "seed": 803,
+      "original": 44667,
+      "sha256": "432ef020dbe82ad9ad90a59e6e8076492f42a84767906d647f278eda0208add0",
+      "direct": {
+        "bytes": 44135,
+        "decode_seconds": 0.016012332984246314
+      },
+      "spherical": {
+        "bytes": 44135,
+        "decode_seconds": 0.014824958052486181
+      }
+    },
+    {
+      "seed": 1401,
+      "original": 44667,
+      "sha256": "6b5ccde4ce3e31031ae762c7213f7b6b37d78accc9181739d307354f70460125",
+      "direct": {
+        "bytes": 44178,
+        "decode_seconds": 0.016455791075713933
+      },
+      "spherical": {
+        "bytes": 44178,
+        "decode_seconds": 0.015424833982251585
+      }
+    },
+    {
+      "seed": 1402,
+      "original": 44667,
+      "sha256": "4ce819e04ea683e6e92e4a0fc19466d84eab9bbd25afb5ce9a70250cce3053ff",
+      "direct": {
+        "bytes": 44175,
+        "decode_seconds": 0.015583000029437244
+      },
+      "spherical": {
+        "bytes": 44175,
+        "decode_seconds": 0.015721083036623895
+      }
+    },
+    {
+      "seed": 1403,
+      "original": 44667,
+      "sha256": "0e08f7c2e274156f2b6d48250b3307d16e9f4a5f349245f74d6e06bffba01663",
+      "direct": {
+        "bytes": 44161,
+        "decode_seconds": 0.016130166011862457
+      },
+      "spherical": {
+        "bytes": 44161,
+        "decode_seconds": 0.016770665999501944
+      }
+    },
+    {
+      "seed": 1404,
+      "original": 44667,
+      "sha256": "f7aa078a736c89ae933b5e5a19daae6b0291f3d7ade3c4fbeb92c01ca0c0d928",
+      "direct": {
+        "bytes": 44164,
+        "decode_seconds": 0.01747029193211347
+      },
+      "spherical": {
+        "bytes": 44164,
+        "decode_seconds": 0.01660908292979002
+      }
+    },
+    {
+      "seed": 1405,
+      "original": 44667,
+      "sha256": "0f74fe7fbb2250f4fe47b8cff1e98fad476fbdf753f44174c23748ba9e7e7a37",
+      "direct": {
+        "bytes": 44168,
+        "decode_seconds": 0.01750187505967915
+      },
+      "spherical": {
+        "bytes": 44168,
+        "decode_seconds": 0.016230624984018505
+      }
+    }
+  ]
+}

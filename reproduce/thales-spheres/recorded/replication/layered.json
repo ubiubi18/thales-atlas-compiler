@@ -1,0 +1,1006 @@
+{
+  "source": "https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt",
+  "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+  "seeds": [
+    1401,
+    1402,
+    1403,
+    1404,
+    1405
+  ],
+  "epochs": 5,
+  "train": 1003855,
+  "test": 111539,
+  "models": [
+    {
+      "name": "radial3",
+      "seed": 1401,
+      "training_seconds": 20.868763500009663,
+      "training_bpc": [
+        2.7860026212527806,
+        2.487623801308688,
+        2.414636598796022,
+        2.360849262624035,
+        2.3169506638829014
+      ],
+      "sha256": "027de6f26253e279748da7d93333c53a6684e01ec46379219e6409eac7d7bfef",
+      "dense_sha256": "f446b14c07bbb7d61ad6eb243a2c23d7beba8490506b672e1cbf2a33bc355ece",
+      "radii": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "active_codes": [
+        256,
+        254,
+        228,
+        194
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54649,
+      "total": 111523,
+      "bpc": 2.4677181189727873,
+      "logits_sha256": "28345bbb084ed30251d7c74dad320101a16f933ab2cc9e80aa69a2f66c63d73a",
+      "checked": 7248995
+    },
+    {
+      "name": "double",
+      "seed": 1401,
+      "training_seconds": 19.82079891709145,
+      "training_bpc": [
+        2.8025631675170177,
+        2.4931274568407824,
+        2.423167419411487,
+        2.3725013596309195,
+        2.331446870862303
+      ],
+      "sha256": "9bed2ba7e584748b2ae0a74b6e25ffaaba6804e3eaac02923df0114295e2c7d7",
+      "dense_sha256": "c0e19434d3452982110c9675996e24d23a08265962c89a1f5d18fa7eacb87da9",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        238,
+        237,
+        211,
+        180
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 53943,
+      "total": 111523,
+      "bpc": 2.496542858711423,
+      "logits_sha256": "46dffef60b77b557c0392edf4775b03114640a916b63c76308d6bc216e6c2ad5",
+      "checked": 7248995
+    },
+    {
+      "name": "axis3",
+      "seed": 1401,
+      "training_seconds": 20.151335582952015,
+      "training_bpc": [
+        2.7911933531742,
+        2.485952110792971,
+        2.410781657304797,
+        2.3563852920851542,
+        2.3113673514363966
+      ],
+      "sha256": "28de3d8d79cf3e9190e17dcbede64fadd8dd25acbf48f2cf11ace939971d1e82",
+      "dense_sha256": "c1d7358e5af7bc0207d168f6f9791b6088120aaa0e82124ca6c9796237ceb7e6",
+      "radii": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "active_codes": [
+        184,
+        213,
+        214,
+        214
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54525,
+      "total": 111523,
+      "bpc": 2.4649874158522493,
+      "logits_sha256": "cb5c3072d7ffff237276181c5ee369ea5fd53d69ae47ac0717b300b38e62a4e7",
+      "checked": 7248995
+    },
+    {
+      "name": "triple",
+      "seed": 1401,
+      "training_seconds": 20.482666125055403,
+      "training_bpc": [
+        2.794743090245297,
+        2.4782448800486576,
+        2.404179751620192,
+        2.351994022888669,
+        2.3099965837648537
+      ],
+      "sha256": "a8b79ea8bea8d71fbcdd692b1565ec41aa399a08df0a645b82bfe352ec5da5fb",
+      "dense_sha256": "3d06497932326295a3f828638ed7d7f5832e5d400ce00e845fe090346da21d9f",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        252,
+        250,
+        241,
+        216
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54834,
+      "total": 111523,
+      "bpc": 2.46098060239479,
+      "logits_sha256": "2f7163e8dae917dec6abbe38cafe9456fdbf9bcec3bbfe514a16918240a7664c",
+      "checked": 7248995
+    },
+    {
+      "name": "radial2",
+      "seed": 1401,
+      "training_seconds": 20.32215287501458,
+      "training_bpc": [
+        2.800130006313507,
+        2.503998719730012,
+        2.4291919526783,
+        2.3745088540013417,
+        2.3300563202699127
+      ],
+      "sha256": "ed46bbbe45ba48917d0131fad5db6ef042f521688288fe05bba4dfc000aa320d",
+      "dense_sha256": "3bfc5693c406b05f1b7f37a8c251729a8b806379e811115c50ee79d07a6a523b",
+      "radii": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "active_codes": [
+        254,
+        256,
+        247,
+        208
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54374,
+      "total": 111523,
+      "bpc": 2.48078914911482,
+      "logits_sha256": "ea459e5b4ee117cfdf82fd6d30ec214f73638660f1cccac46f3d0e7c156b81c4",
+      "checked": 7248995
+    },
+    {
+      "name": "two-or-three",
+      "seed": 1401,
+      "training_seconds": 20.99838241597172,
+      "training_bpc": [
+        2.805152260137535,
+        2.5079912618329328,
+        2.4402274461648106,
+        2.3945913195277373,
+        2.3553109506011936
+      ],
+      "sha256": "2a9af55773e69f06701df9e28f512751e21044af58142d66c7e7391d51cf4532",
+      "dense_sha256": "f33158a1fe2b83e70604912b10192a2b93e4c68465ec1664b8b8c8c1ff7d5e7b",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        222,
+        221,
+        217,
+        206
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 53492,
+      "total": 111523,
+      "bpc": 2.5116518507423744,
+      "logits_sha256": "e7bd55897f1c814755c7470bc55d64aa021961413b138bd73f0327ac8b83cc2f",
+      "checked": 7248995
+    },
+    {
+      "name": "double",
+      "seed": 1402,
+      "training_seconds": 20.753784583997913,
+      "training_bpc": [
+        2.8028099949512204,
+        2.4907296280328106,
+        2.4190491722003045,
+        2.3688856725324277,
+        2.3254517296792687
+      ],
+      "sha256": "9dd2334bdbd22d375eaa58a8a15f29f6dcc46c94a2bdc96ffd6e9ca49d1dc5d0",
+      "dense_sha256": "466a2f8803fc0ca8bbb0650702affcab336e561470b990e2b959f3acd458d851",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        234,
+        235,
+        216,
+        167
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54558,
+      "total": 111523,
+      "bpc": 2.4792916867421875,
+      "logits_sha256": "000196809c77fbeef20414a317484837248d17c4338773fb90a7904e451f5dbc",
+      "checked": 7248995
+    },
+    {
+      "name": "axis3",
+      "seed": 1402,
+      "training_seconds": 17.993219958036207,
+      "training_bpc": [
+        2.7903510444459045,
+        2.4869464139824236,
+        2.4089495649347077,
+        2.3534240042443497,
+        2.3099482696544884
+      ],
+      "sha256": "f9a428be130a15105ae176af4911bd14e21693a466f0cde4cc88309356ca8bf8",
+      "dense_sha256": "3637c335bbf409276fd5a9699710d50d628bb89a54da11d99d8055b0c9cf2fe0",
+      "radii": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "active_codes": [
+        180,
+        214,
+        212,
+        214
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54773,
+      "total": 111523,
+      "bpc": 2.4677826487360615,
+      "logits_sha256": "738461246d613902f97676cf4f2c527a74a8ca1cdbc7439493099ecedb916951",
+      "checked": 7248995
+    },
+    {
+      "name": "triple",
+      "seed": 1402,
+      "training_seconds": 18.374387082993053,
+      "training_bpc": [
+        2.794708747616347,
+        2.477409145138791,
+        2.404081751607736,
+        2.3521783346662035,
+        2.3081892491269027
+      ],
+      "sha256": "eed0510e6a848f61aa845fd3d28df3ea143b0a16dacc6cf96b3982a120916308",
+      "dense_sha256": "d9ecba7eb57436814b0cb7fd2a9f0fd59e3ceecd0d8ff535d7e5b04369debedf",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        251,
+        253,
+        237,
+        205
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54414,
+      "total": 111523,
+      "bpc": 2.4654041646891116,
+      "logits_sha256": "15b2a60afb08abf85be60c7e5ea851652ecedf339e748a4e2ab3eb6c3d3c8e02",
+      "checked": 7248995
+    },
+    {
+      "name": "radial2",
+      "seed": 1402,
+      "training_seconds": 18.195825665956363,
+      "training_bpc": [
+        2.8003419684716597,
+        2.502191135573056,
+        2.428913312332142,
+        2.3745364394299364,
+        2.330591237298512
+      ],
+      "sha256": "9fcb2c24769b3830df63b39ed75596ea034cc0a9ad1cec519f79c72e35650b5b",
+      "dense_sha256": "ee0fc05a753940213b31fe1b9b3d68657c304daf4867c6b0e00bc71cae02263a",
+      "radii": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "active_codes": [
+        256,
+        256,
+        248,
+        215
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54043,
+      "total": 111523,
+      "bpc": 2.49283889119902,
+      "logits_sha256": "8408534f7d4f9a75bccf7c939133128675b9ca8caa6ea8589d64f9e3c0dc2676",
+      "checked": 7248995
+    },
+    {
+      "name": "two-or-three",
+      "seed": 1402,
+      "training_seconds": 18.399571042042226,
+      "training_bpc": [
+        2.8040498453362828,
+        2.508335041946967,
+        2.4446370931015853,
+        2.3966050290409853,
+        2.357392896796548
+      ],
+      "sha256": "be9fcf426cc63bde8d7d3a66bc03d32b63c4ed495094b0f15c62cdeb2da84d33",
+      "dense_sha256": "b41bc92e61a3baec176be6b8f20d0996afc33db5bb6dc5f3d256c1c8640b60a2",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        230,
+        232,
+        222,
+        207
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 53926,
+      "total": 111523,
+      "bpc": 2.509661639910867,
+      "logits_sha256": "924cda829b6c79bf8546fa5f3242f85ecfcccb50346d3efa3b1575ec53d6ae81",
+      "checked": 7248995
+    },
+    {
+      "name": "radial3",
+      "seed": 1402,
+      "training_seconds": 17.949678667006083,
+      "training_bpc": [
+        2.7861370294795975,
+        2.491367760960242,
+        2.4192556988588714,
+        2.3655683923239907,
+        2.32033312897952
+      ],
+      "sha256": "a9dd6b3b8426338179980e3248413b0a0f2bf49c0beae0557af1222a0784a2fc",
+      "dense_sha256": "3765bf98e07d0ce2675d5ec6fd1c0374840d2f5e0292318f4dbb8043d80db6bf",
+      "radii": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "active_codes": [
+        256,
+        252,
+        239,
+        185
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54320,
+      "total": 111523,
+      "bpc": 2.4905101294886856,
+      "logits_sha256": "00642c57d15af8f8e8994741d2597ec5ad87bdba59c3a120c12446a7a11451f3",
+      "checked": 7248995
+    },
+    {
+      "name": "axis3",
+      "seed": 1403,
+      "training_seconds": 18.236902292002924,
+      "training_bpc": [
+        2.7921166596849947,
+        2.4908034103255523,
+        2.413236258962603,
+        2.356995084817132,
+        2.31350380783378
+      ],
+      "sha256": "a3b7f35321dff9417357b7f0ce673f56a05ab4a49620a811692f15add4b4225f",
+      "dense_sha256": "ec38b73fbeea1f8b1b24595c1a53a45defbdc4b10460355eea2a51257a95c114",
+      "radii": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "active_codes": [
+        170,
+        216,
+        214,
+        213
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54808,
+      "total": 111523,
+      "bpc": 2.46912360158519,
+      "logits_sha256": "7176ab25d974dee59d7e31affc172d9298703040c10b5b8923b63685c8e7a1f3",
+      "checked": 7248995
+    },
+    {
+      "name": "triple",
+      "seed": 1403,
+      "training_seconds": 18.01203120802529,
+      "training_bpc": [
+        2.795546388875892,
+        2.4792526370079546,
+        2.404332351441901,
+        2.3515530060152763,
+        2.308438169751246
+      ],
+      "sha256": "fedbf3316283f5bed1e1e8fc22f78e313f588900181b80ec2abb6d4060abfcf1",
+      "dense_sha256": "93bd6980822e2922e023b146f11cf3619106a15ff257458675535c1448fa6737",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        251,
+        249,
+        231,
+        211
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54966,
+      "total": 111523,
+      "bpc": 2.461045814450525,
+      "logits_sha256": "ad94efdd3f0345ddd35b7c2956f9a0aec46bae8bcde8eae62db03c313cdcfd2f",
+      "checked": 7248995
+    },
+    {
+      "name": "radial2",
+      "seed": 1403,
+      "training_seconds": 18.87149216607213,
+      "training_bpc": [
+        2.797572550264302,
+        2.5042793795559857,
+        2.4312175343406524,
+        2.374731029193308,
+        2.3311610106099727
+      ],
+      "sha256": "02f5c81690e1c767f327d7bf6fe443009094be52e25480e08f19f3b3954033a0",
+      "dense_sha256": "6bdc1b17d0f78ff795b471e3ea873f37715c35dd7afe5abd2f81cb1a278fa151",
+      "radii": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "active_codes": [
+        256,
+        255,
+        244,
+        217
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54373,
+      "total": 111523,
+      "bpc": 2.4808698555729563,
+      "logits_sha256": "bf2b8f2c1483abfc4074af89e0b91a9d9b2465a714e2461c06fffa003e9dcb56",
+      "checked": 7248995
+    },
+    {
+      "name": "two-or-three",
+      "seed": 1403,
+      "training_seconds": 18.493358833016828,
+      "training_bpc": [
+        2.8026267295309575,
+        2.508639356192546,
+        2.441928089436977,
+        2.396698121802253,
+        2.3576755707931487
+      ],
+      "sha256": "bb322e05c786f05294660d8a44ae61fb3b6a183b97de05d6617e3ea8f2cf8511",
+      "dense_sha256": "9adc428d94a57414e61ae55fc72b1d0ff01bb2138a6ce7e7c5dd44ccb14e98bb",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        220,
+        236,
+        224,
+        203
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 53750,
+      "total": 111523,
+      "bpc": 2.506250901916305,
+      "logits_sha256": "f0520c91d0423ab21586e5e8a4dba973cc40d7e1f2af7d821587eb2a76ebf3d2",
+      "checked": 7248995
+    },
+    {
+      "name": "radial3",
+      "seed": 1403,
+      "training_seconds": 18.900185707956553,
+      "training_bpc": [
+        2.786481807815107,
+        2.491059894330181,
+        2.41818023405865,
+        2.362235876841882,
+        2.3184267885146883
+      ],
+      "sha256": "b0bc61f59580f7ab01ba284db7afc02273dd1fb95617eab3488e3c7bd632347a",
+      "dense_sha256": "534eaa6cd4ebbdb8a8a258f90564dc1f28dcf3c422ef043830e29d0e291747ed",
+      "radii": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "active_codes": [
+        255,
+        254,
+        228,
+        190
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54919,
+      "total": 111523,
+      "bpc": 2.4614410623377228,
+      "logits_sha256": "fee859b1834708e048112f572930b8568a42875b26235078dd6bd79d3f7f1930",
+      "checked": 7248995
+    },
+    {
+      "name": "double",
+      "seed": 1403,
+      "training_seconds": 18.571958624990657,
+      "training_bpc": [
+        2.8039613198344404,
+        2.492859242853508,
+        2.421977257037697,
+        2.3708032711894127,
+        2.328290234716466
+      ],
+      "sha256": "4f65a7b8be33bdfa1eb541784c22506fabab55795f5a369263b3f3d747afa664",
+      "dense_sha256": "d0683a47ee23362b6780e636c534ecca7ea795852779239059a6f927b47a4689",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        236,
+        223,
+        206,
+        178
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54326,
+      "total": 111523,
+      "bpc": 2.490558319333944,
+      "logits_sha256": "2bcf268c11b7274dfe5a62232616ea195c5a3d78bbcb7f04e3b194b2e01e9d7d",
+      "checked": 7248995
+    },
+    {
+      "name": "triple",
+      "seed": 1404,
+      "training_seconds": 19.15304174995981,
+      "training_bpc": [
+        2.793262662417377,
+        2.481624977835583,
+        2.407689434214263,
+        2.3541392538919923,
+        2.310812250688371
+      ],
+      "sha256": "566644be8add18855608fb85a2df37b476bc9c4d3efa891c7b193cb856a5dd89",
+      "dense_sha256": "76d0b7e1d858d2f51df68963466bc84b1d11d79016a4a8662070b047d0cf33c7",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        251,
+        252,
+        237,
+        211
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54798,
+      "total": 111523,
+      "bpc": 2.472028089386244,
+      "logits_sha256": "70a0c9284dd515ba41c5e96900b84045bd41e77a5b7955d17a8f63d7f62ca219",
+      "checked": 7248995
+    },
+    {
+      "name": "radial2",
+      "seed": 1404,
+      "training_seconds": 18.45288041594904,
+      "training_bpc": [
+        2.802178452708472,
+        2.510068887591041,
+        2.43413728168489,
+        2.3792180333917017,
+        2.3348612332816447
+      ],
+      "sha256": "deaaf9372a9d61222b2a15f5f58f1f5147a571cf9a382452a5d68bb3f0b8309a",
+      "dense_sha256": "9f1b904e9b1deb549bd25d3e854e4af17bf76521908b58a624213863880c2e34",
+      "radii": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "active_codes": [
+        255,
+        256,
+        248,
+        217
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54159,
+      "total": 111523,
+      "bpc": 2.495590276167422,
+      "logits_sha256": "3c51277df5d1251d0e5db3c1e4d0794180aa6538783c8f83cdc1d1b43991d208",
+      "checked": 7248995
+    },
+    {
+      "name": "two-or-three",
+      "seed": 1404,
+      "training_seconds": 18.694888290949166,
+      "training_bpc": [
+        2.806379938812359,
+        2.5129687077732275,
+        2.4457686033040846,
+        2.3968639900628865,
+        2.357333151576973
+      ],
+      "sha256": "824ec87b2c4d92d30ef7e0d469c19b20f70ff024122c58695dc1bc5de631dd62",
+      "dense_sha256": "5b59bd9ae3aa8875aad92cf8acb0517e6982d9a8648e0f66040e76256fe0b546",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        229,
+        232,
+        222,
+        205
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 53480,
+      "total": 111523,
+      "bpc": 2.5210505913186076,
+      "logits_sha256": "9c8e1de86a9e9557b0e12c820f8440cb194802ebc206735c11fa2a4b3cf55220",
+      "checked": 7248995
+    },
+    {
+      "name": "radial3",
+      "seed": 1404,
+      "training_seconds": 17.37802758300677,
+      "training_bpc": [
+        2.7892542418587123,
+        2.4971031161392183,
+        2.422979915105503,
+        2.3685923194769476,
+        2.3245308810641707
+      ],
+      "sha256": "4aa4ccaa6932068ace422dc63a050e9c88b85cbdd9610ef58e510020eeb9de74",
+      "dense_sha256": "38ebd4900c7de900e227bada3fbed8ba1a9fb076b07302dfa3f3abc70afcada6",
+      "radii": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "active_codes": [
+        255,
+        251,
+        240,
+        193
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54467,
+      "total": 111523,
+      "bpc": 2.4824425211041,
+      "logits_sha256": "7036d66c246cad442b28f4ecb7f4f71f52edd2b3ba964cad1639b2add025693d",
+      "checked": 7248995
+    },
+    {
+      "name": "double",
+      "seed": 1404,
+      "training_seconds": 20.019518957939,
+      "training_bpc": [
+        2.8032926739024346,
+        2.4954875205345735,
+        2.422637321841012,
+        2.3701989472519656,
+        2.328429037069268
+      ],
+      "sha256": "c0e100197d4fceca46d8d01a68d277c1118cca30877cd68261ce7f6c4daac0fb",
+      "dense_sha256": "ed0813fe3f7d3ffabb40bc2e8470ead2fd265da5f64f19c52298aedf7252a245",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        240,
+        229,
+        212,
+        181
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54379,
+      "total": 111523,
+      "bpc": 2.484169492704971,
+      "logits_sha256": "944a12f6ad7b31d736c88f7ebdf2aad1c8e581bf331c530f512ffbab7291b303",
+      "checked": 7248995
+    },
+    {
+      "name": "axis3",
+      "seed": 1404,
+      "training_seconds": 19.603138708043844,
+      "training_bpc": [
+        2.7904597137801583,
+        2.489280164107568,
+        2.4110998803782633,
+        2.3573092078546565,
+        2.3125253649997632
+      ],
+      "sha256": "2a63d7d850cb50ee30fe46a73a46c459701f36ba74f286f8daf888d34b43d084",
+      "dense_sha256": "3ff6594d7bc10de8a29a566cd4121a668745b85042ac6d761aa0d3334002a2d1",
+      "radii": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "active_codes": [
+        183,
+        215,
+        215,
+        211
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54843,
+      "total": 111523,
+      "bpc": 2.461464821922449,
+      "logits_sha256": "d86508a38a8849c5f0baeeb4674766f15d3f3d3d2acb65f760b274f2c11529c9",
+      "checked": 7248995
+    },
+    {
+      "name": "radial2",
+      "seed": 1405,
+      "training_seconds": 18.41259179194458,
+      "training_bpc": [
+        2.798624684630991,
+        2.5066411985825217,
+        2.4329286186151875,
+        2.3781805206946625,
+        2.3338370501104637
+      ],
+      "sha256": "d9830a7e9bc6a8e191d05d1f789b6ad72ecbb25383e9c0e0cd0160aa73f149ab",
+      "dense_sha256": "9a1d491cdc1693a55488962e5cb654a4fe8c15f158addd4e4569ea8d2dabbf8e",
+      "radii": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "active_codes": [
+        255,
+        256,
+        249,
+        215
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54181,
+      "total": 111523,
+      "bpc": 2.5023056874396663,
+      "logits_sha256": "1fd7f4ead5c54595bb55914a34fd535392d8b19ccc692573cf3ae084084f2071",
+      "checked": 7248995
+    },
+    {
+      "name": "two-or-three",
+      "seed": 1405,
+      "training_seconds": 19.087384667014703,
+      "training_bpc": [
+        2.8009307826333134,
+        2.5120268974081457,
+        2.445560509966368,
+        2.399425993014517,
+        2.358673775576812
+      ],
+      "sha256": "993734444aed32f88c94ad09cfdc0a0829fdcaaaef574336e9928a2156e75333",
+      "dense_sha256": "3feeb65bed36bfdd001bbbe336e2c0e3424ec494b07d4cf5d6b9d00a6a8f32b5",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        225,
+        238,
+        215,
+        208
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 53830,
+      "total": 111523,
+      "bpc": 2.5270173976081614,
+      "logits_sha256": "db44a85a3ad03e8cc71321669e069364dc518e2ef95bdb3b66b603e6ad6f43b8",
+      "checked": 7248995
+    },
+    {
+      "name": "radial3",
+      "seed": 1405,
+      "training_seconds": 18.13885512505658,
+      "training_bpc": [
+        2.7860659584589387,
+        2.4929805446534536,
+        2.4213119233510363,
+        2.367542600519599,
+        2.3221783558939864
+      ],
+      "sha256": "46540f14bbf993146ee51421c81bdbdd27d25819aafee8d2360fc09cee25d2ca",
+      "dense_sha256": "0ca5008edb99369d046faf46c81a513a0561a2dcc0d946dc7456ec64d4112ea8",
+      "radii": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "active_codes": [
+        254,
+        255,
+        241,
+        180
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54286,
+      "total": 111523,
+      "bpc": 2.494418094111541,
+      "logits_sha256": "90f42363d5cc86617c56c10e6ad5888de52505fe8d6c3246dfa309d114d5d0f0",
+      "checked": 7248995
+    },
+    {
+      "name": "double",
+      "seed": 1405,
+      "training_seconds": 15.867839874932542,
+      "training_bpc": [
+        2.802493176995092,
+        2.498306728495715,
+        2.4261286725096505,
+        2.373959122852766,
+        2.3312786795674785
+      ],
+      "sha256": "24b93cd00da149497db2c7ba7fa7b99e50224ea10a3f43c2dcfed3c29bfd14c1",
+      "dense_sha256": "ff3fc703e247bd325cb9f622122cdf1ba810d64bac7d7d99618ffd4b28c2592a",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        233,
+        230,
+        217,
+        179
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54038,
+      "total": 111523,
+      "bpc": 2.5023059486982553,
+      "logits_sha256": "26da78661195aaa71a93a7bc86bbadf3006fbed20d8f070268c9d3607f098859",
+      "checked": 7248995
+    },
+    {
+      "name": "axis3",
+      "seed": 1405,
+      "training_seconds": 17.972585333045572,
+      "training_bpc": [
+        2.7901587494462254,
+        2.4926106512825155,
+        2.416234990131155,
+        2.3609749699607203,
+        2.3168385814744665
+      ],
+      "sha256": "118f84b416a13390b3fc494fef02c96a5bd36e2a2692c03ddfa469c2cc185dec",
+      "dense_sha256": "b17e89e8f5eeb63c9ef9225c517890b6b8a480d6c1eb6296c3f3521680935cc5",
+      "radii": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "active_codes": [
+        181,
+        214,
+        216,
+        213
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54292,
+      "total": 111523,
+      "bpc": 2.4771810016105333,
+      "logits_sha256": "0c5d545f76ff3bb40eb573cbb71033e4f357fb705516df661b8d35282c23c50a",
+      "checked": 7248995
+    },
+    {
+      "name": "triple",
+      "seed": 1405,
+      "training_seconds": 16.616525041055866,
+      "training_bpc": [
+        2.7936978265911545,
+        2.483593887956475,
+        2.409503864539585,
+        2.355685941139237,
+        2.3132646876030334
+      ],
+      "sha256": "00408a03c3a860dcf9edd94d7ee7e36761df40ef12d7ffa299ccd7536f8e6cdf",
+      "dense_sha256": "f8cd7cd6da1a6749d6c3f3d871f926fcf01b39297d47dc178aec8761d0eb044d",
+      "radii": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "active_codes": [
+        247,
+        250,
+        232,
+        213
+      ],
+      "bytes": 34427,
+      "dense_bytes": 110203,
+      "correct": 54522,
+      "total": 111523,
+      "bpc": 2.4790708118892164,
+      "logits_sha256": "11835ca6244d5c73464aaaca5ed0cc927f1d826f36693c86a491c4a84cdee483",
+      "checked": 7248995
+    }
+  ]
+}

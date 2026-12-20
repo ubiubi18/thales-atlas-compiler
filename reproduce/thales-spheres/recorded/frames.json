@@ -1,0 +1,269 @@
+{
+  "source": "https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt",
+  "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+  "seeds": [
+    801,
+    802,
+    803
+  ],
+  "epochs": 5,
+  "train": 1003854,
+  "test": 111540,
+  "alphabet": "\n !$&',-.3:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  "torch": "2.8.0",
+  "numpy": "2.5.5",
+  "models": [
+    {
+      "name": "thales",
+      "seed": 801,
+      "bytes": 48763,
+      "dense_bytes": 110203,
+      "training_seconds": 12.333493457990699,
+      "training_bpc": [
+        2.8857617623888494,
+        2.5151126351457616,
+        2.4198311066983895,
+        2.3519692954004374,
+        2.304631437961484
+      ],
+      "sha256": "4d274f586589cf1b87d1da02c162a974969a044e6643f89b4d8797785d4e4d5d",
+      "dense_sha256": "8b95cf7d6adfa0355ede233db0d581aa496dda9b17a915e7745cbdc7fc4283d9",
+      "correct": 52853,
+      "total": 111524,
+      "bpc": 2.6211659480362117,
+      "logits_sha256": "b423d9ddf453401fb5241597efe942d06c0b6d0347c8c94f83650125bbd71104",
+      "checked": 7249060
+    },
+    {
+      "name": "triples",
+      "seed": 801,
+      "bytes": 40571,
+      "dense_bytes": 110203,
+      "training_seconds": 10.51139574998524,
+      "training_bpc": [
+        2.936604328572275,
+        2.5663761298826184,
+        2.472303392253825,
+        2.4096607749374064,
+        2.367281166257282
+      ],
+      "sha256": "1edfdd35a0f46c01ead38be860a6edd2a56965980575055a4a747cde223ae782",
+      "dense_sha256": "c27385e6ed3d1d3083058bf3be55ca3c5b236790c0ecb39ae1c5667de7587e64",
+      "correct": 51901,
+      "total": 111524,
+      "bpc": 2.6411005165410137,
+      "logits_sha256": "03d99040e5c26ae2b3536dce5b1d45cf8d13836f1121745bf48f3dedca4bdf3b",
+      "checked": 7249060
+    },
+    {
+      "name": "axes3",
+      "seed": 801,
+      "bytes": 40571,
+      "dense_bytes": 110203,
+      "training_seconds": 10.551897958037443,
+      "training_bpc": [
+        2.9448043425459716,
+        2.5849212106786155,
+        2.4953818871959883,
+        2.432980201917398,
+        2.3896633191339993
+      ],
+      "sha256": "5adfab536349d3837e0d251ae5afbe6d0a7fe7ace4dced46a2995a9b7e9cd204",
+      "dense_sha256": "1a094c285a2d32e02e56c1736a5f2658fad2f52c8faffbe1e0221c93a7a80741",
+      "correct": 51995,
+      "total": 111524,
+      "bpc": 2.6522124624346035,
+      "logits_sha256": "23f3367d439bf6b39796af15d318a55da1f6983e6d6941e940509e3a11e80c5b",
+      "checked": 7249060
+    },
+    {
+      "name": "dense",
+      "seed": 801,
+      "bytes": 110203,
+      "dense_bytes": 110203,
+      "training_seconds": 13.963306459016167,
+      "training_bpc": [
+        2.807587153227076,
+        2.451379375357706,
+        2.352071658727322,
+        2.273132575972932,
+        2.2127785017531143
+      ],
+      "sha256": "e9a6b977eb3f1c8df7e0c7d7b2455e36966ed1b8eb1f082737e23b8f2e9ac43d",
+      "dense_sha256": "e9a6b977eb3f1c8df7e0c7d7b2455e36966ed1b8eb1f082737e23b8f2e9ac43d",
+      "correct": 54074,
+      "total": 111524,
+      "bpc": 2.5935295780705663,
+      "logits_sha256": "25422e9c3eac660ebd2bcc3a676743bad664dfec4eae9856db7526da8817c42a",
+      "checked": 7249060
+    },
+    {
+      "name": "triples",
+      "seed": 802,
+      "bytes": 40571,
+      "dense_bytes": 110203,
+      "training_seconds": 10.570522416033782,
+      "training_bpc": [
+        2.9305101449009014,
+        2.554367524433623,
+        2.464521806137718,
+        2.404912818474698,
+        2.3641999167593943
+      ],
+      "sha256": "9416e16b6d9a19e1ee910684653a2d4f5ae3581c9db6c471a694e5c02203037b",
+      "dense_sha256": "d1cd6d9137ec083dd55d812a6f5987b217f1202e65d4654c7755478dd59b5bc9",
+      "correct": 52296,
+      "total": 111524,
+      "bpc": 2.6637098232963674,
+      "logits_sha256": "1b0234ccd24d9004dfd1d199cac496f958420c7f6f08fa771b031358fb7c2662",
+      "checked": 7249060
+    },
+    {
+      "name": "axes3",
+      "seed": 802,
+      "bytes": 40571,
+      "dense_bytes": 110203,
+      "training_seconds": 10.601872624945827,
+      "training_bpc": [
+        2.9452850775655417,
+        2.581530099963731,
+        2.491115686681893,
+        2.429830772595107,
+        2.3872983201365523
+      ],
+      "sha256": "abf70e6467dc41902b08562670163611dee374ccc24ffe57b0d4d9be042a0cf0",
+      "dense_sha256": "782332147dfc6e5ccdd7dad6ccbf256690208cd41102e01bf34abf159ec083d8",
+      "correct": 52023,
+      "total": 111524,
+      "bpc": 2.6737234502496112,
+      "logits_sha256": "e1e156e08c445613e7544eaed27f8a6e8f0ad58f1d8ec17fd42d68cdbf679870",
+      "checked": 7249060
+    },
+    {
+      "name": "dense",
+      "seed": 802,
+      "bytes": 110203,
+      "dense_bytes": 110203,
+      "training_seconds": 13.992079416988418,
+      "training_bpc": [
+        2.792711541408963,
+        2.448061826310975,
+        2.3490653864143898,
+        2.271305280789773,
+        2.2115196697262944
+      ],
+      "sha256": "c88e7eda558478fc27c6e6e5ff62b2b2c446ebce5dfa030614039abcc54ebb9c",
+      "dense_sha256": "c88e7eda558478fc27c6e6e5ff62b2b2c446ebce5dfa030614039abcc54ebb9c",
+      "correct": 54056,
+      "total": 111524,
+      "bpc": 2.5674377042493,
+      "logits_sha256": "818067b59a420fc8e022ac7a752a541c2433c5fdf851485290444e6c58f4a269",
+      "checked": 7249060
+    },
+    {
+      "name": "thales",
+      "seed": 802,
+      "bytes": 48763,
+      "dense_bytes": 110203,
+      "training_seconds": 11.965242541977204,
+      "training_bpc": [
+        2.879864184601695,
+        2.516371194330156,
+        2.4186590677169426,
+        2.35117593480109,
+        2.3025808929318465
+      ],
+      "sha256": "6edd0cd1eb23fb6e6aad11c3ceb2356d258c16f4031d27c5f248d03fda753287",
+      "dense_sha256": "cc08930bb7810c76dc5c98fc550a8f28957399e696077b9504d11071818b4e6f",
+      "correct": 53200,
+      "total": 111524,
+      "bpc": 2.6071834852603426,
+      "logits_sha256": "4b5c8cdc0c5f13d1edcbd0281a469b109006b10ba155c8e47c793a346aea63d2",
+      "checked": 7249060
+    },
+    {
+      "name": "axes3",
+      "seed": 803,
+      "bytes": 40571,
+      "dense_bytes": 110203,
+      "training_seconds": 10.52026470808778,
+      "training_bpc": [
+        2.9518678994760466,
+        2.5904522672785215,
+        2.500275964553312,
+        2.437940560531533,
+        2.3952987037451385
+      ],
+      "sha256": "1102592bd1218457d3bbaee63e0e7e86b6a3d4b676067db181e8498b2475f411",
+      "dense_sha256": "425ee0203eb5be049e317eb6a229dcb1ab0307a2d84dcbb1b3c5dc2f01f4038c",
+      "correct": 51996,
+      "total": 111524,
+      "bpc": 2.6448816591787505,
+      "logits_sha256": "633814239f44a7c2081491d8a2c3c36701c412baa963fbcb709662cdefcfb9ed",
+      "checked": 7249060
+    },
+    {
+      "name": "dense",
+      "seed": 803,
+      "bytes": 110203,
+      "dense_bytes": 110203,
+      "training_seconds": 13.96072600001935,
+      "training_bpc": [
+        2.8092354101724824,
+        2.4543955533911377,
+        2.3531952913329945,
+        2.273757130297774,
+        2.213000861882624
+      ],
+      "sha256": "9c581d7343fc8657c7ef84788344f337479fd0bbeb719869870c5d53047195c7",
+      "dense_sha256": "9c581d7343fc8657c7ef84788344f337479fd0bbeb719869870c5d53047195c7",
+      "correct": 54320,
+      "total": 111524,
+      "bpc": 2.5723108944845174,
+      "logits_sha256": "5a1a3e9252e547ed187642b58e224e6bc49a31761aee3cf740f9e0fc744ace9c",
+      "checked": 7249060
+    },
+    {
+      "name": "thales",
+      "seed": 803,
+      "bytes": 48763,
+      "dense_bytes": 110203,
+      "training_seconds": 11.906013375031762,
+      "training_bpc": [
+        2.8855846867373987,
+        2.518544416859954,
+        2.424607146348812,
+        2.358122837378546,
+        2.309479595502841
+      ],
+      "sha256": "6af955101104982571709f408bcff102e85edad24d96379410733d4ba6158491",
+      "dense_sha256": "b7fc5a084ce7ddb78a7b25e6ec1722c2e8898cf6b5c4af305722d8949130c8f4",
+      "correct": 52907,
+      "total": 111524,
+      "bpc": 2.6109141104711924,
+      "logits_sha256": "9871e3f6dd48fce8dbf47def50431ca5f6e45af978cffc72bbe61691bac507a9",
+      "checked": 7249060
+    },
+    {
+      "name": "triples",
+      "seed": 803,
+      "bytes": 40571,
+      "dense_bytes": 110203,
+      "training_seconds": 10.530303959036246,
+      "training_bpc": [
+        2.9397966564546674,
+        2.566803204358587,
+        2.473913545960635,
+        2.411371527526053,
+        2.368270011275494
+      ],
+      "sha256": "a1f1a4d0acbb1cf546941b74a4669f95a804a409235c24689a53638f7982a719",
+      "dense_sha256": "3367dab487f364a8558560a8aec585c39ea20b667d4d31cb18a6b7990249c4f5",
+      "correct": 52449,
+      "total": 111524,
+      "bpc": 2.6368605436365473,
+      "logits_sha256": "99b7c64caaf8dfe4057fa6516dc4a610c21bee05ae3462e13c7568cda679fd38",
+      "checked": 7249060
+    }
+  ]
+}

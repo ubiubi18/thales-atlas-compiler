@@ -1,5 +1,10 @@
 # Reproduce the Thales Atlas results
 
+For [Thales spheres](thales-spheres/), inspect results from 144 checkpoints
+with Python alone or [train one six-sphere example](thales-spheres/REPRODUCE.md)
+from Tiny Shakespeare. The full study includes Apple Silicon generation
+and a separate comparison of SSD and in-memory lookups.
+
 For [BA–BC](ba-bc/), start with [BA’s draft vocabulary test](ba-bc/ba/REPRODUCE.md)
 or [BB’s Qwen3 conversion](ba-bc/bb/REPRODUCE.md). The [BC speculative decoder](ba-bc/bc/REPRODUCE.md)
 uses BB’s corrected checkpoint. The Mac creates the frozen inputs for both ARM processors.
