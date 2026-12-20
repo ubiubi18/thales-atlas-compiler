@@ -1,0 +1,9 @@
+# AW notices and related work
+
+Original code and results are released under the [project MIT license](../../../LICENSE). The same [stories15M notices](../../stories15m/NOTICE.md) apply here, including the [llama2.c MIT notice](../../stories15m/LICENSE.llama2.c) for the legacy layout and inference reference. This experiment uses [Karpathy’s TinyLlamas checkpoint](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add), the externally hosted tokenizer, and [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) by Ronen Eldan and Yuanzhi Li. Check the tokenizer’s separate terms before downloading. Only numerical summaries and verification hashes are distributed. No corpus passages, tokenizer, model, input activations or per-position predictions are included.
+
+The 16 learned levels are aggregate fitted constants. They use the [Qwen3-8B gate sample](../../pte-switch/NOTICE.md) originally released by the Qwen team, with [Apache 2.0 terms](https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/LICENSE). No Qwen weights are included. NumPy, platform math libraries and compilers are external dependencies.
+
+The five-plus-three bit split is inspired by the [XEIRON decoder](https://github.com/Aishor/xeiron/blob/843d122ce49791c5329138a5b48042df6129a91b/nucleo/transformer/Code_Triton/dequantizer.py#L102-L105) by Axel Rocholl Gullón. The encoder, scalar control and CPU reader are independent. XEIRON’s GPL code is not incorporated. The angle tables, scaling rules, calibration objective and downstream tests here describe this implementation only.
+
+The use of activation statistics and quadratic error objectives has substantial precedent, including [GPTQ](https://arxiv.org/abs/2210.17323) and [QuIP](https://arxiv.org/abs/2307.13304). We implement neither complete algorithm. This benchmark makes no claim of novelty or affiliation with any upstream author.

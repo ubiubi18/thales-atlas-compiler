@@ -1,0 +1,3 @@
+host,teacher_positions,changed,max_loss_error,checked_logits,unequal_logits
+m1,128,0,1.518198823e-05,4096000,0
+pi4,128,0,1.6086580226e-05,4096000,0

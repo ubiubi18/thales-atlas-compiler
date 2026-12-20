@@ -19,6 +19,11 @@ bit for bit. This measures a gate workload with synthetic inputs.
 
 ## ARM inference and projection reuse
 
+[**AV–AZ · Pi 4 and M1 Max**](reproduce/av-az/) · A small speculative draft reused its input
+table through an 8 KiB index. On the Pi 4, verified greedy generation rose from **5.99 to
+10.78 tokens/s** on the second TinyStories panel. The series also covers an ARM arithmetic
+correction, calibrated polar codes, a full Qwen3 conversion and lossless expert loading.
+
 [**Pi 4 and M1 Max experiments**](reproduce/arm-atlas/) · Four simultaneous Qwen3-0.6B-Base completions
 improved paired aggregate decode throughput by **22.8% on the Pi and 27.6% on the Mac** over
 matched stock CPU runs. Sharing decoded weights was one contributor. The study also tests

@@ -1,0 +1,9 @@
+# AZ attribution and scope
+
+The new decoder, measurement code and explanations in this directory use the repository’s [MIT license](../../../LICENSE). The tests depend on other projects. Their licenses continue to apply separately.
+
+- **DeepSeek.** [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/1589ebaad349c28fa53ee02584ff0b48c1728522), revision `1589ebaad349c28fa53ee02584ff0b48c1728522`. [MIT license](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/LICENSE), copyright © 2023 DeepSeek. The experiments use selected MXFP4 expert tensors and their scale bytes. This directory contains identifiers, digests and measurements. Obtain the weight ranges separately and retain applicable notices if redistributing model material.
+- **PTWM.** [Release 1.1.0](https://pypi.org/project/ptwm/1.1.0/) and [source](https://github.com/tue-p8n/ptwm/tree/173213591b090fdc59aee81a748f8284371b6493). [MIT license](https://github.com/tue-p8n/ptwm/blob/173213591b090fdc59aee81a748f8284371b6493/LICENSE), copyright © 2022–2025 Kurt H. W. Stolle. This is a local adapter built around an ordinary byte record. It has no upstream registration or endorsement.
+- **Other dependencies.** [Zstandard](https://github.com/facebook/zstd), [python-zstandard](https://pypi.org/project/zstandard/0.25.0/), [PyTorch](https://github.com/pytorch/pytorch), [NumPy](https://github.com/numpy/numpy) and [Safetensors](https://github.com/huggingface/safetensors) are installed separately. Retain the licenses packaged with the versions you distribute.
+
+No weights, generated packets, dependency wheels or compiled libraries are included in this experiment. Run the research loader only on your own verified samples. CRC detects accidental damage and does not authenticate a file. There is no warranty of performance, suitability or safety for untrusted input.

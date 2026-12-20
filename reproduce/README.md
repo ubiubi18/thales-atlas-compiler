@@ -1,5 +1,9 @@
 # Reproduce the Thales Atlas results
 
+For the [AV–AZ experiments on Raspberry Pi 4 and Apple M1 Max](av-az/), follow the
+per-study instructions. The [tensor power and angle comparison](av-az/geometry.md)
+runs with Python alone.
+
 The main suite needs x86-64 Linux, Python 3.12, a C++17 compiler and
 AVX-512 F, BW and VNNI. Its reference machine
 used one AMD EPYC 9V74 thread and GCC 14.2.0.

@@ -1,0 +1,17 @@
+host,threads,prompt,generation,statistic,n,arm,compact,compact_rate_ratio
+m1,1,0,128,mean_tokens_per_second,5,74.909958,41.941226,0.5598885
+m1,1,512,0,mean_tokens_per_second,5,144.239942,405.6333,2.812212
+m1,2,0,128,mean_tokens_per_second,5,112.742764,72.444378,0.6425634
+m1,2,512,0,mean_tokens_per_second,5,281.773503,650.98199,2.3103024
+m1,3,0,128,mean_tokens_per_second,5,131.809318,99.170571,0.7523791
+m1,3,512,0,mean_tokens_per_second,5,408.943883,785.163992,1.9199798
+m1,2,64,128,median_elapsed_seconds,6,1.4043974,2.0063854,0.6999639
+m1,2,512,128,median_elapsed_seconds,6,3.8476019,3.5406069,1.0867069
+pi4,1,0,128,mean_tokens_per_second,5,3.860564,3.568765,0.9244154
+pi4,1,512,0,mean_tokens_per_second,5,5.828114,5.497771,0.9433191
+pi4,2,0,128,mean_tokens_per_second,5,5.234198,5.805179,1.1090866
+pi4,2,512,0,mean_tokens_per_second,5,11.114365,10.680183,0.9609351
+pi4,3,0,128,mean_tokens_per_second,5,4.786643,5.561165,1.161809
+pi4,3,512,0,mean_tokens_per_second,5,14.280454,13.632167,0.9546032
+pi4,2,64,128,median_elapsed_seconds,6,30.4702966,29.0223411,1.0498911
+pi4,2,512,128,median_elapsed_seconds,6,87.3303624,88.0866459,0.9914143

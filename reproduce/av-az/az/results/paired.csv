@@ -1,0 +1,17 @@
+host,baseline,method,paired_speedup,faster_trials,mean_extra_18_s,bytes_saved,crossover_MB_s
+m1,wrap_ref,wrap_crc,1.415278,90,-1.346373,0,
+m1,wrap_crc,wrap_single,1.238154,90,-0.622835,0,
+m1,wrap_single,wrap_four,2.069894,90,-1.353604,-1224,
+m1,wrap_split,wrap_4x2,2.001008,90,-0.697429,0,
+m1,wrap_ref,wrap_4x2,6.58664,90,-3.892102,-1224,
+m1,ptwm,wrap_4x2,0.338182,0,0.461216,5372087,11.6477
+m1,zstd3,wrap_4x2,0.168589,0,0.579762,5969891,10.2971
+m1,raw,wrap_4x2,0.024439,0,0.680124,13933214,20.4863
+pi4,wrap_ref,wrap_crc,1.218468,90,-2.380445,0,
+pi4,wrap_crc,wrap_single,0.968637,31,0.369404,0,
+pi4,wrap_single,wrap_four,1.000137,40,-0.000419,-1224,
+pi4,wrap_split,wrap_4x2,0.969563,40,0.19539,0,
+pi4,wrap_ref,wrap_4x2,2.069102,90,-6.842332,-1224,
+pi4,ptwm,wrap_4x2,0.281014,0,4.627017,5372087,1.161
+pi4,zstd3,wrap_4x2,0.13007,0,5.581338,5969891,1.0696
+pi4,raw,wrap_4x2,0.051857,0,6.085953,13933214,2.2894
