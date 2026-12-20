@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Thales spheres · One byte per signed corner</title>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --background:Canvas;
+      --foreground:CanvasText;
+      --viz-series-1:light-dark(#1c67ae,#7cb9fa);
+      --viz-series-2:light-dark(#bb5310,#ffa55f);
+      --viz-series-3:light-dark(#25743b,#88ce99);
+      --viz-series-4:light-dark(#ae3e6e,#ee8cb7);
+      --viz-series-5:light-dark(#7150ae,#b9a2ff);
+      --viz-series-6:light-dark(#007974,#63d3cb);
+      font:15px/1.45 system-ui,sans-serif;
+    }
+    body { margin:0 auto; max-width:860px; padding:clamp(12px,4vw,48px) }
+    h1 { margin:0; font-size:1.55rem; font-weight:600 }
+    p { margin:.3rem 0 1.4rem }
+    .text-muted,p { color:color-mix(in srgb,CanvasText 74%,Canvas) }
+    .text-small { font-size:.88rem }
+    .viz-row { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:1.4rem }
+    button,input,select { font:inherit; min-width:0; min-height:2.7rem }
+    button,select { color:CanvasText; background:Canvas; border:1px solid color-mix(in srgb,CanvasText 25%,Canvas); border-radius:.6rem; padding:.45rem .7rem }
+    button[aria-pressed=true] { color:Canvas; background:CanvasText }
+    button:disabled { opacity:.5 }
+    .viz-controls { margin-top:1.5rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:1.1rem }
+    label { display:grid; gap:.35rem; min-width:0 }
+    select,input { margin:0; box-sizing:border-box; width:100%; accent-color:var(--viz-series-1) }
+    @media(pointer:coarse) { button,select,input { min-height:44px; font-size:16px } }
+    #thales-layer-lab { container-type:inline-size; color:var(--foreground) }
+    #thales-layer-lab .scene { display:grid; grid-template-columns:minmax(0,1fr) minmax(185px,32%); gap:1rem; align-items:center }
+    #thales-layer-lab .drawing { width:100%; display:block; touch-action:pan-y; user-select:none }
+    #thales-layer-lab .drawing[data-rotate=yes] { touch-action:none; cursor:grab }
+    #thales-layer-lab .drawing[data-rotate=yes]:active { cursor:grabbing }
+    #thales-layer-lab .legend { display:grid; gap:1rem }
+    #thales-layer-lab .legend-entry { display:grid; grid-template-columns:16px minmax(0,1fr); align-items:start; column-gap:.5rem }
+    #thales-layer-lab .swatch { display:inline-block; width:10px; height:10px; border-radius:50%; margin:auto; margin-top:.33rem }
+    #thales-layer-lab .picked { outline:1.5px solid var(--foreground); outline-offset:3px }
+    #thales-layer-lab .number { font-family:ui-monospace,monospace; font-variant-numeric:tabular-nums }
+    #thales-layer-lab .word { letter-spacing:.06em; font-weight:500 }
+    #thales-layer-lab .notes { display:grid; gap:.3rem; min-width:0 }
+    #thales-layer-lab .item-label { display:flex; flex-wrap:wrap; gap:.35rem; align-items:baseline }
+    @container (max-width:535px) {
+      #thales-layer-lab .scene { grid-template-columns:1fr; gap:.5rem }
+      #thales-layer-lab .legend { gap:.45rem }
+      #thales-layer-lab .notes { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline }
+    }
+  </style>
+</head>
+<body>
+<main id="thales-layer-lab">
+  <h1>Thales spheres</h1>
+  <p>Each byte selects a signed corner. The other points show the same direction at the available scales.</p>
+  <div class="viz-row">
+    <button class="btn" type="button" data-space="box" aria-pressed="true">3D cuboids</button>
+    <button class="btn" type="button" data-space="cut" aria-pressed="false">2D section</button>
+    <button type="button" data-turn aria-label="Rotate 30 degrees">Rotate 30°</button>
+  </div>
+  <div class="scene">
+    <svg class="drawing" role="img" aria-label="Nested cuboids and their circumscribed spheres"></svg>
+    <div class="legend" aria-live="polite"></div>
+  </div>
+  <div class="viz-controls">
+    <label class="form-label">Geometry
+      <select class="form-select" data-map>
+        <option value="9">Six spheres · 1× to 6×</option>
+        <option value="13">Six spheres · more outer directions</option>
+        <option value="10">Six spheres · 1× to 18×</option>
+        <option value="12">Six spheres · doubling to 32×</option>
+        <option value="11">Six spheres · 2× to 32× in steps of 6</option>
+        <option value="5">Three spheres · 1×, 2×, 3×</option>
+        <option value="4">Two spheres · 1×, 3×</option>
+        <option value="1">Axes 1× or 2× · project 3×</option>
+        <option value="2">Axes 1× or 3× · project 2×</option>
+        <option value="3">Axes 2× or 3× · project 2×</option>
+        <option value="6">Axes 1×, 2× or 3×</option>
+      </select>
+    </label>
+    <label class="form-label"><span>Byte <output class="number word" data-bits>01001011</output> <span class="tabular-nums text-muted" data-value>75</span></span>
+      <input data-code class="form-range" type="range" min="0" max="255" step="1" value="75">
+    </label>
+  </div>
+  <script>
+    (() => {
+      const root=document.getElementById("thales-layer-lab");
+      const find=q=>root.querySelector(q);
+      const svg=find(".drawing"), legend=find(".legend"), slider=find("[data-code]");
+      const select=find("[data-map]"), turn=find("[data-turn]");
+      const buttons=[...root.querySelectorAll("[data-space]")];
+      const base=[[1,4,8],[1,8,4],[4,1,8],[4,8,1],[8,1,4],[8,4,1],
+        [3,6,6],[6,3,6],[4,4,7],[4,7,4],[6,6,3],[7,4,4]];
+      const extra=[[2,7,26],[2,26,7],[7,2,26],[7,26,2],[26,2,7],[26,7,2],[10,23,10],[10,10,23]];
+      const configs=[null,[1,2,3],[1,3,2],[2,3,2]];
+      const allAxes=[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]];
+      const six={
+        9:[[0,3,4,6,9,7].map(i=>base[i]),[2,4,6,8,10,12]],
+        10:[allAxes.map(a=>a.map(t=>[2,3,6][t-1])),[1,2,3,6,12,18]],
+        11:[allAxes,[2,8,14,20,26,32]],
+        12:[allAxes,[1,2,4,8,16,32]],
+        13:[[0,3,4,6,9,7,1,2,5,8,10,11].map(i=>base[i]),[2,4,6,8,10,12]]
+      };
+      const colors=[1,2,3,4,5,6].map(n=>"var(--viz-series-"+n+")");
+      const ink="var(--foreground)", bg="var(--background)";
+      const mix=(color,n)=>"color-mix(in srgb, "+color+" "+n+"%, var(--background))";
+      const binary=n=>n.toString(2).padStart(8,"0");
+      const signed=(xyz,n)=>xyz.map((a,i)=>(n&(4>>i))?-a:a);
+      const mul=(v,k)=>v.map(x=>x*k);
+      const minus=n=>String(n).replace("-","−");
+      const tuple=v=>"("+v.map(minus).join(", ")+")";
+      const norm=v=>Math.hypot(...v);
+      const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+      let code=75, mode=9, view="box", yaw=-.56, pitch=.31, drag=null;
+      function shapes() {
+        const oct=code&7, block=code>>3;
+        const row=(v,index,label,color)=>({v:signed(v,oct),id:8*index+oct,label,color:colors[color]});
+        if(six[mode]) {
+          const [axes,steps]=six[mode];
+          const starts=mode===13?[0,1,3,6,12,20,32]:[0,5,10,15,20,26,32];
+          const family=block-starts[starts.findIndex(x=>x>block)-1];
+          return steps.flatMap((k,i)=>{
+            if(starts[i]+family>=starts[i+1])return [];
+            return [row(mul(axes[family],k),starts[i]+family,(mode===9||mode===13?k/2:k)+"×",i)];
+          });
+        }
+        if (mode===5) {
+          if(block>=30) return [row(mul(base[block-20],3),block,"Outer only",2)];
+          const j=block%10;
+          return [1,2,3].map((k,i)=>row(mul(base[j],k),j+10*i,["1×","2×","3×"][i],i));
+        }
+        if(mode===4) {
+          if(block>=24) return [row(extra[block-24],block,"Outer only",2)];
+          const j=block%12;
+          return [row(base[j],j,"1×",0),row(mul(base[j],3),j+12,"3×",2)];
+        }
+        if(mode===6) {
+          const v=[9,3,1].map(k=>9*(1+Math.floor(block/k)%3));
+          if(v.every(n=>n===v[0])) return [1,2,3].map((k,i)=>row([9*k,9*k,9*k],13*i,k+"×",i));
+          return [row(v,block,"Mixed axes",0)];
+        }
+        const [low,high,k]=configs[mode], j=block&23;
+        const v=[4,2,1].map(bit=>(j&bit?high:low)*(j&16?5:3));
+        return [row(v,j,"1×",0),row(mul(v,k),j+8,k+"×",1)];
+      }
+      function paint() {
+        const list=shapes(), picked=list.find(r=>r.id===code);
+        const width=Math.max(1,Math.floor(svg.getBoundingClientRect().width));
+        const height=Math.min(368,width+4);
+        const cx=width/2, cy=height/2, R=Math.min(width,height)/2-15;
+        const scale=R/Math.max(...list.map(r=>norm(r.v)));
+        svg.setAttribute("viewBox","0 0 "+width+" "+height);
+        svg.setAttribute("height",String(height));
+        svg.setAttribute("aria-label",(view==="box"?"Cuboids":"Rectangles in a diameter section")+
+          ", selected corner "+tuple(picked.v)+", byte "+binary(code));
+        svg.dataset.rotate=view==="box"?"yes":"no";
+        const s=Math.sin(yaw), c=Math.cos(yaw), u=Math.sin(pitch), d=Math.cos(pitch);
+        function project(p) {
+          const [a,b,z]=p, depth=-s*a+c*z;
+          if(view==="cut") return [cx+scale*a,cy-scale*b,0];
+          return [cx+scale*(c*a+s*z),cy-scale*(d*b-u*depth),u*b+d*depth];
+        }
+        svg.replaceChildren();
+        const add=(name,attrs)=>{
+          const el=document.createElementNS("http://www.w3.org/2000/svg",name);
+          for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,String(v));
+          svg.appendChild(el);
+        };
+        const dot=(p,r,fill,stroke="none",w=0)=>add("circle",{cx:p[0],cy:p[1],r,fill,stroke,"stroke-width":w});
+        const line=(a,b,color,w=1,dash="none")=>add("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,"stroke-width":w,"stroke-dasharray":dash,"stroke-linecap":"round"});
+        const path=(pts,color,w,dash="none")=>add("polyline",{points:pts.map(p=>p.slice(0,2).join(",")).join(" "),stroke:color,fill:"none","stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":dash});
+        const mid=[cx,cy], markers=[];
+        for(const entry of list.slice().reverse()) {
+          const {v,color,id}=entry, radius=norm(v), active=id===code;
+          dot(mid,scale*radius,"none",mix(color,active?60:34),active?1.4:1);
+          if(view==="box") {
+            if(entry===list[list.length-1]){
+              for(const axis of [0,1]) {
+                const points=[];
+                for(let i=0;i<=96;i++) {
+                  const angle=2*Math.PI*i/96, x=radius*Math.cos(angle), y=radius*Math.sin(angle);
+                  points.push(project(axis?[x,0,y]:[x,y,0]));
+                }
+                path(points,mix(ink,15),.9,"3 4");
+              }
+            }
+            const pts=Array.from({length:8},(_,i)=>project(signed(v,i)));
+            for(const behind of [true,false]) {
+              for(let i=0;i<8;i++) for(const bit of [1,2,4]) if(!(i&bit)) {
+                const a=pts[i], b=pts[i|bit];
+                if((a[2]+b[2]<0)===behind) line(a,b,mix(color,behind?49:90),active?1.9:1.25,behind?"4 3":"none");
+              }
+            }
+            pts.forEach(p=>dot(p,active?2.45:1.85,color));
+            markers.push({p:pts[0],color,active});
+          } else {
+            const x=v[0], y=Math.hypot(v[1],v[2]);
+            const pts=[[x,y,0],[-x,y,0],[-x,-y,0],[x,-y,0]].map(project);
+            path([...pts,pts[0]],color,active?2:1.2);
+            pts.forEach(p=>dot(p,2,color));
+            if(active) {
+              const a=[cx-radius*scale,cy], b=[cx+radius*scale,cy], p=pts[0];
+              line(a,b,mix(ink,55),1.2,"4 3");
+              path([a,p,b],ink,1.3);
+              const at=end=>[0,1].map(k=>8*(end[k]-p[k])/Math.hypot(end[0]-p[0],end[1]-p[1]));
+              const U=at(a), W=at(b), move=(a,b)=>[p[0]+a*U[0]+b*W[0],p[1]+a*U[1]+b*W[1]];
+              path([move(1,0),move(1,1),move(0,1)],ink,1.2);
+              dot(a,2.5,ink); dot(b,2.5,ink);
+            }
+            markers.push({p:pts[0],color,active});
+          }
+        }
+        line(mid,markers[0].p,ink,1.15,"3 3");
+        dot(mid,2.8,ink);
+        for(const {p,color,active} of markers.sort((a,b)=>Number(a.active)-Number(b.active))) {
+          if(active) dot(p,7,bg,ink,1.6);
+          dot(p,active?4.7:3.3,color,bg,.8);
+        }
+      }
+      function refresh() {
+        select.value=String(mode);
+        slider.max=mode===6?"215":"255";
+        code=clamp(code,0,Number(slider.max));
+        if(slider.valueAsNumber!==code) slider.value=String(code);
+        find("[data-bits]").textContent=binary(code);
+        find("[data-value]").textContent="("+code+")";
+        slider.setAttribute("aria-valuetext",binary(code)+", "+code);
+        for(const b of buttons) b.setAttribute("aria-pressed",String(b.dataset.space===view));
+        turn.disabled=view==="cut";
+        legend.replaceChildren();
+        for(const {id,label,color,v} of shapes()) {
+          const el=document.createElement("div");
+          el.className="legend-entry";
+          const symbol=document.createElement("span");
+          symbol.className="swatch"+(code===id?" picked":"");
+          symbol.style.background=color;
+          const values=document.createElement("div");
+          values.className="notes";
+          const top=document.createElement("div");
+          top.className="item-label";
+          const word=document.createElement("span");
+          word.textContent=binary(id);
+          word.className="number";
+          const name=document.createElement("span");
+          name.textContent=label;
+          name.className="text-small text-muted";
+          top.append(name,word);
+          const point=document.createElement("span");
+          point.className="number";
+          point.textContent=tuple(v);
+          values.append(top,point);
+          el.append(symbol,values);
+          if(code===id) { el.setAttribute("aria-current","true"); el.style.fontWeight="500" }
+          legend.append(el);
+        }
+        paint();
+      }
+      select.addEventListener("change",()=>{mode=Number(select.value);refresh()});
+      slider.addEventListener("input",()=>{code=slider.valueAsNumber;refresh()});
+      for(const b of buttons) b.addEventListener("click",()=>{view=b.dataset.space;refresh()});
+      turn.addEventListener("click",()=>{yaw+=Math.PI/6;paint()});
+      svg.addEventListener("pointerdown",e=>{
+        if(view!=="box"||!e.isPrimary)return;
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw,b:pitch};
+        svg.setPointerCapture(e.pointerId);
+      });
+      svg.addEventListener("pointermove",e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        yaw=drag.a+(e.clientX-drag.x)*.012;
+        pitch=clamp(drag.b+(e.clientY-drag.y)*.012,-1.45,1.45);
+        paint();
+      });
+      svg.addEventListener("lostpointercapture",()=>{drag=null});
+      refresh();
+      new ResizeObserver(paint).observe(root);
+    })();
+  </script>
+</main>
+</body>
+</html>

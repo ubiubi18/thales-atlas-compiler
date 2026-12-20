@@ -1,0 +1,83 @@
+{
+  "source": "https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt",
+  "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+  "seeds": [
+    801,
+    802,
+    803
+  ],
+  "epochs": 5,
+  "train": 1003854,
+  "test": 111540,
+  "alphabet": "\n !$&',-.3:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  "torch": "2.8.0",
+  "numpy": "2.5.5",
+  "models": [
+    {
+      "name": "shells",
+      "seed": 801,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 26.633205124991946,
+      "training_bpc": [
+        3.0354545927831067,
+        2.7142624201012233,
+        2.6161618436066383,
+        2.537654534263587,
+        2.4740386432867334
+      ],
+      "sha256": "5c67c15b6e09ee80cd8053797ffedfc98246f0d9e1c05b1c4e5ab7c417528a5c",
+      "dense_sha256": "6dd1f56b46e919d934fcb6f9f0c507e4d99b2ebe9e47e9ae252c90b42c0ca2a8",
+      "exact_sphere_triples": 0,
+      "correct": 49569,
+      "total": 111524,
+      "bpc": 2.7453675741955594,
+      "logits_sha256": "a504636598930fd03f31ba564d2b388c033bccfff82852ea7d23428785739dae",
+      "checked": 7249060
+    },
+    {
+      "name": "shells",
+      "seed": 802,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 26.662641208036803,
+      "training_bpc": [
+        3.0223728475088807,
+        2.7111510359390025,
+        2.6172691834672217,
+        2.5405310523643987,
+        2.476253006060568
+      ],
+      "sha256": "31b83ef01e1b356309dfd3cb94201480cc50cc7af6759bbccbfe2ab5c6e9557e",
+      "dense_sha256": "6cc073172cfb6eead49bc017ec67aacb9ccb2e4b065d99ac0df1365a60d8e9a9",
+      "exact_sphere_triples": 0,
+      "correct": 49598,
+      "total": 111524,
+      "bpc": 2.736368037899839,
+      "logits_sha256": "29fd0ed0e77fdaa67a6db56a1cc14b45427f18b9f50f9e4037d6bb90b29a6a41",
+      "checked": 7249060
+    },
+    {
+      "name": "shells",
+      "seed": 803,
+      "bytes": 44667,
+      "dense_bytes": 110203,
+      "training_seconds": 25.743982707965188,
+      "training_bpc": [
+        3.0357128523939867,
+        2.719699167802601,
+        2.6227636118002837,
+        2.54447080532103,
+        2.4793193543676106
+      ],
+      "sha256": "0bd3c25162d1d9e41f750c6d3e45e36deb0d028063579ca1fa4dae2ed30a0483",
+      "dense_sha256": "f1142c2fb07f82ad249c00037014c9a4290a168cc48358245d065aaaf5d63078",
+      "exact_sphere_triples": 0,
+      "correct": 49370,
+      "total": 111524,
+      "bpc": 2.7366141994217394,
+      "logits_sha256": "784e85bd76432094e23347c2eab8068c8681cb9ff642fb1ba478937b34134c0c",
+      "checked": 7249060
+    }
+  ]
+}

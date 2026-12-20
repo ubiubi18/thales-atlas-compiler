@@ -1,0 +1,216 @@
+[
+  {
+    "mode": "double",
+    "factors": [
+      1,
+      2,
+      3
+    ],
+    "codes": 256,
+    "reserved": 0,
+    "directions": 56,
+    "squared_radii": [
+      27,
+      54,
+      75,
+      81,
+      108,
+      150,
+      225,
+      243,
+      300,
+      486,
+      675,
+      729,
+      972,
+      1350,
+      2025,
+      2700
+    ],
+    "integer_radius_codes": 96,
+    "example_01001011": [
+      9,
+      -9,
+      -18
+    ],
+    "example_outer_partner": [
+      3,
+      -3,
+      -6
+    ]
+  },
+  {
+    "mode": "triple",
+    "factors": [
+      1,
+      3,
+      2
+    ],
+    "codes": 256,
+    "reserved": 0,
+    "directions": 56,
+    "squared_radii": [
+      27,
+      75,
+      99,
+      108,
+      171,
+      243,
+      275,
+      300,
+      396,
+      475,
+      675,
+      684,
+      972,
+      1100,
+      1900,
+      2700
+    ],
+    "integer_radius_codes": 0,
+    "example_01001011": [
+      6,
+      -6,
+      -18
+    ],
+    "example_outer_partner": [
+      3,
+      -3,
+      -9
+    ]
+  },
+  {
+    "mode": "two-or-three",
+    "factors": [
+      2,
+      3,
+      2
+    ],
+    "codes": 256,
+    "reserved": 0,
+    "directions": 56,
+    "squared_radii": [
+      108,
+      153,
+      198,
+      243,
+      300,
+      425,
+      432,
+      550,
+      612,
+      675,
+      792,
+      972,
+      1200,
+      1700,
+      2200,
+      2700
+    ],
+    "integer_radius_codes": 0,
+    "example_01001011": [
+      12,
+      -12,
+      -18
+    ],
+    "example_outer_partner": [
+      6,
+      -6,
+      -9
+    ]
+  },
+  {
+    "mode": "radial2",
+    "factors": null,
+    "codes": 256,
+    "reserved": 0,
+    "directions": 160,
+    "squared_radii": [
+      81,
+      729
+    ],
+    "integer_radius_codes": 256,
+    "example_01001011": [
+      4,
+      -7,
+      -4
+    ],
+    "example_outer_partner": null
+  },
+  {
+    "mode": "radial3",
+    "factors": null,
+    "codes": 256,
+    "reserved": 0,
+    "directions": 96,
+    "squared_radii": [
+      81,
+      324,
+      729
+    ],
+    "integer_radius_codes": 256,
+    "example_01001011": [
+      4,
+      -7,
+      -4
+    ],
+    "example_outer_partner": null
+  },
+  {
+    "mode": "axis3",
+    "factors": null,
+    "codes": 216,
+    "reserved": 40,
+    "directions": 200,
+    "squared_radii": [
+      243,
+      486,
+      729,
+      891,
+      972,
+      1134,
+      1377,
+      1539,
+      1782,
+      2187
+    ],
+    "integer_radius_codes": 24,
+    "example_01001011": [
+      18,
+      -9,
+      -9
+    ],
+    "example_outer_partner": null
+  },
+  {
+    "mode": "grid332",
+    "factors": null,
+    "codes": 256,
+    "reserved": 0,
+    "directions": 248,
+    "squared_radii": [
+      96,
+      224,
+      352,
+      480,
+      608,
+      736,
+      864,
+      992,
+      1120,
+      1248,
+      1376,
+      1504,
+      1632,
+      1760,
+      2144
+    ],
+    "integer_radius_codes": 0,
+    "example_01001011": [
+      12,
+      -4,
+      -24
+    ],
+    "example_outer_partner": null
+  }
+]
