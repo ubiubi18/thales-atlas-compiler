@@ -2,6 +2,9 @@
 #pragma once
 #include "local.hpp"
 #include "au2_quant.hpp"
+#if defined(ATLAS_AU2_A72)
+#include "au2_a72.hpp"
+#endif
 
 namespace au2 {
 // The maximum is reduced independently from its index. Search the first
@@ -37,7 +40,13 @@ constexpr int extra_threads=3;
 constexpr const char* kernel="stream4";
 #endif
 
-template<bool head> void run(const void* weights,const void* input,void* output,int n,int rows,
+#ifdef ATLAS_AU2_A72
+constexpr bool a72_build=true;
+#else
+constexpr bool a72_build=false;
+#endif
+
+template<bool head,bool tuned=a72_build> void run(const void* weights,const void* input,void* output,int n,int rows,
                              int first,int end,int from,int until) {
     if(verify) {
         if constexpr(head) {
@@ -50,7 +59,15 @@ template<bool head> void run(const void* weights,const void* input,void* output,
 #ifdef __ARM_FEATURE_DOTPROD
         apply<8,transposed,head>(weights,input,output,n,rows,first,end,from,full);
 #else
-        stream<direct,head>(weights,input,output,n,rows,first,end,from,full);
+#ifdef ATLAS_AU2_A72
+        if constexpr(tuned) {
+            if constexpr(head) a72::block<true,5,4>(weights,input,output,n,rows,first,end,from,full);
+            else a72::block<false,1,8>(weights,input,output,n,rows,first,end,from,full);
+        } else
+#endif
+        {
+            stream<direct,head>(weights,input,output,n,rows,first,end,from,full);
+        }
 #endif
     }
     if(full==until) return;
@@ -82,13 +99,14 @@ inline bool use_original(int count) {
 
 // The pilot forces the candidate for every batch. The worker keeps AU for
 // small Pi groups and enables the streaming path on larger ones.
+template<bool tuned=a72_build>
 inline void configure(local::Engine& engine,int threads,int count,bool pilot=false) {
     if(!pilot && use_original(count)) {
         engine.configure(threads);
         atlas_set_head(count==1 ? au::apply<1> : au::apply<4,true>);
     } else {
-        engine.configure(threads,run<false>,first_max);
-        atlas_set_head(run<true>);
+        engine.configure(threads,run<false,tuned>,first_max);
+        atlas_set_head(run<true,tuned>);
     }
 }
 } // namespace au2

@@ -29,6 +29,7 @@ JSON
 * A JSON response contains `results` with `text`, `tokens` and `finish` per prompt. End markers are excluded from the text and token count. Incomplete UTF-8 sequences are replaced on display. Invalid groups return an error and the next line can still run. The interactive display replaces terminal control characters with spaces.
 * `--mode stock` disables the callback in the same private CPU build. `--mode shared` applies the [AL kernels](AL.md) to eligible prefill and decode work, including a one-input path. `--mode cache` adds Q5_K vocabulary reuse to the shared path. It requires the separate [AU build](AU.md#build-and-run-locally). The earlier AL timing study kept the prefill common. Each comparison here uses the same model, thread count, request order and output limits.
 * `--mode cache2` requires `bash kit/code/au2.sh worker` in the [AU scratch build](AU.md#build-and-run-locally). It accepts `--threads 2`, `3` or `4`. Its optional `--reuse-prefix` keeps token IDs and KV state for the previous single prompt in the same process. Use it for one trusted session. Exit between users. See [the reuse limits and measurements](AU2.md#consecutive-prompts).
+* On Raspberry Pi 4, [the optional Cortex-A72 build](AU2-A72.md#build-and-run) uses the same `--mode cache2` interface and specializes the large-group kernels. Use `bash kit/code/au2.sh a72-worker` in the AU scratch directory to select it.
 
 ## Warm completion measurements
 
