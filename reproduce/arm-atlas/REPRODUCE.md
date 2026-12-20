@@ -141,7 +141,7 @@ See [ULX3S builds and pin simulations](BOARD-BUILD.md) and [offline loader check
 
 [AR on Metal](AR.md#reproduce) uses the Mac AN models. [AU on both CPUs](AU.md#build-and-run-locally) uses a fresh Qwen3 workspace on each host. [AS training and CPU replay](AS-REPRODUCE.md) use the AN dense models and a separate AU workspace for the Qwen3 trial. Each page gives its own build and measurement commands.
 
-The [AU2 worker and timing runs](AU2.md#build-and-run) build on the same AU scratch library. [AS2 training, generation and full test evaluation](AS2-REPRODUCE.md) use the original AS three-bit controls and the five dense AN parents.
+The [AU2 worker and timing runs](AU2.md#build-and-run) build on the same AU scratch library. The [optional Pi 4 build](AU2-A72.md#repeat-the-measurements) compares both workers with its Cortex-A72 kernels. [AS2 training, generation and full test evaluation](AS2-REPRODUCE.md) use the original AS three-bit controls and the five dense AN parents.
 
 ## Audit the archived data without downloading a model
 
@@ -163,6 +163,7 @@ python3 -B "$AUDIT/arm-atlas/code/ar_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/au_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/as_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/au2_summary.py"
+python3 -B "$AUDIT/arm-atlas/code/au2_a72_summary.py"
 python3 -B "$AUDIT/arm-atlas/code/as2_summary.py"
 diff -ru reproduce/arm-atlas/results "$AUDIT/arm-atlas/results"
 ```

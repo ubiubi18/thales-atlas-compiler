@@ -63,6 +63,7 @@ static void check_top() {
 }
 
 static void trial(local::Engine& engine,int batch,bool mixed,bool pilot) {
+    constexpr int variants=au2::a72_build ? 3 : 2;
     auto group=mixed ? "mixed" : "uniform";
     Run reference[2][2];
     auto run=[&](int set,int round,int method,int budget,int order,vector<vector<float>>& trace) {
@@ -71,7 +72,8 @@ static void trial(local::Engine& engine,int batch,bool mixed,bool pilot) {
         verify=round<0;
         chunks=0;
         au::tally.clear();
-        if(method==2) au2::configure(engine,threads,batch,pilot);
+        if(method==3) au2::configure(engine,threads,batch);
+        else if(method==2) au2::configure<false>(engine,threads,batch,pilot);
         else {
             engine.configure(threads);
             Chunk head=batch==1 ? au::apply<1> : batch==8 ? au::apply<8> : au::apply<4,true>;
@@ -103,33 +105,35 @@ static void trial(local::Engine& engine,int batch,bool mixed,bool pilot) {
         double dec=result.total_ms-result.first_ms;
         check(generated>batch && dec>0 && engine.capacity()==256,"invalid timing or context");
         cout<<group<<','<<batch<<','<<set<<','<<round<<','<<order<<','<<threads<<','
-            <<(method==2 ? "cache2" : method ? "cache" : "stock")<<','
-            <<(method==2 && (pilot || !au2::use_original(batch)) ? au2::kernel : "original")<<','<<result.input<<','<<result.decisions
+            <<(method==3 ? "a72" : method==2 ? "cache2" : method ? "cache" : "stock")<<','
+            <<(method==3 ? "pair8-chain4" : method==2 && (pilot || !au2::use_original(batch)) ? au2::kernel : "original")<<','<<result.input<<','<<result.decisions
             <<','<<generated<<','<<result.steps<<','<<result.first_ms<<','<<dec<<','<<result.total_ms
             <<','<<1000*(generated-batch)/dec<<','<<seen*au::vocab<<','<<chunks.load()
             <<','<<au::tally.outputs.load()<<endl;
     };
     for(int s=0;s<2;s++) for(int b=0;b<2;b++) {
         vector<vector<float>> trace;
-        for(int k=0;k<3;k++) run(s,-1,k,b,k,trace);
+        for(int k=0;k<=variants;k++) run(s,-1,k,b,k,trace);
     }
     // Williams design. Each configuration occurs once in each position per set.
-    const int sequence[4]={0,1,3,2};
+    constexpr int n=2*variants;
     vector<vector<float>> unused;
-    for(int r=0;r<4;r++) for(int i=0;i<2;i++) for(int j=0;j<4;j++) {
+    for(int r=0;r<n;r++) for(int i=0;i<2;i++) for(int j=0;j<n;j++) {
         int set=(i+r)%2;
-        int choice=(sequence[j]+r+2*set)%4;
-        run(set,r,1+choice%2,choice/2,j,unused);
+        int position=j%2 ? (j+1)/2 : (n-j/2)%n;
+        int choice=(position+r+variants*set)%n;
+        run(set,r,1+choice%variants,choice/variants,j,unused);
     }
 }
 
 int main(int argc,char** argv) try {
     bool pilot=argc==2 && string(argv[1])=="--pilot";
-    check(argc==1 || pilot,"optional --pilot");
+    check(argc==1 || (pilot && !au2::a72_build),"optional --pilot for standard live only");
     check_top();
     local::Engine engine(true);
     cout<<setprecision(10)<<"group,batch,set,round,order,threads,method,kernel,input_ids,decisions,"
         "generated_ids,steps,first_ms,decode_ms,total_ms,tokens_per_s,checked_logits,body_chunks,head_outputs\n";
-    for(int b:{1,4,8}) trial(engine,b,false,pilot);
+    if constexpr(au2::a72_build) trial(engine,8,false,false);
+    else for(int b:{1,4,8}) trial(engine,b,false,pilot);
     trial(engine,8,true,pilot);
 } catch(const exception& e) { cerr<<e.what()<<endl;return 1; }

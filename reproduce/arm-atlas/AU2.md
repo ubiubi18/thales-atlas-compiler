@@ -1,5 +1,7 @@
 # AU2 · Faster Qwen3 batches and optional prompt reuse
 
+For the optional Raspberry Pi 4 build and its separate three-way comparison, see [Cortex-A72 tuning](AU2-A72.md).
+
 **Eight independent requests decoded 19.7% faster on the M1 Max and 1.6% faster on the Pi 4** in the two-thread comparison with [AU](AU.md). The largest Pi benefit came from avoiding repeated prompt evaluation. With three short questions about the same passage, optional reuse cut the median whole session from 7.51 to 5.08 seconds on the Pi and from 614 to 399 ms on the Mac.
 
 [Run locally](#build-and-run) · [AU baseline](AU.md) · [Hardware](REPRODUCE.md#recorded-hosts) · [Measurements](results/au2-live.csv) · [Notices](NOTICE.md)

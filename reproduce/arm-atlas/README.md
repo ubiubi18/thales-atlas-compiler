@@ -14,6 +14,8 @@ The [offline runner](LOCAL.md) accepts one to eight prompts, different output li
 
 [AU2](AU2.md) took aggregate decode throughput from **146.87 to 175.85 tokens/s on the M1 Max** and **12.34 to 12.50 on the Pi 4** for eight independent prompts at two threads. Paired throughput including prefill improved by 13.9% and 1.2%. With optional [consecutive prefix reuse](AU2.md#consecutive-prompts), three short questions about the same passage ran 1.530× as fast on the Mac and 1.471× as fast on the Pi. Full-logit checks matched stock on the sampled requests. [Build the worker](AU2.md#build-and-run).
 
+The [Cortex-A72 follow-up](AU2-A72.md) raised the eight-request median on Pi 4 from 12.31 to 13.58 aggregate tokens/s at two threads and from 13.86 to 15.83 at three in a separate comparison against AU. It uses an optional build of the same worker.
+
 ## AS2 · Same-size Q3 comparison
 
 [Atlas4](AS2.md) retains both coordinates of a shared Thales frame. At **67,996 bytes per file and 68,608 active parameter bytes**, it beat Q3 in all 60 matched generation timings on each host. Paired speedups were **1.169× on the Pi 4** and **1.241× on the M1 Max**. Test bits per byte fell from 2.60797 to 2.55789, and next-byte accuracy rose from 47.67% to 48.77%. These are two-layer byte models with eight-bit inputs to the linear maps and vocabulary. The [ordinary four-bit control](results/as2-output.csv) was faster and reached 48.76% accuracy. [Reproduce AS2](AS2-REPRODUCE.md).

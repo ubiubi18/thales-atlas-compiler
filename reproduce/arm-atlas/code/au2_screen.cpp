@@ -1,5 +1,9 @@
 // Compare the actual 16-row chunk layout on real Qwen3 activations.
+#ifdef ATLAS_AU2_A72
+#include "au2_a72.hpp"
+#else
 #include "au2_quant.hpp"
+#endif
 using namespace au2;
 static array<uint8_t,au::stride> captured;
 static atomic<int> calls{0};
@@ -23,7 +27,11 @@ template<bool head> void bench(string name,const ggml_tensor* tensor,const vecto
     vector<float> expected(rows*b), actual(rows*b);
     for(int col=0;col<b;col++) for(int row=0;row<rows;row++)
         ref(n,&expected[col*rows+row],0,w+tensor->nb[1]*row,0,x.data()+stride*col,0,1);
+#ifdef ATLAS_AU2_A72
+    auto options=a72::candidates2<head>(b);
+#else
     auto options=candidates<head>(b);
+#endif
     int m=int(options.size());
     const int reps=head ? 1 : 3;
     for(int r=-1;r<m;++r) for(int j=0;j<m;j++) {

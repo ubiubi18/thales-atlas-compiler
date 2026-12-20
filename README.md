@@ -36,6 +36,10 @@ and two CPU threads, AU2 improved paired decode throughput over AU by **19.7% on
 and **1.6% on the Pi 4**. For three short requests sharing a prefix, the opt-in reuse mode
 reduced median session time from 7.51 to 5.08 seconds on the Pi and 614 to 399 ms on the Mac.
 
+[**Pi 4 tuning**](reproduce/arm-atlas/AU2-A72.md) · In a separate test with eight equal-length
+requests, the optional Cortex-A72 build improved paired decode throughput over AU by **10.6% at
+two threads** and **14.6% at three**. The three-thread median was **15.83 aggregate tokens/s**.
+
 [**Atlas4 vs Q3 at 67,996 bytes**](reproduce/arm-atlas/AS2.md) · In the two-layer byte model,
 Atlas4 generated **16.9% faster on the Pi 4 and 24.1% faster on the M1 Max** in paired trials.
 Both used 68,608 bytes of active parameters. Next-byte accuracy rose from **47.67% to 48.77%**
