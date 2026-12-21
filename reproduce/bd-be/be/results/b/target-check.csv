@@ -1,0 +1,5 @@
+host,method,comparisons,unequal,top1_differences,median_ms
+m1,two_single,1215488,0,0,808.4698125
+m1,pair,2430976,0,0,538.6091245
+pi4,two_single,1215488,0,0,11737.488017
+pi4,pair,2430976,0,0,7587.2812655

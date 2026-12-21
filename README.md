@@ -25,6 +25,12 @@ A small character model recovered 110,203 integer model bytes from a
 as fast as the expanded network with the same cache. An ordinary grid
 was just as fast and predicted better in all eight paired runs.
 
+[**BD–BE · Qwen3-1.7B-Base and Qwen3-4B-Base**](reproduce/bd-be/) ·
+Correcting the four-bit codes for the body and shared vocabulary lowered
+perplexity from **24.20 to 22.82** at 1.7B and **18.11 to 17.21** at 4B
+at unchanged file sizes. The [generation study](reproduce/bd-be/be/) measures
+when a small draft helps on the Pi 4 and M1 Max, including the cost of paging.
+
 [**BA–BC · Learning projections, rounding Q4 and verifying guesses**](reproduce/ba-bc/) ·
 On a new Qwen3-0.6B-Base panel, correcting errors across channels lowered perplexity
 from **34.25 to 32.16** at the same model size. The [compact speculative decoder](reproduce/ba-bc/bc/)

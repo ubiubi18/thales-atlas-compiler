@@ -1,0 +1,3 @@
+method,file_bytes,tensor_bytes,sha256,preserved
+plain-ridge3,968079856,968001536,f44f28b3f21d6d8a9d4ae95ff72ba0e51c5b8a47058c82b844ce65d3064898f1,508
+plain-tied,968079856,968001536,efa668d67cbe2d0dda385f37d4cc36debda40dc8417d999da1f1acf96ba7f75c,703
