@@ -1,5 +1,11 @@
 # Reproduce the Thales Atlas results
 
+[Model memory and exact recovery](thales-spheres/ram/) compares partial
+caching, SSD read-ahead, packed tables and training with shared weights.
+[Rebuild the comparison with Python](thales-spheres/ram/#check-the-measurements)
+or [train and recover one model](thales-spheres/ram/#train-and-recover-one-model)
+on Apple Silicon.
+
 [One and two spheres versus Cartesian grids](thales-spheres/grids/) compares
 18 layouts across eight seeds. [Reproduce the results](thales-spheres/grids/METHOD.md#run-the-comparison)
 or inspect the training and cache checks with Python alone.

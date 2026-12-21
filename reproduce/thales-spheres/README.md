@@ -1,5 +1,9 @@
 # Thales spheres for a small character model
 
+The [memory study](ram/README.md) starts from the position-specific
+Cartesian grid. It measures the cost of smaller caches on the original
+model and tests how much more memory retraining can save.
+
 [One and two spheres versus Cartesian grids](grids/README.md) compares
 shared radii, position-specific radii, chord codes and stabilized training.
 It includes a separate test on Shakespeare’s sonnets. The results below

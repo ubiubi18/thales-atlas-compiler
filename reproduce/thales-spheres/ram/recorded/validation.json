@@ -1,0 +1,143 @@
+{
+  "counts": {
+    "checked": 12584297635,
+    "extra_scores": 1323678720,
+    "synthetic": 202660640,
+    "greedy_and_sampled": 7110656,
+    "plan_checks": 1960,
+    "unique_models": 168,
+    "unique_play_scores": 1217835255,
+    "unique_sonnet_scores": 992759040,
+    "ssd_verified_scores": 2795520,
+    "median_hot32_prefetch_us": 1.4448652
+  },
+  "provenance": {
+    "ablation": {
+      "inputs": {
+        "engine.cpp": "374624dfe78e5a312715a82689302a7da64d1b69ca5b863334ff0a0e4b9fb010",
+        "native.py": "bb133dd7c32eb2537828269bb1e4a391cf4fc263701deade572c88690f1d1afe",
+        "study.py": "7b9803a748740e2e0a137224c4a4a9e48a7eae9e445a425d53c0d8616c617474",
+        "evaluate.py": "51732c0352a9afc68dc9c762e40d2761da9461d488ffb298872fdee1b8a29906"
+      },
+      "published_base": "c5039429a1ef202fd9373786aab80ae363c0c840",
+      "page_bytes": 16384,
+      "corpus": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+      "cpu": "Apple M1 Max",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
+      "fits": [
+        "base",
+        "d48",
+        "d40",
+        "d32",
+        "d16",
+        "d32q",
+        "d16q",
+        "q",
+        "d0"
+      ],
+      "seeds": [
+        801,
+        802,
+        803,
+        1401,
+        1402,
+        1403,
+        1404,
+        1405
+      ],
+      "torch": "2.8.0",
+      "numpy": "2.5.5",
+      "flags": [
+        "clang++",
+        "-std=c++17",
+        "-O3",
+        "-mcpu=native",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ],
+      "started": 1797852663.5207438
+    },
+    "combined": {
+      "inputs": {
+        "engine.cpp": "374624dfe78e5a312715a82689302a7da64d1b69ca5b863334ff0a0e4b9fb010",
+        "pair_history.inc": "c8955ab1288cd4afd84135bd041e4c81a8a4dbd2fb147f7fdf9f46daf3a89de1",
+        "fused.inc": "1ce319cafa00c6b998ded0bb6ed6bf0b7a23bc98236e6d21422e8b1786999988",
+        "gain_pack.inc": "f1ed89d1dd03554c938a90e810cba0c3ccec077508bd1f5a950457af81ab3518",
+        "native.py": "bb133dd7c32eb2537828269bb1e4a391cf4fc263701deade572c88690f1d1afe",
+        "study.py": "7b9803a748740e2e0a137224c4a4a9e48a7eae9e445a425d53c0d8616c617474",
+        "train.py": "2eb3d41b298d5ceeeeaa35561163f220ce68e571047905c644fddce4dda0f897",
+        "evaluate.py": "51732c0352a9afc68dc9c762e40d2761da9461d488ffb298872fdee1b8a29906",
+        "paired.py": "ef8df07dc2c8a79bf41eb97cb23f68e26d0be1d9999947ac69b3acca21b8a809"
+      },
+      "generated": {
+        "0": "290bf1c83321db6f4d90a3be6bd22b2a7067bcd287af9abdacf501dabf0d4586",
+        "4": "b6425e015ea2bb48ca5c1774d90163c6430d33d64f0db269b87dabb6f05084f7",
+        "6": "0bca38f93d811e8069dd1d9d286026250d362d48e6fd96d4e9b02caf9b41bfc1"
+      },
+      "fits": [
+        "base",
+        "r4_base",
+        "r4_d48",
+        "r4_d40",
+        "r4_d32",
+        "r6_base",
+        "r6_d48",
+        "r6_d32",
+        "r6_d26",
+        "r6_d16",
+        "r6_d16q",
+        "r6_d3q",
+        "r6_d0q"
+      ],
+      "seeds": [
+        801,
+        802,
+        803,
+        1401,
+        1402,
+        1403,
+        1404,
+        1405
+      ],
+      "started": 1797853563.329053
+    },
+    "packed": {
+      "inputs": {
+        "engine.cpp": "374624dfe78e5a312715a82689302a7da64d1b69ca5b863334ff0a0e4b9fb010",
+        "pair_history.inc": "c8955ab1288cd4afd84135bd041e4c81a8a4dbd2fb147f7fdf9f46daf3a89de1",
+        "fused.inc": "1ce319cafa00c6b998ded0bb6ed6bf0b7a23bc98236e6d21422e8b1786999988",
+        "gain_pack.inc": "f1ed89d1dd03554c938a90e810cba0c3ccec077508bd1f5a950457af81ab3518",
+        "native.py": "bb133dd7c32eb2537828269bb1e4a391cf4fc263701deade572c88690f1d1afe",
+        "study.py": "7b9803a748740e2e0a137224c4a4a9e48a7eae9e445a425d53c0d8616c617474",
+        "train.py": "2eb3d41b298d5ceeeeaa35561163f220ce68e571047905c644fddce4dda0f897",
+        "evaluate.py": "51732c0352a9afc68dc9c762e40d2761da9461d488ffb298872fdee1b8a29906",
+        "paired.py": "ef8df07dc2c8a79bf41eb97cb23f68e26d0be1d9999947ac69b3acca21b8a809"
+      },
+      "generated": {
+        "0": "818d11be00f39d8e965e3015e710c14b822787a0da60d2bdc43820e3d6625060",
+        "4": "266633888382f9958bc5262f1a2aca1a7df0c210f76c97d68fa914e5b3d1a561",
+        "6": "e73d0199d10583f94be8befca963f95e13a2aea1963dde6074b230fc572d1c44"
+      },
+      "fits": [
+        "base",
+        "r4_base",
+        "r4_d32",
+        "r6_d16",
+        "r6_d16q",
+        "r6_d0q"
+      ],
+      "seeds": [
+        801,
+        802,
+        803,
+        1401,
+        1402,
+        1403,
+        1404,
+        1405
+      ],
+      "started": 1797853662.803282
+    }
+  }
+}

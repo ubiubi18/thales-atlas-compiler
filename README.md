@@ -19,6 +19,14 @@ bit for bit. This measures a gate workload with synthetic inputs.
 
 ## ARM inference and projection reuse
 
+[**Less RAM for a character model**](reproduce/thales-spheres/ram/) ·
+On an M1 Max, retraining with shared weights cut the cached model from
+103,504 to **65,204 bytes** and made sampled generation **7.8% faster**.
+Mean accuracy went from 49.118% to 49.112%, with different predictions.
+Keeping the original weights and predictions took **79,774 bytes** and
+cost 3.3% in throughput. Both layouts recovered their own integer weights
+byte for byte. [Check the measurements](reproduce/thales-spheres/ram/#check-the-measurements).
+
 [**One and two spheres versus Cartesian grids**](reproduce/thales-spheres/grids/) ·
 Two shared spheres beat the original grid on six of eight seeds and the
 tuned grid on two. Centering the lookup values kept 14 more models on the
