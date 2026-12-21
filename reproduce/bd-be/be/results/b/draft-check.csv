@@ -1,0 +1,4 @@
+view,rows,choices,mismatches,max_abs_query_error,max_abs_top_two_error
+index,4096,16,0,9.1552734375e-05,6.103515625e-05
+learned,4096,16,0,9.1552734375e-05,5.53131103515625e-05
+full,151936,16,0,9.1552734375e-05,6.103515625e-05

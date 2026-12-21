@@ -5,6 +5,10 @@ with Python alone or [train one six-sphere example](thales-spheres/REPRODUCE.md)
 from Tiny Shakespeare. The full study includes Apple Silicon generation
 and a separate comparison of SSD and in-memory lookups.
 
+[BD and BE on Qwen3-1.7B-Base and Qwen3-4B-Base](bd-be/) extend the Q4 rounding
+and verified decoding studies. [Use the two-device recipe](bd-be/REPRODUCE.md)
+to prepare one checkpoint at a time on Apple Silicon and test the same files on a Pi 4.
+
 For [BA–BC](ba-bc/), start with [BA’s draft vocabulary test](ba-bc/ba/REPRODUCE.md)
 or [BB’s Qwen3 conversion](ba-bc/bb/REPRODUCE.md). The [BC speculative decoder](ba-bc/bc/REPRODUCE.md)
 uses BB’s corrected checkpoint. The Mac creates the frozen inputs for both ARM processors.

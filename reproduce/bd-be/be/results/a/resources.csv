@@ -1,0 +1,13 @@
+host,method,peak_rss_kib,major_faults,read_bytes,host_swapout_pages,min_available_kib
+m1,exact,981728,0,-1,-1,-1
+m1,copy,981728,0,-1,-1,-1
+m1,wide,981728,0,-1,-1,-1
+m1,small_full,981728,0,-1,-1,-1
+m1,small,981728,0,-1,-1,-1
+m1,tiny,981728,0,-1,-1,-1
+pi4,exact,982400,0,0,1431,2199188
+pi4,copy,982400,0,0,1635,2192040
+pi4,wide,982400,0,0,1,2204780
+pi4,small_full,982400,0,0,73,2220712
+pi4,small,982400,0,0,1,2222012
+pi4,tiny,982400,0,0,6843,2193904
