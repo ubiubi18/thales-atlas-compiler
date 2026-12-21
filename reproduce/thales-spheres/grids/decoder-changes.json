@@ -1,0 +1,14 @@
+{
+  "deploy.cpp": {
+    "recorded": "470700fd0f858c373e61c7477b886d78b82a6dd1bd52388314af3bbd30ddde81",
+    "published": "d330968db6ec68923d252ab765128e842137e6712a18066ef1171ef82c66b07a"
+  },
+  "scale_code.py": {
+    "recorded": "f195361673ef950ba488fce3342d186e942b6c0b4740a3b38dbadc17a552e76f",
+    "published": "88672a5a467365b261094ea22cb45cb51e48a17d365a36ac461283a00243cf72"
+  },
+  "check_deploy.py": {
+    "recorded": "008980747c2fefb663b6e9fe1795fc89b5abd0623edb895a08a81f705f6df2a8",
+    "published": "a96ea4bd841aa3b3f90b6d5089f270f9bab568538537882eed8fa8bb3a4357e8"
+  }
+}

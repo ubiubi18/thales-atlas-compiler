@@ -139,19 +139,57 @@ def check_corners(lib, file):
     raise ValueError("Invalid cuboid model was accepted")
 
 
-def check_overflow(lib):
-    p=bytearray((OUT/"outward/layer-six18-801.bin").read_bytes())
+def check_overflow(lib, example=None):
+    if example is None:
+        example=(OUT/"outward/layer-six18-801.bin").read_bytes()
+    p=bytearray(example)
+    p[4]=10
     p[8+V:START]=bytes([16])*(V*D)
-    p[17529:25721]=bytes([208])*8192
+    p[8+V+D:8+V+2*D]=bytes(D)
+    # Opposite corners give positive and negative raw values up to 50,688.
+    # Both spans fit after centering. The last two columns have smaller sums.
+    p[17529:25721]=(bytes([208])*16+bytes([215])*16+bytes([0])*32)*H
+    tokens=np.tile(np.array([0,1,1,0,2,1,0,0],dtype="u1"),8)
     data=bytes(p)
     dense=expand(data)
-    tokens=np.arange(64,dtype="u1")
+    expected=Runner(lib,0,dense).scores(tokens)
+    for path in (1,2,3):
+        np.testing.assert_array_equal(Runner(lib,path,dense if path==3 else data).scores(tokens),expected)
+    # Two opposite embeddings now span 101,376. Exact uncached execution
+    # remains possible, but neither 16-bit plan can represent the difference.
+    p[8+V+D:8+V+2*D]=bytes([240])*D
+    data=bytes(p)
+    dense=expand(data)
     np.testing.assert_array_equal(Runner(lib,1,data).scores(tokens),Runner(lib,0,dense).scores(tokens))
-    try:
-        Runner(lib,2,data)
-    except ValueError:
-        return
-    raise AssertionError("Cache overflow was accepted")
+    for path,blob in ((2,data),(3,dense)):
+        try:
+            Runner(lib,path,blob)
+        except ValueError:
+            continue
+        raise AssertionError("Cache overflow was accepted")
+
+    # Exact inclusive limit. Sums run from -32,784 + k to 32,784.
+    boundary=bytearray(dense)
+    emb=np.frombuffer(boundary,"i1",V*D,8+V).reshape(V,D)
+    emb[:]=0
+    emb[0]=16
+    emb[1]=-16
+    emb[1,16]=-15
+    weights=np.frombuffer(boundary,"i1",H*C*D,START).reshape(H,C,D)
+    weights[:]=0
+    weights[:,-1,:15]=127
+    np.frombuffer(boundary,"<i2",H,START+H*C*D)[:]=128
+    for k in (33,32):
+        weights[:,-1,15:17]=(144-k,k)
+        src=bytes(boundary)
+        if k==33:
+            np.testing.assert_array_equal(Runner(lib,3,src).scores(tokens),Runner(lib,0,src).scores(tokens))
+        else:
+            try:
+                Runner(lib,3,src)
+            except ValueError:
+                continue
+            raise AssertionError("A span of 65536 was accepted")
 
 
 def compare(lib, folder, tag, row, reference, text, rng):

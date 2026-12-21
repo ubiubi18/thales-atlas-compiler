@@ -1,5 +1,9 @@
 # Reproduce the Thales Atlas results
 
+[One and two spheres versus Cartesian grids](thales-spheres/grids/) compares
+18 layouts across eight seeds. [Reproduce the results](thales-spheres/grids/METHOD.md#run-the-comparison)
+or inspect the training and cache checks with Python alone.
+
 For [Thales spheres](thales-spheres/), inspect results from 144 checkpoints
 with Python alone or [train one six-sphere example](thales-spheres/REPRODUCE.md)
 from Tiny Shakespeare. The full study includes Apple Silicon generation

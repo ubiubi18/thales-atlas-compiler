@@ -82,29 +82,52 @@ void project(const Byte* e,Byte* bank,bool axes) {
     }
 }
 
+// A token-independent offset can move a whole column into int16. The bias
+// restores it after lookup. Recompute only overflowing columns at full width.
+bool center_column(const Byte* e,const Byte* weights,int16_t* column,int32_t& bias) {
+    int32_t values[V]={};
+    for (int t=0;t<V;++t)
+        for (int k=0;k<D;++k) values[t]+=e[t*D+k]*weights[k];
+    const auto bounds=std::minmax_element(values,values+V);
+    const int span=*bounds.second-*bounds.first;
+    if (span>65535) return false;
+    const int offset=*bounds.first+(span+1)/2;
+    for (int t=0;t<V;++t) column[t*H]=static_cast<int16_t>(values[t]-offset);
+    bias+=offset;
+    return true;
+}
+
 // In units of four 48 * 16 * 32 = 24576 always fits. Check raw sums individually.
 template<int Stride>
-bool build_table(const Byte* e,const Byte* recent,int16_t* table,bool raw) {
+bool build_table(const Byte* e,const Byte* recent,int16_t* table,bool raw,int32_t* bias) {
     alignas(16) Byte tile[H*D];
     alignas(16) int32_t zero[H]={},y[H];
-    auto largest=vdupq_n_s32(0);
+    std::fill_n(bias,H,0);
     for (int i=0;i<Recent;++i) {
+        I32 largest[H/4]={};
+        auto start=table;
         tile32<H,D,Stride>(recent+i*D,tile);
         for (int t=0;t<V;++t) {
             dot<D,H,Groups>(tile,e+t*D,zero,y);
             for (int j=0;j<H;j+=8) {
                 auto lo=vld1q_s32(y+j),hi=vld1q_s32(y+j+4);
                 if (raw) {
-                    // Negative 16-bit values fit when their bitwise complement fits in 15 bits.
-                    largest=vmaxq_s32(largest,veorq_s32(lo,vshrq_n_s32(lo,31)));
-                    largest=vmaxq_s32(largest,veorq_s32(hi,vshrq_n_s32(hi,31)));
+                    // For a negative value, check the width of its complement.
+                    largest[j/4]=vmaxq_s32(largest[j/4],veorq_s32(lo,vshrq_n_s32(lo,31)));
+                    largest[j/4+1]=vmaxq_s32(largest[j/4+1],veorq_s32(hi,vshrq_n_s32(hi,31)));
                 }
                 vst1q_s16(table+j,vcombine_s16(vmovn_s32(lo),vmovn_s32(hi)));
             }
             table+=H;
         }
+        if (raw) {
+            for (int j=0;j<H;++j) {
+                if (largest[j/4][j%4]>32767 &&
+                    !center_column(e,recent+i*D+j*Stride,start+j,bias[j])) return false;
+            }
+        }
     }
-    return vmaxvq_s32(largest)<=32767;
+    return true;
 }
 
 int16_t read16(const uint8_t* p) {
@@ -113,12 +136,24 @@ int16_t read16(const uint8_t* p) {
     return v;
 }
 
+// A row contains mode, position (4 means shared), then 32 unsigned triples.
+static const uint8_t* grid_book(int mode, int position) {
+    constexpr static uint8_t rows[] = {
+#include "grid_tables.inc"
+    };
+    constexpr size_t width=2+32*3;
+    static_assert(sizeof(rows)%width==0);
+    for (size_t i=0;i<sizeof(rows);i+=width)
+        if (rows[i]==mode && (rows[i+1]==4 || rows[i+1]==position)) return rows+i+2;
+    return nullptr;
+}
+
 // Expand only once on load. The three vector tables for a position stay in registers.
 template<int Stride,int Scale>
 bool unpack_boxes(const uint8_t* books,int mode,Byte* near,bool layered) {
     auto codes=books+(layered ? 0 : Recent*96);
     uint8_t repeat[96]={};
-    if (layered && mode>=9) {
+    if (layered && mode>=9 && mode<=13) {
         constexpr uint8_t axes[3][36]={
             {1,4,8,4,8,1,8,1,4,3,6,6,4,7,4,6,3,6,1,8,4,4,1,8,8,4,1,4,4,7,6,6,3,7,4,4},
             {2,3,6,2,6,3,3,2,6,3,6,2,6,2,3,6,3,2},
@@ -156,7 +191,7 @@ bool unpack_boxes(const uint8_t* books,int mode,Byte* near,bool layered) {
             for (int i=0;i<30;++i) repeat[30+i]=2*base[i];
         }
         for (int i=0;i<36;++i) repeat[(mode==4 ? 36 : 60)+i]=3*base[i];
-    } else if (layered) {
+    } else if (layered && mode<=3) {
         int lo=mode==3 ? 2 : 1, hi=mode==1 ? 2 : 3, outer=mode==1 ? 3 : 2;
         for (int i=0;i<32;++i) {
             int scale=(i&16 ? 5 : 3)*(i&8 ? outer : 1);
@@ -164,7 +199,8 @@ bool unpack_boxes(const uint8_t* books,int mode,Byte* near,bool layered) {
         }
     }
     for (int j=0;j<Recent;++j) {
-        auto b=layered ? repeat : books+j*96;
+        auto b=layered ? (mode>=14 ? grid_book(mode,j) : repeat) : books+j*96;
+        if (!b) return false;
         for (int i=0;!layered && i<32;++i) {
             int r2=0;
             for (int k=0;k<3;++k) {
@@ -204,7 +240,7 @@ bool prepare(void* memory,const uint8_t* blob,size_t n) {
     const bool layered=R::tied && n==Layered;
     const bool boxes=R::tied && (n==Boxes || layered);
     if (boxes) {
-        if (std::memcmp(blob,layered ? "TLY1" : "TCB1",4) || blob[4]<1 || blob[4]>(layered ? 13 : 3))
+        if (std::memcmp(blob,layered ? "TLY1" : "TCB1",4) || blob[4]<1 || blob[4]>(layered ? 25 : 3))
             return false;
     } else if (n!=(R::tied ? Packed : Expanded) || std::memcmp(blob,R::tied ? "TMX1" : "TLM1",4) ||
                (R::tied ? (blob[4]!=2 && blob[4]!=3) : blob[4]!=0)) return false;
@@ -240,7 +276,7 @@ bool prepare(void* memory,const uint8_t* blob,size_t n) {
             tile32<32,R::K>(w,a.weight+start*R::K);
         }
         if constexpr (R::cache)
-            if (!build_table<Recent*D>(e,near,a.table,a.raw_table)) return false;
+            if (!build_table<Recent*D>(e,near,a.table,a.raw_table,a.bias)) return false;
         src+=boxes ? H*112+(layered ? 0 : 384)+8192 : 32768;
     } else {
         std::memcpy(a.embedding,e,E);
@@ -255,12 +291,13 @@ bool prepare(void* memory,const uint8_t* blob,size_t n) {
             }
             a.raw_table=lowbits&3;
             if (!a.raw_table) for (auto& x:near) x/=4;
-            if (!build_table<Recent*D>(e,near,a.table,a.raw_table)) return false;
+            if (!build_table<Recent*D>(e,near,a.table,a.raw_table,a.bias)) return false;
         }
         src+=H*C*D;
     }
     for (int i=0;i<H;++i) {
         int b=read16(src+i*2);
+        if constexpr (R::cache) b+=a.bias[i];
         // floor((4*s+b+128)/256) == floor((s+floor(b/4)+32)/64).
         a.bias[i]=P==Cached && !a.raw_table ? (b-(b<0 ? 3 : 0))/4 : b;
     }

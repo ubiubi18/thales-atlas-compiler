@@ -1,5 +1,9 @@
 # Reproduce the Thales sphere study
 
+For the subsequent [one- and two-sphere grid comparison](grids/README.md),
+follow its [reproduction steps](grids/METHOD.md#run-the-comparison) after setting
+up this environment.
+
 ## Inspect the saved evidence
 
 From the repository root, use Python 3.12 or newer for these checks.
@@ -14,7 +18,8 @@ python3 -B layers.py
 
 [The summary](summarize.py) joins the training, compression and native
 timing records by checkpoint digest. It checks the source hashes listed
-in the original native report, including the two [portable path changes](recorded/portable-paths.json).
+in the original native report, accounting for the two [portable path changes](recorded/portable-paths.json)
+and the [new decoder modes](grids/decoder-changes.json).
 The checks cover the measurements supplied with this study. Verifying
 scores again from weights requires training below.
 
