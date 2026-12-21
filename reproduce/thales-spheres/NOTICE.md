@@ -30,3 +30,10 @@ The follow-up preserves the original measurements. For the extended
 decoders and the cache regression check, [decoder-changes.json](grids/decoder-changes.json) pairs the
 original digests with those of the new code. The follow-up has its own
 [source digests](grids/sources.json).
+
+The [memory study](ram/README.md) uses the same two texts and the same
+exclusions. Its [source digests](ram/recorded/sources.json) distinguish
+the files used for measurement from the distributed versions with
+repository-relative paths, a one-model example and offline verification.
+The [measurement metadata](ram/recorded/validation.json) retains the
+original source revision and digests for the generated native code.

@@ -1,5 +1,10 @@
 # Reproduce the Thales sphere study
 
+For the [memory study](ram/README.md), you can
+[check the recorded trials](ram/README.md#check-the-measurements)
+with Python alone or [train and recover one model](ram/README.md#train-and-recover-one-model)
+using the environment below.
+
 For the subsequent [one- and two-sphere grid comparison](grids/README.md),
 follow its [reproduction steps](grids/METHOD.md#run-the-comparison) after setting
 up this environment.
