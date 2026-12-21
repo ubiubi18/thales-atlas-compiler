@@ -1,14 +1,123 @@
 # Thales Atlas Compiler
 
-[![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ·
+[Most spectacular](#five-most-spectacular-findings) · [Most useful](#five-most-useful-findings) ·
+[Two ideas in plain words](#two-ideas-in-plain-words) · [More findings](#more-findings) ·
+[Reproduce](reproduce/)
 
-One byte per weight pair. Outputs sharing a direction reuse one dot product
-per input pair. The fixed atlas uses Thales circle radii as directions.
-The adaptive atlas learns a 1 KiB table per matrix.
+How much of a neural network’s work can we do once and reuse? We tested that
+question on models ranging from a tiny character predictor to Qwen3-8B.
 
-![Three weight pairs share direction (12, 5)/13. Input (2, 3) gives one projection of 3, reused as 39, 15 and 30.](thales.svg)
+## Five most spectacular findings
 
-## Qwen3-8B page adapters
+1. **[A 25,885-byte file rebuilt a 110,203-byte model.](reproduce/thales-spheres/)**
+   The six-sphere archive saved **76.5% on disk** and restored every integer weight.
+   Across eight M1 Max runs, the compact runner generated **1.73×** as many characters
+   per second as the expanded runner with the same cache. A Cartesian grid was just
+   as fast and predicted better.
+
+2. **[Qwen3-8B switched adapters about 102× faster.](reproduce/pte-switch/live/)**
+   Preparing the adapters ahead of time cut three switches from **99.43 to 0.98 ms**
+   on an ARM64 Linux VM. All 24 requests matched their reference tokens and scores.
+   Generating the text still took almost the entire **117-second** cycle.
+
+3. **[Four-bit weights averaged less than four bits even with scales.](reproduce/#fp4-block-packets)**
+   On 18 DeepSeek expert matrices, storage fell from **4.250 to 3.723 bits per weight**
+   on average. All 212,336,640 codes and 6,635,520 scales came back exactly.
+   Forty held-out slices averaged 3.732 bits. This measures storage only.
+
+4. **[Less accurate weights produced more accurate scores.](reproduce/ba-bc/bb/#follow-up--the-shared-vocabulary)**
+   In Qwen3-0.6B’s vocabulary table, a rounding change increased squared weight
+   error by **26%** and cut squared output error on held-out inputs by **83%**.
+   The errors can cancel when the model adds up the contributions.
+
+5. **[An 8 KiB index replaced a 1.20 MB table.](reproduce/av-az/ay/#second-panel--reuse-the-input-table-directly)**
+   A small draft model reused its input table to suggest tokens. The larger model
+   checked several guesses at once. On 16 TinyStories prompts, the Pi 4 went from
+   **5.99 to 10.78 tokens/s** with all 512 tokens unchanged. Keeping the separate
+   table gave 10.90 tokens/s.
+
+## Five most useful findings
+
+1. **[Improve four-bit predictions without making the files bigger.](reproduce/bd-be/bd/)**
+   Better rounding of internal weights and the shared vocabulary helped at all
+   three Qwen3 Base sizes. WikiText-2 perplexity fell from **34.25 to 32.16**
+   at [0.6B](reproduce/ba-bc/bb/), **24.20 to 22.82** at 1.7B and **18.11 to 17.21**
+   at 4B. Lower perplexity means better next-token predictions on average.
+
+2. **[Reserve memory for the request at hand.](reproduce/arm-atlas/AU.md#short-requests-and-memory)**
+   For eight short prompts, starting with 256 token positions instead of 4,096 cut
+   peak Qwen3-0.6B worker memory from **848 to 427 MiB** on the Pi 4 and **957 to
+   536 MiB** on the M1 Max. All answers matched. A long request can grow the buffer
+   for the rest of the session.
+
+3. **[Unpack weights once for several requests.](reproduce/arm-atlas/AU.md#full-model-with-a-fixed-4096-position-context)**
+   Compared with stock llama.cpp on the same Qwen3-0.6B file, our CPU runner
+   increased total decode throughput by **68.8%** across four requests on the Pi 4
+   and **67.6%** across eight on the M1 Max. These gains include faster CPU kernels.
+
+4. **[Train the model to share weights when RAM is tight.](reproduce/thales-spheres/ram/)**
+   On the M1 Max, retraining a character model cut its cached model data by
+   **37.0%** and raised sampled throughput by **7.8%**. Accuracy went from 49.118%
+   to 49.112%, yet the top choice changed 21.7% of the time. Packing the original
+   table preserved every prediction and saved **22.9%** of model RAM at a **3.3%**
+   throughput cost.
+
+5. **[Reuse the opening of related prompts.](reproduce/arm-atlas/AU2.md#consecutive-prompts)**
+   For three short questions with the same opening, enabling prefix reuse in
+   Qwen3-0.6B cut the whole session from **7.55 to 5.08 seconds** on the Pi 4 and
+   **559 to 399 ms** on the M1 Max. Unrelated prompts skipped no work.
+
+## Two ideas in plain words
+
+### The Thales circle
+
+Picture a clock. Draw a line from 9 to 12, then from 12 to 3. The bend at 12
+makes a square corner. Move the bend to 1, 2 or any other spot on the rim
+between 9 and 3. It’s still a square corner. That’s Thales’ rule.
+
+We use the clock like a dial. A pair of numbers becomes an arrow. A dot
+on the rim tells us which way it points. We also remember how long it is.
+If three arrows point the same way, the computer can do one sum and
+stretch the answer three different amounts.
+
+<details>
+<summary>See one calculation give three answers</summary>
+
+In the fixed atlas, one byte holds a direction and a length for a pair of
+weights. Rounding to the available arrows can change the original weights.
+In this example, the shared calculation gives 3. The three lengths turn it
+into 39, 15 and 30. The [adaptive atlas](reproduce/#adaptive-atlas) learns
+a 1 KiB table per matrix.
+
+![Three arrows share the direction of (12, 5). Multiplying 3 by their lengths of 13, 5 and 10 gives 39, 15 and 30.](thales.svg)
+
+</details>
+
+### Resonance
+
+You know how a swing goes higher when you push at just the right moment?
+That’s resonance. We wondered if numbers from a model have a beat we
+could follow, too.
+
+Imagine we both know a clapping game. Two claps, four claps, two claps.
+We expect four next. If you clap five, just tell me **“one more.”** I can
+work out the exact number.
+
+In [our experiment](reproduce/arm-atlas/RESONANCE.md), the sender and receiver
+used the same guessing rule. Following the beat won on a matching artificial
+tone. On the model’s outputs, copying an earlier number and sending the
+correction saved more space.
+
+## More findings
+
+New work starts here. The lists above change only when a new result is more
+surprising or more useful than one it would replace.
+
+### Qwen3-8B page adapters
+
+<details>
+<summary>Live adapter switching and the Pi 4 gate benchmark</summary>
 
 [**Live generation patch and benchmark**](reproduce/pte-switch/live/) · On an ARM64 Linux VM, three adapter switches per cycle fell from **99.43 to 0.98 ms** with identical tokens and logits. Full-cycle time including generation was 116.82 s versus 117.28 s.
 
@@ -17,7 +126,12 @@ base → SQL → math → base cycle from **2.664 s to 0.860 s (3.10×)** includ
 passes through eight gate matrices. All 6,193,152 timed outputs matched the reference
 bit for bit. This measures a gate workload with synthetic inputs.
 
-## ARM inference and projection reuse
+</details>
+
+### ARM inference and projection reuse
+
+<details>
+<summary>Thales spheres, Cartesian grids, memory, CPU and GPU results, and FPGA simulations</summary>
 
 [**Less RAM for a character model**](reproduce/thales-spheres/ram/) ·
 On an M1 Max, retraining with shared weights cut the cached model from
@@ -92,7 +206,12 @@ lossless packing reduced simulated serial time from **41.66 to 35.97 ms per posi
 [Three test samples](reproduce/arm-atlas/RESONANCE.md) compare simple predictors and oscillators.
 Physical board timing is pending.
 
-## Qwen3 on Raspberry Pi 4
+</details>
+
+### Qwen3 on Raspberry Pi 4
+
+<details>
+<summary>File sizes, speed and prediction quality for Qwen3-0.6B</summary>
 
 [**Compact 349.79 MB benchmark**](reproduce/qwen-pi/compact/) · On the same Qwen3-0.6B-Base file,
 our ARM kernels increased median decode speed from **5.94 to 6.78 tokens/s (+14.16%)** over stock llama.cpp.
@@ -111,7 +230,12 @@ The adaptive file was 12.8% smaller and decoded 21.5% faster than Arm’s file i
 Arm delivered the first token sooner. We evaluated precision allocation and NEON kernels separately from
 the arithmetic experiment, where Thales and Cartesian coordinates selected identical swaps.
 
-## DeepSeek V4.1 Flash 1214
+</details>
+
+### DeepSeek V4.1 Flash 1214
+
+<details>
+<summary>Expert weights, FP4 calculations and lossless storage</summary>
 
 | CPU benchmark | Measured result |
 | --- | --- |
@@ -128,7 +252,12 @@ Fused scales won 262/384 expert trials. Native scales were faster for INT8 VNNI.
 INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies. For DeepSeek, SSD latency, ARM,
 full-model speed and perplexity remain untested.
 
-## TinyStories on Apple M1 Max
+</details>
+
+### TinyStories on Apple M1 Max
+
+<details>
+<summary>Shared vocabulary tables, hybrid models and prediction quality</summary>
 
 [**stories15M benchmark and reproduction**](reproduce/stories15m/) · 32 stories, 2,048 next-token predictions, five timed passes.
 In this first benchmark only the tied vocabulary changes. The six transformer layers stay in FP32.
@@ -146,7 +275,7 @@ Both chose the same token at every tested position. The six-field variant gained
 prediction over the smaller, faster 12-bit control. This comparison does not establish a
 benefit from the circle geometry. [Method, limitations and third-party terms](reproduce/stories15m/README.md).
 
-### Hybrid Q8 and Q4 with a shared vocabulary
+#### Hybrid Q8 and Q4 with a shared vocabulary
 
 [**Hybrid benchmarks and local build**](reproduce/hybrid/) · [**Optimization and controls**](reproduce/hybrid/reuse.md)
 
@@ -166,6 +295,8 @@ and full logits, sharing additional dot products gained 1.71% and 0.78%.
 The Cartesian grid beat both fixed and learned circle directions in speed
 and perplexity. Larger checkpoints were evaluated for vocabulary storage only.
 [Third-party terms and attribution](reproduce/hybrid/licenses/NOTICE.md).
+
+</details>
 
 ## License
 
