@@ -1,0 +1,45 @@
+{
+  "checked_revision": "bb85e5e856fafbb48ef33d896c6221fdd48c205f",
+  "source": "Hugging Face private staging download. Only the documentation, results and manifest change after this check.",
+  "weights_sha256": "b431255a2cc7ad74126cf035aaacf236cbde0db960825a01d44fbc34ad4b257b",
+  "verified_plain_sha256": "0199ad440dc8de5ec2cff9aac339f06e16ee2e696521f035144ef2fbfad852a9",
+  "matched_reference_tokens_of_96": {
+    "direct": 96,
+    "directions": 96
+  },
+  "prefix_positions_reused": 128,
+  "poem_next_word": "night",
+  "public_base_prompt": "The capital of France is",
+  "public_base_greedy_direct_and_lookup": " Paris, and the",
+  "rejected_unlisted_checkpoint": true,
+  "wiki": {
+    "original": {
+      "plain": {
+        "hits": 12305,
+        "targets": 32768,
+        "percent": 37.552,
+        "perplexity": 34.508
+      },
+      "qwen3-thales": {
+        "hits": 12826,
+        "targets": 32768,
+        "percent": 39.142,
+        "perplexity": 29.385
+      }
+    },
+    "fresh": {
+      "plain": {
+        "hits": 6233,
+        "targets": 16384,
+        "percent": 38.043,
+        "perplexity": 37.447
+      },
+      "qwen3-thales": {
+        "hits": 6489,
+        "targets": 16384,
+        "percent": 39.606,
+        "perplexity": 31.893
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+checkpoint,mlx_device,mlx_type,pair,first,cpp_ms,mlx_ms,equal_first_guesses_of_12,equal_token_positions_of_96,cpp_token_sha256,mlx_token_sha256
+Qwen3-0.6B-Base-4bit,cpu,bf16,1,cpp,6059.41108,118587.905708,12,94,60a7f98177347fef2b2960f1cce9cba6b03de82fb9728ec05a216124ce435aaa,56f8dd4c4e3e35b06d72bcf074afc3bea99940ddabdbed68059ab7e0d534c2e5
+Qwen3-0.6B-Base-4bit,cpu,bf16,2,mlx,6153.37683,118664.908375,12,94,60a7f98177347fef2b2960f1cce9cba6b03de82fb9728ec05a216124ce435aaa,56f8dd4c4e3e35b06d72bcf074afc3bea99940ddabdbed68059ab7e0d534c2e5
+Qwen3-0.6B-Base-4bit,cpu,bf16,3,cpp,6167.33338,119039.978084,12,94,60a7f98177347fef2b2960f1cce9cba6b03de82fb9728ec05a216124ce435aaa,56f8dd4c4e3e35b06d72bcf074afc3bea99940ddabdbed68059ab7e0d534c2e5
+Qwen3-0.6B-Base-4bit,cpu,bf16,4,mlx,6065.317,118919.693875,12,94,60a7f98177347fef2b2960f1cce9cba6b03de82fb9728ec05a216124ce435aaa,56f8dd4c4e3e35b06d72bcf074afc3bea99940ddabdbed68059ab7e0d534c2e5

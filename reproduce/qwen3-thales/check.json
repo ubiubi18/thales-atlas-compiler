@@ -412,8 +412,8 @@
     ]
   ],
   "sha256": {
-    "cache/qwen3-thales.safetensors": "920ab62f9f9f53cfa4b97cd67cdd1a012d0f71d6a4af26b7baab3932db8528cf",
-    "cache/qwen3-thales.idx": "1671a7f59ed5724113dc2a37511149921b0a741aab67fcf7d5bbb97c0f18636e",
+    "cache/qwen3-thales.safetensors": "b431255a2cc7ad74126cf035aaacf236cbde0db960825a01d44fbc34ad4b257b",
+    "cache/qwen3-thales.idx": "5a80311d7389bccfafe3f47ae439c18a7cb78a1417a3c3c0bac035cfa85969e8",
     "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
   }
 }

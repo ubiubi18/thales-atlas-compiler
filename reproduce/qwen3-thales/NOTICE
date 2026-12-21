@@ -1,5 +1,6 @@
 MODIFIED MODEL — Qwen3-0.6B-Base, Thales Q4 research conversion by ubiubi18
 
+Copyright 2024 Alibaba Cloud
 Source: Qwen Team, Qwen/Qwen3-0.6B-Base
 https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd
 The source weights and tokenizer are licensed under Apache License 2.0.
@@ -9,11 +10,12 @@ cache/qwen3-thales.safetensors contains independently converted, lossy weights.
 Changes include four-bit quantization, channel gains, rotations, joint rounding,
 a reordered vocabulary, and a fitted shared basis for the less frequent rows.
 The model is stored in the project's qwen3-shared-v1 layout. The CPU byte-offset
-index was generated for this specific conversion. tokenizer.json is unchanged.
-The Qwen team has not reviewed or endorsed this independent release.
+index was generated for this specific conversion. The tokenizer.json file and the
+original base configuration (base-config.json) are unchanged.
+This independent release is unaffiliated with the Qwen team.
 
 The program and original project contributions are distributed under the
-repository MIT license, included as LICENSE-CODE in the release archive.
+repository MIT license, included as LICENSE-CODE with the release.
 The upstream model license continues to apply to the model and tokenizer.
 
 The study used Z Lab's ParoQuant MLX backend for evaluation, copyright 2025
@@ -22,7 +24,14 @@ https://github.com/z-lab/paroquant/tree/9ee635a9c2e7d02c46b1c0ac4071d69afbbfc1f1
 
 Training and evaluation references include WikiText-2 raw by Stephen Merity,
 Caiming Xiong, James Bradbury and Richard Socher, based on work by Wikipedia
-contributors, as well as English and German FLORES passages used for token
+contributors, as well as English and German FLORES passages in Belebele (Bandarkar et al.) used for token
 frequencies and separate checks. No corpus passages are distributed here.
 https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1
+https://huggingface.co/datasets/facebook/belebele/tree/c8e56b6fb6e58e7000e648ffb8828375ac7c059b
 https://github.com/facebookresearch/flores
+Belebele references CC BY-SA 4.0. WikiText metadata lists CC BY-SA 3.0
+and GFDL, and its description also references CC BY-SA 4.0. Any corpus
+material remains subject to its own terms.
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by-sa/3.0/
+https://www.gnu.org/licenses/fdl-1.3.html

@@ -1,0 +1,9 @@
+checkpoint,representation,positions,nonzero_pairs,zeros,distinct_nonzero_pairs,directions,mean_directions,pairs_per_direction
+Qwen3-0.6B-Base,bf16,448,458752,0,458610,457164,1020.455,1.003
+Qwen3-0.6B-4bit-DWQ,codes,448,458702,50,91144,56320,125.714,8.145
+Qwen3-0.6B-4bit-DWQ,with_scale_and_bias,448,457527,1225,453400,385103,859.605,1.188
+Qwen3-0.6B-4bit,codes,448,458702,50,91149,56300,125.67,8.147
+Qwen3-0.6B-4bit,with_scale_and_bias,448,452810,5942,444674,178052,397.438,2.543
+Qwen3-0.6B-Base-4bit,codes,448,458703,49,91404,56440,125.982,8.127
+Qwen3-0.6B-Base-4bit,with_scale_and_bias,448,452754,5998,444852,178814,399.138,2.532
+uniform_random_4bit,codes,448,457003,1749,112174,64065,143.002,7.133

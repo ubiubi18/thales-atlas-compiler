@@ -17,7 +17,22 @@
 
 namespace ax {
 constexpr int N=1024, F=3072, H=128, L=28, V=151936, T=64, G=64;
+#ifdef THALES_MLX_BF16
+// MLX community Q4 stores scales, offsets and norms as BF16. Read the
+// original bytes directly. Extending BF16 to float32 is exact on ARM64.
+struct Half {
+    uint16_t bits;
+    operator float() const {
+        uint32_t word = uint32_t(bits) << 16;
+        float value;
+        __builtin_memcpy(&value, &word, sizeof(value));
+        return value;
+    }
+};
+static_assert(sizeof(Half) == 2);
+#else
 using Half=__fp16;
+#endif
 inline void require(bool ok,const char* why) { if(!ok) throw std::runtime_error(why); }
 struct File {
     std::ifstream index;

@@ -1,0 +1,321 @@
+{
+  "words": [
+    "sight",
+    "night",
+    "light",
+    "way",
+    "day",
+    "play"
+  ],
+  "weights": [
+    [
+      3,
+      4,
+      0,
+      0
+    ],
+    [
+      6,
+      8,
+      0,
+      0
+    ],
+    [
+      9,
+      12,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3,
+      4
+    ],
+    [
+      0,
+      0,
+      6,
+      8
+    ],
+    [
+      0,
+      0,
+      9,
+      12
+    ]
+  ],
+  "context": {
+    "out of": [
+      0
+    ],
+    "say good": [
+      1
+    ],
+    "greet the": [
+      1
+    ],
+    "dim the": [
+      2
+    ],
+    "by candle": [
+      2
+    ],
+    "room with": [
+      2
+    ],
+    "show the": [
+      3
+    ],
+    "whole long": [
+      4
+    ],
+    "start another": [
+      4
+    ],
+    "outside to": [
+      5
+    ],
+    "love to": [
+      5
+    ],
+    "come and": [
+      5
+    ]
+  },
+  "bonus": 25,
+  "routes": [
+    {
+      "offset": 0,
+      "pair": [
+        3,
+        4
+      ],
+      "copies": 1,
+      "length": 5.0
+    },
+    {
+      "offset": 0,
+      "pair": [
+        3,
+        4
+      ],
+      "copies": 2,
+      "length": 10.0
+    },
+    {
+      "offset": 0,
+      "pair": [
+        3,
+        4
+      ],
+      "copies": 3,
+      "length": 15.0
+    },
+    {
+      "offset": 2,
+      "pair": [
+        3,
+        4
+      ],
+      "copies": 1,
+      "length": 5.0
+    },
+    {
+      "offset": 2,
+      "pair": [
+        3,
+        4
+      ],
+      "copies": 2,
+      "length": 10.0
+    },
+    {
+      "offset": 2,
+      "pair": [
+        3,
+        4
+      ],
+      "copies": 3,
+      "length": 15.0
+    }
+  ],
+  "demo": [
+    {
+      "first": "The moon is up, the stars are bright.",
+      "second": "I close my eyes and say good",
+      "cues": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "phrase": "say good",
+      "base": [
+        10,
+        20,
+        30,
+        0,
+        0,
+        0
+      ],
+      "bonus": [
+        0,
+        25,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scores": [
+        10,
+        45,
+        30,
+        0,
+        0,
+        0
+      ],
+      "probabilities": [
+        0.12087912087912088,
+        0.5054945054945055,
+        0.34065934065934067,
+        0.01098901098901099,
+        0.01098901098901099,
+        0.01098901098901099
+      ],
+      "choice": "night"
+    },
+    {
+      "first": "The moon is up, the stars are bright.",
+      "second": "I reach across and dim the",
+      "cues": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "phrase": "dim the",
+      "base": [
+        10,
+        20,
+        30,
+        0,
+        0,
+        0
+      ],
+      "bonus": [
+        0,
+        0,
+        25,
+        0,
+        0,
+        0
+      ],
+      "scores": [
+        10,
+        20,
+        55,
+        0,
+        0,
+        0
+      ],
+      "probabilities": [
+        0.12087912087912088,
+        0.23076923076923078,
+        0.6153846153846154,
+        0.01098901098901099,
+        0.01098901098901099,
+        0.01098901098901099
+      ],
+      "choice": "light"
+    },
+    {
+      "first": "The moon is up, the stars are bright.",
+      "second": "A little owl flies out of",
+      "cues": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "phrase": "out of",
+      "base": [
+        10,
+        20,
+        30,
+        0,
+        0,
+        0
+      ],
+      "bonus": [
+        25,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scores": [
+        35,
+        20,
+        30,
+        0,
+        0,
+        0
+      ],
+      "probabilities": [
+        0.3956043956043956,
+        0.23076923076923078,
+        0.34065934065934067,
+        0.01098901098901099,
+        0.01098901098901099,
+        0.01098901098901099
+      ],
+      "choice": "sight"
+    },
+    {
+      "first": "The sun is out. The clouds drift away.",
+      "second": "We take our toys outside to",
+      "cues": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "phrase": "outside to",
+      "base": [
+        0,
+        0,
+        0,
+        10,
+        20,
+        30
+      ],
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        25
+      ],
+      "scores": [
+        0,
+        0,
+        0,
+        10,
+        20,
+        55
+      ],
+      "probabilities": [
+        0.01098901098901099,
+        0.01098901098901099,
+        0.01098901098901099,
+        0.12087912087912088,
+        0.23076923076923078,
+        0.6153846153846154
+      ],
+      "choice": "play"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+model,poem,cue,target,free,token_id,candidate,rank,p_expected
+bf16,1,say good,night,night,9287,night,2,0.3225947618484497
+bf16,2,dim the,light,light,3100,light,1,0.1692328006029129
+bf16,3,out of,sight,the,279,sight,20,0.001217997050844133
+bf16,4,outside to,play,play,1486,play,1,0.7978148460388184
+plain,1,say good,night,night,9287,night,2,0.2282845675945282
+plain,2,dim the,light,lights,12711,light,3,0.06079067662358284
+plain,3,out of,sight,the,279,sight,13,0.007330673281103373
+plain,4,outside to,play,play,1486,play,1,0.5858601331710815
+tied,1,say good,night,night,3729,night,1,0.49624499678611755
+tied,2,dim the,light,light,3100,light,1,0.10517999529838562
+tied,3,out of,sight,the,279,sight,20,0.0012884953757748008
+tied,4,outside to,play,play,1486,play,1,0.7633787393569946
+tied+bik49152r256,1,say good,night,night,3729,night,1,0.5031435489654541
+tied+bik49152r256,2,dim the,light,light,3100,light,1,0.10668296366930008
+tied+bik49152r256,3,out of,sight,the,279,sight,20,0.0012891729129478335
+tied+bik49152r256,4,outside to,play,play,1486,play,1,0.7644906640052795
+osc+bik49152r256,1,say good,night,night,3729,night,1,0.34622713923454285
+osc+bik49152r256,2,dim the,light,lights,12711,light,2,0.1029931828379631
+osc+bik49152r256,3,out of,sight,the,279,sight,19,0.001267178449779749
+osc+bik49152r256,4,outside to,play,play,1486,play,1,0.7765184044837952

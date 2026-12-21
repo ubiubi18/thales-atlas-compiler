@@ -3,7 +3,7 @@
 [![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ·
 [Most spectacular](#five-most-spectacular-findings) · [Most useful](#five-most-useful-findings) ·
 [Two ideas in plain words](#two-ideas-in-plain-words) · [More findings](#more-findings) ·
-[Reproduce](reproduce/)
+[Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model and runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
 
 How much of a neural network’s work can we do once and reuse? We tested that
 question on models ranging from a tiny character predictor to Qwen3-8B.
@@ -149,7 +149,17 @@ between 9 and 3. It’s still a square corner. That’s Thales’ rule.
 We use the clock like a dial. A pair of numbers becomes an arrow. A dot
 on the rim tells us which way it points. We also remember how long it is.
 If three arrows point the same way, the computer can do one sum and
-stretch the answer three different amounts.
+stretch the answer three different amounts. All three must use the same
+inputs. If the inputs change, we need a fresh sum.
+
+[Follow a six-word model as it finishes a poem](GUIDE.md#02-finish-the-poem) · [Training poems and code](reproduce/poem/)
+
+<details>
+<summary>Watch one shared sum help three words compete (GIF)</summary>
+
+<img src="assets/guide/02-poem.gif" width="540" alt="A tiny model scores sight, night and light from the same first line. The words say good lift night from 20 points to 45.">
+
+</details>
 
 <details>
 <summary>See one calculation give three answers</summary>
@@ -183,6 +193,37 @@ correction saved more space.
 
 New work starts here. The lists above change only when a new result is more
 surprising or more useful than one it would replace.
+
+### Qwen3-0.6B on a small computer
+
+[**Get the model and CPU runner**](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4) · [Benchmark](reproduce/qwen3-thales/BENCHMARK.md) · [Try public MLX checkpoints](reproduce/qwen3-thales/DIRECTIONS.md)
+
+We combined rotations, joint rounding and vocabulary sharing. Our modified
+Qwen3-0.6B-Base weight file is **12.4% smaller** than our plain four-bit
+conversion. It got **521 more next tokens right out of 32,768** on WikiText-2
+and 256 more out of 16,384 on a fresh panel. An evenly spaced rotation model
+tied the first score. The original higher-precision model still scored higher.
+
+Across four short conversations the M1 Max CPU measured **5.7% higher
+throughput** in a 12-pair repeat, after an initial +8.2%. A separate
+12-pair run on the downloaded release measured +4.8%. The GPU result was
+−3.3%. The faster CPU path uses direct math. Reusing directions explicitly
+was slower on both our file and three third-party four-bit checkpoints.
+
+On a [public MLX Base file](reproduce/qwen3-thales/DIRECTIONS.md), the direct
+CPU runner produced 15.64 tokens/s versus 4.89 for MLX-LM on the CPU with
+FP32 arithmetic. All 96 tokens matched. The GPU was much faster at
+390.73 tokens/s. This separate software comparison uses unchanged public
+weights.
+
+<details>
+<summary>See the Qwen3 result and how direction reuse works (GIF)</summary>
+
+<img src="assets/guide/01-thales-circle.gif" width="540" alt="We cut about 41 MB from Qwen3. The video explains the three changes and shows a separate example of using a shared direction for three scores.">
+
+[Watch the lookup comparison](GUIDE.md#12-qwen3) · [Check the numbers](reproduce/qwen3-thales/)
+
+</details>
 
 ### Qwen3-8B page adapters
 
@@ -373,6 +414,11 @@ and perplexity. Larger checkpoints were evaluated for vocabulary storage only.
 The [MIT License](LICENSE) covers original contributions by `ubiubi18`,
 including any rights held in `weights.npz`. Third-party code, models and
 datasets retain their own terms. See the notices in each experiment directory.
+
+The modified [Qwen3 checkpoint](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
+and original tokenizer are distributed separately under the
+[Apache License 2.0](reproduce/qwen3-thales/LICENSE-QWEN). See the
+[conversion notice and attribution](reproduce/qwen3-thales/NOTICE).
 
 The classifiers use scikit-learn’s `load_digits` subset of
 [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49),

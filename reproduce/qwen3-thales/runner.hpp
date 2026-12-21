@@ -2,6 +2,9 @@
 // The AX order of operations with the BC grouped matvec for independent requests.
 #pragma once
 #include "ba-bc/bc/target.hpp"
+#ifdef THALES_DIRECTIONS
+#include "directions.hpp"
+#endif
 #include <chrono>
 #include <sys/resource.h>
 #include <iostream>
@@ -10,7 +13,12 @@
 
 namespace run {
 using namespace ax;
-using bc::Vec; using bc::Wide; using bc::Scores; using bc::linear;
+using bc::Vec; using bc::Wide; using bc::Scores;
+#ifdef THALES_DIRECTIONS
+using directions::linear;
+#else
+using bc::linear;
+#endif
 struct Mapped {
     std::ifstream index;
     uint64_t size=0,rotated=0,count=0,hot=V,rank=0;

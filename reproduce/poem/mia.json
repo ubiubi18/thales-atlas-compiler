@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "atlas_guided": {
+      "bytes": 337236640,
+      "sha256": "d272e092125b7011b7182414b1b2626655e3b1d2425e88b3fe12ebc64e179aca"
+    },
+    "ridge3": {
+      "bytes": 337236640,
+      "sha256": "4854d74543b26ab60fd8536b4487966a76be5752c180a12afa1c3050bfc8216e"
+    },
+    "tied": {
+      "bytes": 337236640,
+      "sha256": "8c613c05e5389c7edead57be2c0e470de009e30d9ba8e692413d52781fe76c79"
+    },
+    "top_token": "greedy across 151,936 outputs on Qwen3-0.6B-Base, no chat template",
+    "selection": "Illustrative prompts with an intended one-token completion. Examples are not the WikiText-2 test."
+  },
+  "examples": [
+    {
+      "prompt": "Mia has a pet cat. The cat has four legs and one",
+      "intended_word": "tail",
+      "atlas_guided": {
+        "token_id": 4478,
+        "token": " foot",
+        "probability": 0.07542598247528076,
+        "intended_id": 9787,
+        "intended_probability": 0.0560518279671669,
+        "intended_rank": 3
+      },
+      "ridge3": {
+        "token_id": 9787,
+        "token": " tail",
+        "probability": 0.24224020540714264,
+        "intended_id": 9787,
+        "intended_probability": 0.24224020540714264,
+        "intended_rank": 1
+      },
+      "tied": {
+        "token_id": 9787,
+        "token": " tail",
+        "probability": 0.3150576651096344,
+        "intended_id": 9787,
+        "intended_probability": 0.3150576651096344,
+        "intended_rank": 1
+      }
+    }
+  ]
+}

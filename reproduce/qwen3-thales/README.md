@@ -1,111 +1,147 @@
+---
+license: apache-2.0
+base_model: Qwen/Qwen3-0.6B-Base
+base_model_relation: quantized
+pipeline_tag: text-generation
+inference: false
+tags:
+- qwen3
+- quantized
+- 4-bit
+- apple-silicon
+- research
+---
+
 # Qwen3-0.6B-Base · Thales Q4
 
-**[Download the model and CPU runner](https://github.com/ubiubi18/thales-atlas-compiler/releases/download/qwen3-thales-v1/qwen3-thales-v1.zip)** · [Release and checksums](https://github.com/ubiubi18/thales-atlas-compiler/releases/tag/qwen3-thales-v1) · [Illustrated guide](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/GUIDE.md#12-qwen3)
+**An experimental text completion model with 294 MB of weights.** We reduced
+the weight file by **12.4%** compared with our plain four-bit conversion.
+On an Apple M1 Max CPU, our repeat test produced **5.7% more tokens per second**
+across four short conversations. On WikiText-2 the model got **521 more next
+tokens right out of 32,768**. A separate set of 16,384 targets gave 256 more.
+A clean download reproduced both accuracy results. Its own CPU timing
+series measured **+4.8%** over the same plain baseline.
 
-This is the checkpoint in the opening animation. It continues text. It uses
-a custom four-bit layout with a shared vocabulary, so use the bundled runner.
-A stock Transformers, llama.cpp or Ollama loader cannot read this layout directly.
-The base model has no instruction tuning. The supplied CPU example supports
-**64 tokens total**, including both the prompt and the completion.
+[Download the complete model](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
+[Benchmark instructions](BENCHMARK.md) · [Try three third-party files](DIRECTIONS.md) ·
+[Illustrated guide](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/GUIDE.md#01-thales-and-ai)
 
-## Try it on an Apple Silicon Mac
+**You need the included runner.** This is a lossy, modified copy of
+[Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd).
+It uses custom vocabulary sharing and rotation tensors. A standard Qwen3
+loader in Transformers, Ollama or llama.cpp cannot interpret this layout
+directly. Download the whole folder, including the source and index.
+The base model continues text and has no chat instruction tuning.
+The supplied CPU demo supports **64 total tokens**, prompt plus completion.
 
-Use a native arm64 terminal with Python 3.10+ and Apple’s Command Line Tools.
-Download the release ZIP above and unzip it. From the extracted folder, run
+## Run it on an Apple Silicon Mac
+
+Use a native arm64 terminal with Apple's Command Line Tools and Python 3.11
+or newer. These examples use a fresh directory. Review the Python and C++
+source before running it. No model-supplied Python runs at download time.
 
 ```sh
-python3 run.py --check
+python3 -m venv thales-env
+source thales-env/bin/activate
+python -m pip install huggingface_hub tokenizers
+hf download Ubiubi18/Qwen3-0.6B-Base-Thales-Q4 --local-dir ./thales-q4
+cd thales-q4
+python run.py --check
 ```
 
-This checks the file hashes, compiles the C++17 runner in a temporary directory
-and runs the original four-stream workload offline. Expect 96 matching output
-token IDs and 128 reused input positions. The check compares the released
-model with its own recorded outputs. It prints a single session rate. A single
-rate cannot establish the improvement against the other model.
+The offline check verifies the file hashes, compiles the CPU runner in a
+temporary folder and replays 12 requests. Expect **96 matching output token
+IDs and 128 reused input positions**. It compares with this checkpoint's own
+reference. A single run cannot show a speedup against a different checkpoint.
 
-To complete the poem, install the tokenizer in a virtual environment and run
+Try finishing the poem. The measured continuation was **night**.
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install tokenizers
-.venv/bin/python run.py 'The moon is up, the stars are bright.
+python run.py 'The moon is up, the stars are bright.
 I close my eyes and say good' --tokens 1
 ```
 
-The measured continuation was **night**. This command uses the Qwen3 model.
-The six-word teaching model in the guide is a separate example.
-The source checkout alone omits the weights, tokenizer and CPU offset index.
-The release archive includes all three.
+## What the shortcut actually does
 
-## What improved
+If your inputs are 2 and 1, the weights (3, 4) give 2 × 3 + 1 × 4 = 10.
+Double the weights to (6, 8) and the score doubles to 20. Both pairs point in
+the same direction. For these inputs we can calculate one score and reuse it.
 
-My agent and I measured both four-bit models with the same settings. The
-baseline is a plain affine Q4 conversion of the same Qwen3-0.6B-Base source.
+Try that idea on this checkpoint with **the same 12 requests**.
 
-| Measurement | Plain Q4 | This model | Change |
+```sh
+python run.py --directions --check
+```
+
+The optional kernel computes 145 direction scores for each new pair of inputs.
+It uses lengths to fill a 256-entry table, then reads it across many output rows
+and applies each block's scale and offset. When the input changes, the scores
+must be recomputed. The table lookups were **slower** than vector arithmetic.
+Our faster benchmark uses direct arithmetic. It shares vocabulary weights,
+unpacks weights for several requests at once and reuses matching prompt
+prefixes. Downloading a `.safetensors` file alone enables none of these features.
+
+In a separate four-pair check on the downloaded release, the direct kernel
+averaged **16.31 tokens/s** and direction lookup **2.32 tokens/s**. We also
+found repeated directions in three public MLX Qwen3 checkpoints. Every one
+ran faster with direct math.
+
+**A separate software comparison.** On the public MLX Community Base
+four-bit file, our direct CPU runner produced **15.64 tokens/s** versus
+**4.89** for MLX-LM on the CPU with FP32 arithmetic. That is 3.20× the
+throughput on this workload, with all 96 tokens matching. MLX-LM on the
+M1 Max GPU reached **390.73 tokens/s**. These measurements use a different
+checkpoint from the one hosted here. [See the matched comparisons](DIRECTIONS.md).
+
+## What we measured
+
+| Test | Plain Q4 | Thales Q4 | Difference |
 |---|---:|---:|---:|
-| Weight file, bytes | 335,450,600 | 293,966,240 | 12.37% smaller |
-| M1 Max CPU, four concurrent chats, output tokens/s | 15.08 | 16.32 | 8.2% higher |
-| WikiText-2 correct next tokens | 12,305 | 12,826 | 521 more of 32,768 |
-| WikiText-2 top-1 accuracy | 37.55% | 39.14% | +1.59 percentage points |
+| Weight file, bytes | 335,450,600 | 293,966,496 | 12.37% smaller |
+| M1 Max CPU, four streams, first 6 pairs | 15.08 tokens/s | 16.32 tokens/s | +8.2% |
+| M1 Max CPU, same task, 12 new pairs | 15.29 tokens/s | 16.17 tokens/s | +5.7% |
+| M1 Max CPU, downloaded release, 12 pairs | 14.53 tokens/s | 15.23 tokens/s | +4.8% |
+| WikiText-2 next tokens, original 32,768 | 12,305 | 12,826 | +521 |
+| WikiText-2 next tokens, fresh 16,384 | 6,233 | 6,489 | +256 |
+| German confirmation, 8,192 targets | 3,241 | 3,185 | −56 |
 
-The unrounded gain of 8.245093% rounds to **8.2%**.
-File sizes exclude the 10,424-byte CPU index, tokenizer, source, and documentation.
-These weights are lossy. They cannot reconstruct the original BF16 file. The
-original scored 13,248 of 32,768 (40.43%), higher than either four-bit model.
+The four-stream comparison includes prompt processing and generation.
+Both models use the same batching and prefix cache. The gain varies with
+hardware and load. On the M1 Max GPU our model was **3.3% slower**.
+The file comparison excludes the 10,424-byte CPU index, tokenizer and code.
+The 256-byte release notice leaves every stored tensor unchanged.
 
-**What did and didn’t carry over.** The timings cover four short, related
-conversations on one Apple M1 Max. With the same task on the GPU, this model
-had 3.3% lower throughput across 12 pairs. On a separate German confirmation
-sample it scored 38.88%, down from 39.56%. English next-token accuracy does
-not measure factual correctness or overall chat quality.
+**How strong is the accuracy result?** The first English test went from
+37.55% to 39.14%. We gained 1,852 correct guesses and lost 1,331. A stronger
+plain Q4 conversion with improved rounding narrowed the net gain to 118.
+An evenly spaced rotation model tied this one. The original BF16 model
+got 422 more right. These checks measure next-token predictions. They do
+not establish better answers in general or an advantage unique to Thales'
+angles. See [all controls and limitations](BENCHMARK.md).
 
-## Which changes went into the model
+## How we made it smaller
 
-My agent and I started with [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd).
-The conversion rotates pairs of weights and rescales channels before
-four-bit quantization, then rounds groups of weights together. The token table keeps
-49,152 individual rows. Each of the remaining 102,784 rows uses 256 four-bit
-coefficients over a shared bank. All 151,936 output scores are available.
+We rescaled channels, rotated adjacent pairs of weights and chose four-bit
+values together so rounding errors could cancel. The 49,152 rows chosen by token frequency and special-token status
+keep their own weights. The remaining 102,784 use 256
+coefficients each over a shared bank. All 151,936 output scores are available.
 
-The selected model in the records is `tied+bik49152r256`. It uses English and
-German token counts and no optional oscillator. The vocabulary fit used English
-training states. The bilingual adjustment followed an earlier German result,
-after the WikiText results were already available. This was an exploratory experiment.
+The recorded variant is `tied+bik49152r256`, without the experimental oscillator.
+We fitted the shared representation on English training states and used English
+and German frequency counts to select rows. We chose the bilingual adjustment
+after an earlier German result and had already seen the original WikiText panel.
+The fresh panel uses different positions in that same corpus. Neither is an
+independent multi-domain review. The weight conversion is lossy and cannot
+reconstruct the BF16 original.
 
-The faster CPU run uses direct arithmetic. A separate direction lookup was slower
-on all six tested tables. The combined comparison cannot isolate an advantage
-from Thales angles alone. See the [underlying rounding experiment](https://github.com/ubiubi18/thales-atlas-compiler/tree/main/reproduce/ba-bc/bb).
+## Attribution and files
 
-## Check the evidence
+**Modified by ubiubi18. Copyright 2024 Alibaba Cloud.**
+The Qwen model and unmodified tokenizer are distributed under the
+[Apache License 2.0](LICENSE-QWEN). The independent runner and project code
+use the [MIT license](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/LICENSE).
+See [NOTICE](NOTICE) for changes, data sources and dependencies.
+This is an independent research conversion with no endorsement from the Qwen team.
 
-- [Paired session times](results/sessions.csv) and [computed ratios](results/comparison.json).
-  Both variants processed four conversations of three turns with 24 input
-  and eight output tokens per turn. Both reused a 16-token prefix on later
-  turns and used a capacity of 32 positions per stream. Divide 96 by each
-  session duration in seconds. The geometric mean of the six paired CPU
-  ratios was 1.08245093. This model won six of six. Total session time
-  includes prompt handling and decoding. It excludes compilation, loading
-  and warm-up. Other work was running on the Mac during the CPU measurements.
-- [Prediction counts](results/predictions.csv) and [checkpoint recheck](results/recheck.json).
-  MLX scored the entire vocabulary. Join the rows of the
-  [WikiText-2 raw test split](https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1)
-  with newlines and use the original tokenizer with no added special tokens.
-  Take 129-token windows at offsets `256 + 1024i` and `131072 + 384i`,
-  for i from 0 through 127. Each fresh window yields 128 next-token targets.
-  The two panels contain 16,384 targets each. The 64-token CPU example
-  replays the timed workload only. MLX scored the longer evaluation windows.
-- [Table timings](results/arrow-times.csv) and [summary](results/arrow-summary.csv).
-  This separate [six-table test](results/arrow-inputs.csv) used the oscillator
-  variant, with 12 inputs per matrix. Compare `one_per_direction` against `neon`.
-  These are isolated matrix tests, separate from the four-chat experiment.
-- [Replay inputs and file hashes](check.json). The four short stories and
-  questions were created for the timing test. They contain no evaluation corpus.
-
-## Files and licensing
-
-The SHA-256 of `cache/qwen3-thales.safetensors` is
-`920ab62f9f9f53cfa4b97cd67cdd1a012d0f71d6a4af26b7baab3932db8528cf`.
-The original tokenizer is unchanged. Read [NOTICE](NOTICE) and the bundled
-[Apache 2.0 license](LICENSE-QWEN) for the model. Project code is MIT licensed.
-This is an independent research conversion by ubiubi18.
+[File checksums and test inputs](check.json) · [Release and benchmark tensor identity](results/release.json) ·
+[Source on GitHub](https://github.com/ubiubi18/thales-atlas-compiler/tree/main/reproduce/qwen3-thales)
