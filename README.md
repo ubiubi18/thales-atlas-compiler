@@ -16,26 +16,61 @@ question on models ranging from a tiny character predictor to Qwen3-8B.
    per second as the expanded runner with the same cache. A Cartesian grid was just
    as fast and predicted better.
 
+   <details>
+   <summary>Where do shared calculations and six spheres help? (GIF)</summary>
+
+   <img src="assets/findings/six-spheres.gif" width="540" alt="Thales’ circle becomes a sphere. One shared sum gives 28, 56 and 84. A byte selects three weights on a sphere. The archive restores all 110,203 bytes of the integer model.">
+
+   </details>
+
 2. **[Qwen3-8B switched adapters about 102× faster.](reproduce/pte-switch/live/)**
    Preparing the adapters ahead of time cut three switches from **99.43 to 0.98 ms**
    on an ARM64 Linux VM. All 24 requests matched their reference tokens and scores.
    Generating the text still took almost the entire **117-second** cycle.
+
+   <details>
+   <summary>Why did a 102× faster switch barely change the wait? (GIF)</summary>
+
+   <img src="assets/findings/adapter-switching.gif" width="540" alt="Preparing three adapter views in advance cuts switching to under one millisecond. Both complete cycles still take about 117 seconds.">
+
+   </details>
 
 3. **[Four-bit weights averaged less than four bits even with scales.](reproduce/#fp4-block-packets)**
    On 18 DeepSeek expert matrices, storage fell from **4.250 to 3.723 bits per weight**
    on average. All 212,336,640 codes and 6,635,520 scales came back exactly.
    Forty held-out slices averaged 3.732 bits. This measures storage only.
 
+   <details>
+   <summary>How can four bits take less space? (GIF)</summary>
+
+   <img src="assets/findings/four-bit-storage.gif" width="540" alt="Short codes for common patterns reduce average storage to 3.723 bits per weight including scales. Every weight and scale is restored.">
+
+   </details>
+
 4. **[Less accurate weights produced more accurate scores.](reproduce/ba-bc/bb/#follow-up--the-shared-vocabulary)**
    In Qwen3-0.6B’s vocabulary table, a rounding change increased squared weight
    error by **26%** and cut squared output error on held-out inputs by **83%**.
    The errors can cancel when the model adds up the contributions.
+
+   <details>
+   <summary>How can a bigger rounding mistake help? (GIF)</summary>
+
+   <img src="assets/findings/error-cancellation.gif" width="540" alt="Rounding 2.4 and 3.4 to 2 and 4 gives a closer sum. In a Qwen3 table, squared score error fell by 83% even though squared weight error rose.">
+
+   </details>
 
 5. **[An 8 KiB index replaced a 1.20 MB table.](reproduce/av-az/ay/#second-panel--reuse-the-input-table-directly)**
    A small draft model reused its input table to suggest tokens. The larger model
    checked several guesses at once. On 16 TinyStories prompts, the Pi 4 went from
    **5.99 to 10.78 tokens/s** with all 512 tokens unchanged. Keeping the separate
    table gave 10.90 tokens/s.
+
+   <details>
+   <summary>How can two AIs finish a story faster? (GIF)</summary>
+
+   <img src="assets/findings/story-draft.gif" width="540" alt="A small model suggests the next pieces of a fox story. The larger one checks them together. An 8 KiB index lets the draft reuse its own table.">
+
+   </details>
 
 ## Five most useful findings
 
@@ -45,16 +80,37 @@ question on models ranging from a tiny character predictor to Qwen3-8B.
    at [0.6B](reproduce/ba-bc/bb/), **24.20 to 22.82** at 1.7B and **18.11 to 17.21**
    at 4B. Lower perplexity means better next-token predictions on average.
 
+   <details>
+   <summary>Why did Qwen3 give Mia’s cat a foot? (GIF)</summary>
+
+   <img src="assets/findings/better-rounding.gif" width="540" alt="A counting game shows why rounding weights together can give a better total. In the Qwen3 example, the top guess changes from foot to tail. Both four-bit files use 337,236,640 bytes.">
+
+   </details>
+
 2. **[Reserve memory for the request at hand.](reproduce/arm-atlas/AU.md#short-requests-and-memory)**
    For eight short prompts, starting with 256 token positions instead of 4,096 cut
    peak Qwen3-0.6B worker memory from **848 to 427 MiB** on the Pi 4 and **957 to
    536 MiB** on the M1 Max. All answers matched. A long request can grow the buffer
    for the rest of the session.
 
+   <details>
+   <summary>How much room does a short chat need? (GIF)</summary>
+
+   <img src="assets/findings/short-requests.gif" width="540" alt="The AI starts with space for 256 tokens and grows when needed. Eight short prompts used 427 MiB of peak worker memory on the Pi 4, down from 848 MiB. All answers matched.">
+
+   </details>
+
 3. **[Unpack weights once for several requests.](reproduce/arm-atlas/AU.md#full-model-with-a-fixed-4096-position-context)**
    Compared with stock llama.cpp on the same Qwen3-0.6B file, our CPU runner
    increased total decode throughput by **68.8%** across four requests on the Pi 4
    and **67.6%** across eight on the M1 Max. These gains include faster CPU kernels.
+
+   <details>
+   <summary>How can four requests share the same weights? (GIF)</summary>
+
+   <img src="assets/findings/batching.gif" width="540" alt="Four requests reuse a row of weights while keeping separate scores. Together with faster CPU code, this raised total decoding throughput by 68.8% on the Pi 4.">
+
+   </details>
 
 4. **[Train the model to share weights when RAM is tight.](reproduce/thales-spheres/ram/)**
    On the M1 Max, retraining a character model cut its cached model data by
@@ -63,10 +119,24 @@ question on models ranging from a tiny character predictor to Qwen3-8B.
    table preserved every prediction and saved **22.9%** of model RAM at a **3.3%**
    throughput cost.
 
+   <details>
+   <summary>How can two letters share a weight? (GIF)</summary>
+
+   <img src="assets/findings/weight-sharing.gif" width="540" alt="Adding two inputs before using a shared weight saves a multiplication. Training for reuse and packing tables cut model memory by 37% while changing about one in five top guesses.">
+
+   </details>
+
 5. **[Reuse the opening of related prompts.](reproduce/arm-atlas/AU2.md#consecutive-prompts)**
    For three short questions with the same opening, enabling prefix reuse in
    Qwen3-0.6B cut the whole session from **7.55 to 5.08 seconds** on the Pi 4 and
    **559 to 399 ms** on the M1 Max. Unrelated prompts skipped no work.
+
+   <details>
+   <summary>How can the AI read one library story just once? (GIF)</summary>
+
+   <img src="assets/findings/prefix-reuse.gif" width="540" alt="Three prompts about a library start the same way. Using the saved opening avoids processing 40 of 70 input tokens again. The Pi 4 session fell from 7.55 to 5.08 seconds.">
+
+   </details>
 
 ## Two ideas in plain words
 
