@@ -3,7 +3,7 @@
 [![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ·
 [Most spectacular](#five-most-spectacular-findings) · [Most useful](#five-most-useful-findings) ·
 [Two ideas in plain words](#two-ideas-in-plain-words) · [More findings](#more-findings) ·
-[Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model and runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
+[Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model (private)](GUIDE.md#01-thales-and-ai)
 
 How much of a neural network’s work can we do once and reuse? We tested that
 question on models ranging from a tiny character predictor to Qwen3-8B.
@@ -196,7 +196,9 @@ surprising or more useful than one it would replace.
 
 ### Qwen3-0.6B on a small computer
 
-[**Get the model and CPU runner**](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4) · [Benchmark](reproduce/qwen3-thales/BENCHMARK.md) · [Try public MLX checkpoints](reproduce/qwen3-thales/DIRECTIONS.md)
+Our [Thales Q4 model](GUIDE.md#01-thales-and-ai) is currently private on Hugging Face pending further testing.
+
+[CPU runner source](reproduce/qwen3-thales/) · [Benchmark](reproduce/qwen3-thales/BENCHMARK.md) · [Try public MLX checkpoints](reproduce/qwen3-thales/DIRECTIONS.md)
 
 We combined rotations, joint rounding and vocabulary sharing. Our modified
 Qwen3-0.6B-Base weight file is **12.4% smaller** than our plain four-bit
@@ -415,7 +417,7 @@ The [MIT License](LICENSE) covers original contributions by `ubiubi18`,
 including any rights held in `weights.npz`. Third-party code, models and
 datasets retain their own terms. See the notices in each experiment directory.
 
-The modified [Qwen3 checkpoint](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
+The modified [Qwen3 checkpoint](reproduce/qwen3-thales/)
 and original tokenizer are distributed separately under the
 [Apache License 2.0](reproduce/qwen3-thales/LICENSE-QWEN). See the
 [conversion notice and attribution](reproduce/qwen3-thales/NOTICE).

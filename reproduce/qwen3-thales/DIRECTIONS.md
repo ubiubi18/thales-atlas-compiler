@@ -136,8 +136,9 @@ offsets and norms into FP32 and maps the four-bit codes unchanged. A differently
 formatted or unknown checkpoint is rejected. A safetensors container does
 not specify how to execute a model.
 
-Start in the [full release folder](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main)
-on an Apple Silicon Mac with Python 3.11+ and Command Line Tools.
+Start in `reproduce/qwen3-thales/` on an Apple Silicon Mac with Python 3.11+
+and Command Line Tools. The public MLX tests below work without our model.
+Our Thales Q4 model is currently private on Hugging Face pending further testing.
 
 ```sh
 mkdir -p public-base
@@ -149,6 +150,11 @@ python3 compare_directions.py --external public-base/model.safetensors --prompt 
 python3 compare_directions.py --external public-base/model.safetensors --prompt 'The capital of France is' --tokens 4 --directions
 python3 count_directions.py public-base/model.safetensors
 python3 compare_directions.py --external public-base/model.safetensors --pairs 4 > my-base.csv
+```
+
+If you already have the complete Thales Q4 folder, run this optional comparison from that folder.
+
+```sh
 python3 compare_directions.py --pairs 4 > my-thales.csv
 ```
 

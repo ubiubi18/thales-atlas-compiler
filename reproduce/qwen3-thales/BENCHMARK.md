@@ -1,5 +1,9 @@
 # Reproduce the Qwen3 comparison
 
+> [!NOTE]
+> The Thales Q4 model is currently private on Hugging Face pending further testing.
+> Replaying the comparison requires an existing copy or access to the private model.
+
 The CPU and English accuracy tests use the **same tensors and two different
 runtimes**. The C++ demo handles short requests. MLX scores full 128-token
 output sequences on the GPU. Neither test sends your prompts to a service.
@@ -146,7 +150,7 @@ with a range of −0.11 to +0.80. We cannot attribute the gains to the circle al
 [Additional language checks](results/predictions.csv) use 8,192 targets each
 from separate English and German passages. English rose from 36.83% to 38.66%.
 German fell from 39.56% to 38.88%. The [checkpoint recheck](results/recheck.json)
-covers the original 32,768 targets. Data sources are listed in [NOTICE](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/blob/main/NOTICE).
+covers the original 32,768 targets. Data sources are listed in [NOTICE](NOTICE).
 
 ## 4. Separate the runner from the weights
 
