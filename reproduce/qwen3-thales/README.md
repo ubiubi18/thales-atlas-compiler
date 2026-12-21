@@ -138,9 +138,9 @@ reconstruct the BF16 original.
 
 **Modified by ubiubi18. Copyright 2024 Alibaba Cloud.**
 The Qwen model and unmodified tokenizer are distributed under the
-[Apache License 2.0](LICENSE-QWEN). The independent runner and project code
+[Apache License 2.0](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/blob/main/LICENSE-QWEN). The independent runner and project code
 use the [MIT license](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/LICENSE).
-See [NOTICE](NOTICE) for changes, data sources and dependencies.
+See [NOTICE](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/blob/main/NOTICE) for changes, data sources and dependencies.
 This is an independent research conversion with no endorsement from the Qwen team.
 
 [File checksums and test inputs](check.json) · [Release and benchmark tensor identity](results/release.json) ·
