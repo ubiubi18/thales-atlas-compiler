@@ -19,11 +19,22 @@ def read(path):
 
 def rows():
     speed=read(OUT/"deployment-all.json")
-    # Original timing data retain the exact hashes from the run. Only the
-    # defaults for the corpus location differ in the two published scripts.
+    # Keep the original digests. Two scripts changed corpus paths at
+    # publication. The later grid study extended the decoders and cache tests.
     portable=read(OUT/"portable-paths.json") if OUT==ROOT/"recorded" else {}
     if portable and set(portable)!={"language.py","check_deploy.py"}:
         raise ValueError("Unexpected source path change")
+    if portable:
+        updates=read(ROOT/"grids"/"decoder-changes.json")
+        if set(updates)!={"scale_code.py","deploy.cpp","check_deploy.py"}:
+            raise ValueError("Unexpected decoder change")
+        for relative,change in updates.items():
+            previous=portable.get(relative)
+            if previous:
+                if previous["published"]!=change["recorded"]:
+                    raise ValueError(f"{relative} has an inconsistent source history")
+                change["recorded"]=previous["recorded"]
+            portable[relative]=change
     for relative,digest in speed["sources"].items():
         if relative in portable:
             if portable[relative]["recorded"]!=digest:

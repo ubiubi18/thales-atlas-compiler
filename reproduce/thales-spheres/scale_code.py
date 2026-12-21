@@ -1,9 +1,15 @@
-"""Six concentric spheres with 256 exact integer triples. No floating-point coordinates."""
+"""Fixed grids with 256 exact integer triples. No floating-point decoding."""
+from functools import lru_cache
+from pathlib import Path
 from itertools import permutations
 from math import gcd,isqrt
 from layers import BASE,FIXED
 
 NAMES={8:"outward",9:"six",10:"six18",11:"linear32",12:"power32",13:"rebalanced"}
+# One shared set of integer constants for the Python and Apple Silicon readers.
+GRIDS={14:"one129",15:"two63",16:"grid18",17:"one_pos",18:"two_pos",19:"grid_pos",
+       20:"one_fit",21:"two_fit",22:"chord",23:"cart_fit",24:"chord_pos",25:"cart_fit_pos"}
+NAMES.update(GRIDS)
 AXES=tuple(permutations((1,2,3)))
 ANGULAR=tuple(BASE[j] for j in (0,3,4,6,9,7,1,2,5,8,10,11))
 GROUPS={
@@ -19,7 +25,25 @@ def allocation(mode):
     return (1,2,3,6,8,12) if mode==13 else (5,5,5,5,6,6)
 
 
+@lru_cache(maxsize=1)
+def grid_tables():
+    tables={}
+    for line in Path(__file__).with_name("grid_tables.inc").read_text().splitlines():
+        mode,pos,*xyz=map(int,line.rstrip(",").split(","))
+        if mode not in GRIDS or pos not in range(5) or (mode,pos) in tables or len(xyz)!=96:
+            raise ValueError("Invalid grid table")
+        shapes=tuple(zip(xyz[::3],xyz[1::3],xyz[2::3]))
+        if min(xyz)<1 or max(xyz)>127 or len(set(shapes))!=32:
+            raise ValueError("Invalid grid coordinates")
+        tables[mode,pos]=shapes
+    return tables
+
+
 def shapes(mode,position):
+    if mode in GRIDS:
+        tables=grid_tables()
+        # Position 4 marks a table shared across the four recent slots.
+        return tables[mode,4] if (mode,4) in tables else tables[mode,position]
     if mode==8:
         return [tuple(x*(4 if position<2 else 5) for x in xyz) for xyz in FIXED[5]]
     directions,steps=GROUPS[mode]
@@ -40,7 +64,11 @@ def check(mode):
         assert len(lookup)==256 and max(abs(t) for x in v for t in x)<=127
         assert bytes(lookup[t] for t in v)==bytes(range(256))
         radii=sorted(set(sum(t*t for t in x) for x in v))
-        assert len(radii)==(3 if mode==8 else 6)
+        if mode in GRIDS:
+            expected={14:1,15:2,16:15,17:1,18:2,19:15,20:1,21:2,22:31,23:20,25:20}
+            assert len(radii)==((32,32,32,28)[j] if mode==24 else expected[mode])
+        else:
+            assert len(radii)==(3 if mode==8 else 6)
         for a,b,c in v:
             r2=a*a+b*b+c*c
             assert a*a-r2+b*b+c*c==0

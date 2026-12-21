@@ -19,6 +19,11 @@ bit for bit. This measures a gate workload with synthetic inputs.
 
 ## ARM inference and projection reuse
 
+[**One and two spheres versus Cartesian grids**](reproduce/thales-spheres/grids/) ·
+Two shared spheres beat the original grid on six of eight seeds and the
+tuned grid on two. Centering the lookup values kept 14 more models on the
+fast path without increasing the 16-bit cache or changing predictions.
+
 [**Six Thales spheres · one byte per recent weight triple**](reproduce/thales-spheres/) ·
 A small character model recovered 110,203 integer model bytes from a
 25,885-byte archive. On the M1 Max, sampled generation was **1.73×**

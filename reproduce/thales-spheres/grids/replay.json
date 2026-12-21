@@ -1,0 +1,24 @@
+{
+  "grid16_plain-801": {
+    "logits_sha256": "aedaa6116cef4c677a1788098663352f6a4dc54fb2858c54bc49a609605a1bc6",
+    "bpc": 2.595104544373867,
+    "correct": 53243,
+    "total": 111524,
+    "sha256": "630423d33dc8f63a0622fb08d44ccb2919892bddd805daa07d02adf606cf2104",
+    "dense_sha256": "ff60c51d4ad60bcf423ded6d5bb0c322263f9250c1a5ed87cfc3fb248bf8b400"
+  },
+  "radial2_plain-801": {
+    "logits_sha256": "cb9cda3fab43077836f8afb1e6f3d90a854ebc6dbe5e33c6a8aaea1725c0a23d",
+    "bpc": 2.6082597976256294,
+    "correct": 52751,
+    "total": 111524,
+    "sha256": "5e657a7aecb5e48e319135603cc87b19344e19f797c74bd2d020accbaf9c7128",
+    "dense_sha256": "0d96209162828eef33e945e3f44aaeb0a27b7f3494e54eac9c7cb84ea9fe4cb0"
+  },
+  "one_pos-2441": {
+    "logits_sha256": "987ec2871960815038cbc0cc7b9897d2b8b8194a129f52c44af341204dee3e66",
+    "bpc": 2.5116455187165996,
+    "correct": 54511,
+    "total": 111526
+  }
+}

@@ -19,3 +19,14 @@ default input paths changed to a relative data directory. The training
 and measurement helper modules retain only functions needed for this
 study. The offline table experiments use a local digest function so that
 no separate checkpoint collection is required.
+
+The [grid follow-up](grids/README.md) also uses
+[Shakespeare’s Sonnets, Project Gutenberg ebook 1041](https://www.gutenberg.org/ebooks/1041),
+prepared by the Project Gutenberg Shakespeare Team. This text is used
+only for frozen-model evaluation. The repository excludes its text.
+The [method](grids/METHOD.md) describes the normalization and overlap check.
+
+The follow-up preserves the original measurements. For the extended
+decoders and the cache regression check, [decoder-changes.json](grids/decoder-changes.json) pairs the
+original digests with those of the new code. The follow-up has its own
+[source digests](grids/sources.json).

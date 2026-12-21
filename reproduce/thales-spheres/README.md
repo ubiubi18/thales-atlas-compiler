@@ -1,5 +1,10 @@
 # Thales spheres for a small character model
 
+[One and two spheres versus Cartesian grids](grids/README.md) compares
+shared radii, position-specific radii, chord codes and stabilized training.
+It includes a separate test on Shakespeare’s sonnets. The results below
+describe the original experiment.
+
 Giving the outer spheres more directions improved prediction loss in all
 eight paired runs at the same byte budget. The revised six-sphere model
 finished close to three spheres. An ordinary Cartesian grid made better
@@ -149,9 +154,10 @@ The four-position cache takes 4 × 65 × 128 × 2 = 66,560 bytes. With
 this cache, greedy speed was 2.83× the uncached expanded reference. The
 fast structure saves only 6.5% of the installed bytes compared to that
 reference. Temporary buffers, program code and process overhead are extra.
-The cache grows with vocabulary size and hidden width. The runner checks
-raw contributions before accepting a 16-bit cache and falls back to the
-uncached path on overflow.
+The cache grows with vocabulary size and hidden width. The current runner
+[centers out-of-range columns](grids/METHOD.md#exact-cache-centering)
+when loading a model. It falls back to uncached execution if any column
+spans more than 65,535 integer units.
 
 Median setup over 21 paired trials took 12.3 µs from the expanded bytes,
 21.6 µs from the compact packet and 99.1 µs from the archive, all already
