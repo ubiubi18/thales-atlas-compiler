@@ -1,0 +1,62 @@
+{
+  "architecture": "Qwen3-0.6B-Base",
+  "baseline": "Plain affine Q4",
+  "candidate": "Guided Thales rotations, joint rounding and bilingual vocabulary sharing without the optional oscillator",
+  "weight_bytes": {
+    "plain": 335450600,
+    "tied+bik49152r256": 293966240
+  },
+  "file_reduction_percent": 12.36675683394216,
+  "cpu": {
+    "pairs": 6,
+    "wins": 6,
+    "throughput_gain_percent": 8.245093053264263,
+    "paired_ratios": [
+      1.102430826024642,
+      1.0426436004682125,
+      1.1258143809205685,
+      1.067336239713276,
+      1.0602443551899745,
+      1.0984696495438175
+    ],
+    "tokens_per_second": {
+      "plain": 15.080100343033035,
+      "tied+bik49152r256": 16.323468648841725
+    },
+    "measurement": "Apple M1 Max CPU. Each paired run produced 96 tokens in 12 short requests over four concurrent chats. Time includes prompt processing and generation, excluding setup. Geometric means."
+  },
+  "gpu": {
+    "pairs": 12,
+    "wins": 2,
+    "throughput_gain_percent": -3.292709301239627,
+    "paired_ratios": [
+      0.8971418879551766,
+      0.9746360975150605,
+      0.9912576919301842,
+      0.971180107128546,
+      1.0741969809098222,
+      0.9141758100266937,
+      1.044294659594976,
+      0.9865859933842416,
+      0.9268682813796612,
+      0.9581063177725617,
+      0.9337231662515852,
+      0.9475433960339341
+    ]
+  },
+  "wiki": {
+    "plain": {
+      "n": 32768,
+      "correct": 12305,
+      "accuracy_percent": 37.5518798828125
+    },
+    "tied+bik49152r256": {
+      "n": 32768,
+      "correct": 12826,
+      "accuracy_percent": 39.141845703125
+    }
+  },
+  "additional_correct": 521,
+  "gain_percentage_points": 1.5899658203125,
+  "note": "Related prompts. Same CPU, four concurrent conversations, 32 positions per stream and matching prefix reuse. Geometric mean of paired throughput ratios. The separate WikiText-2 test counts correct top predictions. This comparison cannot isolate a benefit from the angle choice alone."
+}

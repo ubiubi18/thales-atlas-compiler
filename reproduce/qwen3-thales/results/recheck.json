@@ -1,0 +1,34 @@
+[
+  {
+    "model": "plain",
+    "sha256": "0199ad440dc8de5ec2cff9aac339f06e16ee2e696521f035144ef2fbfad852a9",
+    "panel": "wiki_a",
+    "n": 16384,
+    "correct": 6122,
+    "changes_from_recorded": 0
+  },
+  {
+    "model": "plain",
+    "sha256": "0199ad440dc8de5ec2cff9aac339f06e16ee2e696521f035144ef2fbfad852a9",
+    "panel": "wiki_b",
+    "n": 16384,
+    "correct": 6183,
+    "changes_from_recorded": 0
+  },
+  {
+    "model": "tied+bik49152r256",
+    "sha256": "920ab62f9f9f53cfa4b97cd67cdd1a012d0f71d6a4af26b7baab3932db8528cf",
+    "panel": "wiki_a",
+    "n": 16384,
+    "correct": 6402,
+    "changes_from_recorded": 0
+  },
+  {
+    "model": "tied+bik49152r256",
+    "sha256": "920ab62f9f9f53cfa4b97cd67cdd1a012d0f71d6a4af26b7baab3932db8528cf",
+    "panel": "wiki_b",
+    "n": 16384,
+    "correct": 6424,
+    "changes_from_recorded": 0
+  }
+]
