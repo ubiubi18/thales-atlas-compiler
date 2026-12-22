@@ -1,10 +1,13 @@
 # Reproduce the Qwen3 comparison
 
+> **Research access**
+> The Thales Q4 checkpoint is private on Hugging Face while research continues. Reproducing the model tests requires an existing copy or authorized access.
+
 The CPU and English accuracy tests use the **same tensors and two different
 runtimes**. The C++ demo handles short requests. MLX scores full 128-token
 output sequences on the GPU. Neither test sends your prompts to a service.
 
-Use the [complete Hugging Face folder](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main)
+Use the [complete private Hugging Face folder](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main)
 on a native Apple Silicon Mac with Apple's Command Line Tools. Start inside
 `thales-q4`. The study used Python 3.13, MLX 0.33.0 and an M1 Max with 32 GB.
 Allow space for the original 1.2 GB model and a separate 335 MB baseline.

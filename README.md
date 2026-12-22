@@ -16,7 +16,7 @@ Thales Atlas Compiler tests ways to store neural network weights compactly and s
 [![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ·
 [Most spectacular](#five-most-spectacular-findings) · [Most useful](#five-most-useful-findings) ·
 [Two ideas in plain words](#two-ideas-in-plain-words) · [More findings](#more-findings) ·
-[Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model and CPU runner on Hugging Face](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
+[Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model (private during research)](#qwen3-06b-on-a-small-computer)
 
 The [latest weight-transfer results](#weight-transfer-and-local-inference) compare
 what survives compression, how fast it runs and which answers change.
@@ -270,7 +270,7 @@ The student weights remain private.
 
 ### Qwen3-0.6B on a small computer
 
-[Download the public Thales Q4 model and CPU runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
+The Thales Q4 checkpoint is private on Hugging Face while research continues. The CPU runner and benchmark results remain public.
 
 [CPU runner source](reproduce/qwen3-thales/) · [Benchmark](reproduce/qwen3-thales/BENCHMARK.md) · [Try public MLX checkpoints](reproduce/qwen3-thales/DIRECTIONS.md)
 
@@ -501,7 +501,7 @@ datasets retain their own terms. See the notices in each experiment directory.
 The [weight-transfer study](reproduce/weight-transfer/#sources-and-licenses)
 provides measurements and attribution. Model weights and evaluation text are excluded.
 
-The modified [Qwen3 checkpoint](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
+The modified [Qwen3 checkpoint](reproduce/qwen3-thales/)
 and original tokenizer retain the
 [Apache License 2.0](reproduce/qwen3-thales/LICENSE-QWEN). See the
 [conversion notice and attribution](reproduce/qwen3-thales/NOTICE).

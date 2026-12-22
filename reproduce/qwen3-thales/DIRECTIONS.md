@@ -138,7 +138,7 @@ not specify how to execute a model.
 
 Start in `reproduce/qwen3-thales/` on an Apple Silicon Mac with Python 3.11+
 and Command Line Tools. The public MLX tests below work without our model.
-For the optional Thales Q4 comparison, download the [complete model and CPU runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main).
+The Thales Q4 checkpoint is private on Hugging Face while research continues. Only the optional Thales Q4 comparison requires an existing copy or authorized access.
 
 ```sh
 mkdir -p public-base

@@ -14,6 +14,9 @@ tags:
 
 # Qwen3-0.6B-Base · Thales Q4
 
+> **Research access**
+> The Thales Q4 checkpoint is private on Hugging Face while research continues. Reproducing the model tests requires an existing copy or authorized access.
+
 > **AI-assisted research · No guarantees**
 >
 > We used AI tools to help write code, design experiments and interpret results.
@@ -30,7 +33,7 @@ tokens right out of 32,768**. A separate set of 16,384 targets gave 256 more.
 A clean download reproduced both accuracy results. Its own CPU timing
 series measured **+4.8%** over the same plain baseline.
 
-[Download the model and CPU runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
+[Private Hugging Face model (authorized access only)](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
 [Benchmark instructions](BENCHMARK.md) · [Try three third-party files](DIRECTIONS.md) ·
 [Illustrated guide](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/GUIDE.md#01-thales-and-ai)
 
