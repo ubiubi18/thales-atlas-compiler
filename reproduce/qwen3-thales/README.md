@@ -14,6 +14,14 @@ tags:
 
 # Qwen3-0.6B-Base · Thales Q4
 
+> **AI-assisted research · No guarantees**
+>
+> We used AI tools to help write code, design experiments and interpret results.
+> This experimental model can produce incorrect or misleading text. Quantization
+> changes its predictions. We cannot guarantee correctness, performance or
+> reproducibility. Review the code and verify the results on your own hardware
+> before relying on them.
+
 **An experimental text completion model with 294 MB of weights.** We reduced
 the weight file by **12.4%** compared with our plain four-bit conversion.
 On an Apple M1 Max CPU, our repeat test produced **5.7% more tokens per second**
