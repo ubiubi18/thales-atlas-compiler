@@ -1,6 +1,6 @@
 # BC · An 8 KiB speculative vocabulary index for full Qwen3
 
-**The 8 KiB index transferred to the full Qwen3-0.6B-Base model.** With a trained predictor and a confidence check, the mixed policy improved aggregate verified throughput by **17.9% on the Pi 4 and 15.3% on the M1 Max CPU**. The first output took longer. On Metal, ordinary asynchronous greedy generation was faster than the best speculative variant we tested.
+**On 20 additional prompts, the compact draft shortened complete CPU requests but delayed the first token.** The Pi 4 median fell from 21.10 to 18.57 seconds. The M1 Max CPU went from 2.164 to 1.966 seconds. The 8 KiB index and predictor together took 947,220 bytes before the policy. Ordinary asynchronous generation was faster on Metal. The first panel used a larger predictor and a different set of prompts.
 
 [Reproduction commands](REPRODUCE.md) · [Rights and credit](NOTICE.md) · [Primary CPU trials](results/summary.csv) · [Compact CPU trials](results/follow-summary.csv) · [Metal controls](results/stream-summary.csv)
 

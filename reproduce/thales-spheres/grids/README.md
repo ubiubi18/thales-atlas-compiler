@@ -1,7 +1,8 @@
 # Can one or two spheres beat a Cartesian grid?
 
-**Two shared spheres beat the previous Cartesian model on six of eight
-seeds. They won two of eight against the tuned Cartesian control.**
+**The tuned grid beat two shared spheres on six of eight seeds.**
+Against the earlier grid, the spheres won six of eight.
+The choice of control changes the result.
 The strongest reproducible improvement came from changing how the codes
 settle during training. It helped both families.
 

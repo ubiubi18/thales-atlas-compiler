@@ -1,6 +1,6 @@
 # BD and BE · Scaling the Qwen3 experiments
 
-**Q4 quality improved at both sizes without increasing either checkpoint.** Correcting the tied embedding and output projection made the largest difference. On the M1 Max CPU and Pi 4, we also tested token verification with six decoding policies. The M1 Max GPU has a separate comparison against asynchronous generation.
+**The same-size Q4 conversions predicted more WikiText-2 tokens correctly at 1.7B and 4B.** The largest gain followed correction of the shared input and output vocabulary. Matched evenly spaced rotations finished close to both. The speed columns compare CPU decoding policies on each converted model. The GPU measurements are separate.
 
 | Qwen3 Base | Original atlas → corrected perplexity ↓ | Corrected Q4 | Indexed vs greedy on M1 CPU | Indexed vs greedy on Pi 4 |
 |---|---:|---:|---:|---:|

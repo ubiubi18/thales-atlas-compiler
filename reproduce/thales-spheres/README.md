@@ -1,5 +1,9 @@
 # Thales spheres for a small character model
 
+**The grid predicted better in every paired run against the six spheres.**
+The six-sphere model still provides an example of exact recovery after
+training with a restricted set of integer weights.
+
 The [memory study](ram/README.md) starts from the position-specific
 Cartesian grid. It measures the cost of smaller caches on the original
 model and tests how much more memory retraining can save.
@@ -11,8 +15,7 @@ describe the original experiment.
 
 Giving the outer spheres more directions improved prediction loss in all
 eight paired runs at the same byte budget. The revised six-sphere model
-finished close to three spheres. An ordinary Cartesian grid made better
-predictions than either in all eight runs.
+finished close to three spheres. Both trailed the grid.
 
 For one six-sphere model, a **25,885-byte archive** recovered all
 **110,203 bytes** of the integer network. The fast CPU runner sampled

@@ -2,7 +2,9 @@
 
 [Project overview](../../README.md#weight-transfer-and-local-inference) · [Reading](#reading-in-two-languages) · [Execution](#storage-and-execution) · [DeepSeek](#deepseek-and-engram) · [Attribution](#sources-and-licenses)
 
-**Keep the full width when the weight budget allows it.** On Qwen3-4B-Base, refitting four-bit weights kept more of the parent's predictions than removing a quarter of the feed-forward channels. In a separate equal-storage comparison, two spherical shells and a Cartesian grid each won two of four fits. Reading the compact codes directly on the GPU took longer than expanding them once.
+**On Qwen3-4B-Base at 1.885 GB, retaining all channels with three-bit feed-forward weights gave 918 correct science answers out of 1,024 versus 766 for the narrower Q4 model.** The narrower model ran faster. At 2.263 GB, following the original model more closely did not reliably improve the science or reading scores.
+
+The grid and two spheres each won two of four related fits. [Two other tables](../../EVIDENCE.md#how-the-four-tables-fit-4b-weights) later reduced initial weight error on an eight-layer sample. They have no comparable 4B language scores yet. Reading compact codes directly on the GPU took longer than expanding them once.
 
 This directory contains aggregate measurements from research implementations. The checkpoints, evaluation text and training code are outside this release. The tables support checking the reported comparisons. A fresh training run requires additional material. [Thales Runner](https://github.com/ubiubi18/thales-runner) has its own supported models and benchmarks.
 

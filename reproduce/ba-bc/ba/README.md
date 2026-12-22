@@ -1,6 +1,8 @@
 # BA · Learning which vocabulary rows to score
 
-**The 64-direction filter matched the full Q8 draft on 12,255 of 12,288 choices.** It screened 6,144 rows and performed an average of 524 complete 288-channel dot products. The calibrated 4,096-row list matched 12,237 choices. The optimized selector was faster on both devices in this panel, at the cost of a larger stored head. These are isolated vocabulary times with precomputed hidden states.
+**The 64-direction filter missed 33 of 12,288 choices made by the full Q8 draft.** It matched 12,255 versus 12,237 for a calibrated list. Scoring was faster on both CPUs with a larger table. The timing starts with hidden states already supplied. A separate target must still check the guesses.
+
+This test uses 6,144 candidate rows and averages 524 full dot products. The [withdrawn 512-direction estimate](https://github.com/ubiubi18/thales-runner/blob/main/CLAIMS.md#why-the-filter-result-changed) came from a different model, filter and evaluation split.
 
 [Source and reproduction](REPRODUCE.md) · [Rights and attribution](NOTICE.md) · [Summaries](results/summary.csv) · [Paired comparisons](results/paired.csv)
 

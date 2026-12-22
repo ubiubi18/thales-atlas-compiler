@@ -1,6 +1,6 @@
 # Local inference on the Pi 4 and M1 Max
 
-**The clearest Pi 4 improvement came from verifying several draft tokens in one target pass.** On a small greedy-generation workload the target went from 5.99 to 10.78 verified tokens/s with a second model and an 8 KiB index. On the Mac a specialized Metal implementation sped up the calibrated four-bit model by 1.45× over its general-purpose rotation kernel. The experiments below isolate speed, storage and prediction quality. Their ratios come from different tasks and cannot be multiplied.
+**On the Pi 4, verifying several guesses together helped one small model.** The target alone generated 5.99 tokens/s. Adding a draft model and an 8 KiB index gave 10.78 verified tokens/s. On the Mac, the specialized Qwen3 rotation kernel improved on its predecessor but still trailed plain Q4. The studies below measure separate workloads.
 
 | Study | Question | Main observation |
 |---|---|---|
@@ -8,9 +8,9 @@
 | [AW · Layer selection](aw/) | Where should a pair use an angle and a radius? | Choosing 21 of 42 inner matrices for polar codes gave 3.9507 versus 4.0026 perplexity for a strong scalar alternative. Both files occupy 7,895,567 bytes. The top-1 difference was inconclusive. |
 | [AX · Qwen3 and ParoQuant](ax/) | Can we convert and run all 196 projections? | On 16,384 WikiText-2 targets, guided rotations cut perplexity from 34.511 to 30.378. Equally spaced angles gave 30.415. On the Mac an adjacent-pair Metal implementation achieved 150.03 tokens/s, below plain Q4. |
 | [AY · Speculative generation](ay/) | Can the small draft reuse its input table? | A 4,096-ID index saved 1,196,056 bytes versus a separate Q8 shortlist. Across both panels every one of 5,120 speculative tokens on each device matched its own greedy target. |
-| [AZ · Lossless loading](az/) | Can an existing TAB1 file load faster? | A 68-byte restart index and a smaller lookup table improved load speed over the original wrapper by 3.13× on the Pi and 6.59× on the Mac. The files saved 5.15% versus paired PTWM, which still loaded faster. |
+| [AZ · Lossless loading](az/) | Which format should we read locally? | Indexed TAB1 used 5.15% less disk space than PTWM. PTWM loaded faster in every comparison on both machines. |
 
-**Where geometry helps.** Calibration can exploit the way errors from different channels cancel. In AX the evidence supports selecting which blocks rotate. It does not distinguish the Thales directions from the matched evenly spaced set. In AY an extra output table is optional, but the draft and verification step still cost time and space. [Why the tensor power example sharpens scores without changing the best axis](geometry.md) connects these tests with the [earlier resonance study](../arm-atlas/RESONANCE.md).
+**What the controls show.** Calibration can exploit the way errors from different channels cancel. In AX the evidence supports selecting which blocks rotate. It does not distinguish the Thales directions from the matched evenly spaced set. In AY an extra output table is optional, but the draft and verification step still cost time and space. [Why the tensor power example sharpens scores without changing the best axis](geometry.md) connects these tests with the [earlier resonance study](../arm-atlas/RESONANCE.md).
 
 ## Reproduce a result
 

@@ -1,6 +1,6 @@
 # BB · Let Q4 rounding errors cancel across channels
 
-**We improved the complete Qwen3-0.6B-Base conversion at the same size.** Changing only the 4-bit values in the 196 internal projections reduced perplexity from **33.06 to 31.66** on 16,384 new WikiText-2 predictions. The model still occupies **337,236,640 bytes** on disk. A matched evenly spaced angle grid reached 31.64. We can attribute a gain to using channel interactions. These comparisons cannot establish a separate benefit from the Thales angles.
+**Joint rounding improved text prediction at a fixed size.** Changing four-bit codes in 196 internal projections lowered WikiText-2 perplexity from 33.06 to 31.66 on 16,384 targets. Evenly spaced angles gave 31.64. On a [separate confirmation panel](results/confirm-quality.csv), correcting both the body and shared vocabulary took perplexity from 34.25 to 32.16, with 135 more correct predictions at 337,236,640 bytes. The angle comparison remains open.
 
 [Reproduce](REPRODUCE.md) · [Rights and provenance](NOTICE.md) · [Primary results](results/fresh-quality.csv) · [Paired uncertainty](results/fresh-paired.csv) · [Native checks](results/cpu-summary.csv)
 

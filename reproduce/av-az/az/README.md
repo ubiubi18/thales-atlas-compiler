@@ -1,6 +1,8 @@
-# AZ · Faster lossless loading of existing TAB1 packets
+# AZ · Storage and load time for TAB1 packets
 
-**All 18 original packets still decode byte for byte.** Adding a 68-byte restart index per matrix and tuning the two-thread reader gave **6.59× faster loading on the M1 Max** and **3.13× on the Pi 4** relative to the original scalar wrapper in the [follow-up](#a-smaller-lookup-table-for-the-pi). Against ordinary PTWM, the indexed wrapper saved **5.15%** on disk but took longer to load on every trial on both hosts. Prefer PTWM or Zstandard here when local load time matters.
+**Ordinary PTWM loaded faster on both hosts in every trial.** Indexed TAB1 saved 5.15% on disk compared with PTWM and restored all 18 original packets byte for byte. Prefer PTWM or Zstandard here when local load time matters.
+
+The [follow-up](#a-smaller-lookup-table-for-the-pi) improved the original scalar wrapper by 6.59× on the Mac and 3.13× on the Pi. That comparison measures progress within the prototype. It includes a 68-byte restart index per matrix and a tuned two-thread reader.
 
 [Reproduction](REPRODUCE.md) · [Data and software notices](NOTICE.md) · [Packet manifest](results/packets.csv) · [Load times](results/summary.csv) · [Pairwise comparisons](results/paired.csv)
 

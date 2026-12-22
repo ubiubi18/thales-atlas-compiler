@@ -1,6 +1,6 @@
 # BE · Verifying a proposed token on 1.7B and 4B Qwen3 Base
 
-A 256-unit predictor paired with an 8 KiB shortlist produced **1.094× and 1.111×** the paired speed of ordinary greedy decoding on the M1 Max CPU at 1.7B and 4B respectively. The Pi 4 ratios were **1.039× and 1.172×**. Each comparison includes prefill. The CPU controls check every greedy output. The 4B Pi run includes storage traffic from [releasing eight layers](../REPRODUCE.md).
+**The CPU benefit depended on the machine.** With a 256-unit predictor and 8 KiB index, paired speed ratios against greedy decoding were 1.094× and 1.111× on the Mac at 1.7B and 4B. On the Pi 4 they were 1.039× and 1.172×. At 4B the indexed Pi run still produced only **0.1592 tokens/s**, including the cost of [moving eight layers through storage](../REPRODUCE.md). Each comparison includes prefill and checks every CPU output against the same target.
 
 On the M1 Max GPU, asynchronous greedy decoding reached **124.13 and 88.78 tokens/s** at the two sizes. The fastest speculative configuration at 4B was `chain_index` at 73.92 tokens/s. See the confidence intervals and differences in generated tokens before choosing a backend.
 
