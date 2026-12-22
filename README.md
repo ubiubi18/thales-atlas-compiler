@@ -32,7 +32,9 @@ On Qwen3-4B-Base, two equally sized weight tables changed places when we refitte
 
 The larger calibrated Q4 model scored 17.38. The last row gave the spheres 332 more correct next tokens than the grid, with inconclusive differences on science and reading questions. **Both tables have 30 distinct directions.** This test changed the available directions and lengths together. It never tested doing one sum for several lengths of the same arrow.
 
-In a [separate 0.6B Chat test](EVIDENCE.md#what-the-reviewer-found-on-qwen3-06b-chat), an independent reviewer reported perplexity of **23.4** for a freely selected table, **24.9** for a symmetric alternative and **36.0** for our two shells. Both alternatives use 25 directions for 30 entries. They deserve a matched 4B test. We have not reproduced those language scores.
+In a [separate 0.6B Chat test](EVIDENCE.md#what-the-reviewer-found-on-qwen3-06b-chat), an independent reviewer reported perplexity of **23.4** for a freely selected table, **24.9** for a symmetric alternative and **36.0** for our two shells. Both alternatives use 25 directions for 30 entries. We have not reproduced those language scores.
+
+Our [4B check on 98,304 weights](EVIDENCE.md#how-the-four-tables-fit-4b-weights) found **29.3% and 28.0% lower initial squared weight error** for those two alternatives compared with the shells. Both improved on all eight sampled layers. Whether either helps the model finish a sentence after training remains open.
 
 [All four fits](reproduce/weight-transfer/#when-the-fitting-method-changed-the-winner) · [Scores by task](EVIDENCE.md#weight-transfer-and-answer-quality) · [Remaining controls in Atlas #7](https://github.com/ubiubi18/thales-atlas-compiler/issues/7)
 

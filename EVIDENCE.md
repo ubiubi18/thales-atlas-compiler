@@ -2,7 +2,7 @@
 
 [Overview](README.md) · [Study catalog](CATALOG.md) · [Retired interpretations](CLAIMS.md) · [Reproduction and access](reproduce/) · [Runner review](https://github.com/ubiubi18/thales-runner/blob/main/CLAIMS.md)
 
-Our goal is to fit useful models on smaller machines and finish real requests sooner. We reviewed the recorded comparisons in the [Atlas snapshot](https://github.com/ubiubi18/thales-atlas-compiler/tree/b870eae7af9341c1417b17dc25c4915149de013e) and the [Runner snapshot](https://github.com/ubiubi18/thales-runner/tree/12733e1653d4d94df3fab0bc3306f9c54a059ec5). This review recalculates key contrasts from saved results. It does not repeat the training runs or device benchmarks. Some studies publish only aggregate tables.
+Our goal is to fit useful models on smaller machines and finish real requests sooner. We reviewed the recorded comparisons in the [Atlas snapshot](https://github.com/ubiubi18/thales-atlas-compiler/tree/b870eae7af9341c1417b17dc25c4915149de013e) and the [Runner snapshot](https://github.com/ubiubi18/thales-runner/tree/12733e1653d4d94df3fab0bc3306f9c54a059ec5). This review recalculates key contrasts from saved results. We did not rerun training or the original device benchmarks. We report one [new weight check](#how-the-four-tables-fit-4b-weights) separately. Some studies publish only aggregate tables.
 
 **How to read this review.** Compare numbers within a row. A smaller file pays off on disk. A lower peak resident set size (RSS) concerns process memory. Throughput counts work per second. A user waiting for the first word cares about latency. Lower perplexity or bits per character means the model assigned higher probability to observed text on average. A system can improve any one of these measures while making more mistakes.
 
@@ -123,6 +123,19 @@ The reviewer ran two separate tests. We checked the public tables below. We have
 We counted directions by reducing each positive triple to its smallest integer ratio. Both alternatives use several lengths along **four** of their 25 directions. The original two tables use one length per direction. The comparison changes which directions are available, how often a direction repeats and where the lengths lie. Compatible coordinates alone do not match the cost of fitting or the full model size.
 
 **Why permutation matters.** The reviewer tried six ways to reorder the same three coordinates. That leaves a symmetric set unchanged. Our 16 choices reorder the entire group of 64 weights before making 21 triples and one scalar. Different weights can become neighbors. Even a symmetric table can benefit from that choice.
+
+### How the four tables fit 4B weights
+
+We compared the four fixed tables on [1,536 groups from Qwen3-4B-Base](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7954108197). The 98,304 original weights came from eight layers outside the five used to choose the original tables. Each group occupied 24 bytes. The original grid and shell packets matched the saved bytes in every sampled group. We divided the sum of squared weight errors by the sum of squared original weights. **This measures the initial fit before any further training.**
+
+| Table | Original order ↓ | Six coordinate orders ↓ | Sixteen whole-group orders ↓ |
+|---|---:|---:|---:|
+| Unrestricted search on the odd grid | 0.04719 | 0.04210 | 0.03764 |
+| Symmetric under coordinate swaps | 0.04796 | 0.04796 | 0.03834 |
+| Cartesian product | 0.06748 | 0.05623 | 0.05342 |
+| Two shells | 0.07155 | 0.07155 | 0.05327 |
+
+With the original whole-group search, the two alternatives reduced error relative to the shells by 29.3% and 28.0%. Both improved on all eight sampled layers. Coordinate swaps left the two symmetric sets unchanged. Regrouping helped all four. We held packet size and order search fixed. The effort spent choosing each table differed. A smaller weight error can still produce worse predictions. Neither alternative has a 4B language score in this comparison.
 
 **What would change the conclusion?** Late stabilization increased grid loss by 0.225 nats/token and decreased sphere loss by 0.812. Only the stabilized branch received the 512 normalization updates. Test all four tables after ordinary and stabilized updates, with and without gain fitting in each case. Match total bytes, the 16 whole-group orders and search effort. Choose settings on validation text. A deployment win requires a repeatable advantage on unseen documents at equal cost.
 
