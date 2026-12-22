@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md#weight-transfer-and-local-inference) · [Reading](#reading-in-two-languages) · [Execution](#storage-and-execution) · [DeepSeek](#deepseek-and-engram) · [Attribution](#sources-and-licenses)
 
-**Keep the full width when the weight budget allows it.** On Qwen3-4B-Base, refitting four-bit weights kept more of the parent's predictions than removing a quarter of the feed-forward channels. In a separate experiment, two spherical shells beat a Cartesian grid at the same storage cost. Reading those codes directly on the GPU took longer than expanding them once.
+**Keep the full width when the weight budget allows it.** On Qwen3-4B-Base, refitting four-bit weights kept more of the parent's predictions than removing a quarter of the feed-forward channels. In a separate equal-storage comparison, two spherical shells and a Cartesian grid each won two of four fits. Reading the compact codes directly on the GPU took longer than expanding them once.
 
 This directory contains aggregate measurements from research implementations. The checkpoints, evaluation text and training code are outside this release. The tables support checking the reported comparisons. A fresh training run requires additional material. [Thales Runner](https://github.com/ubiubi18/thales-runner) has its own supported models and benchmarks.
 
@@ -29,16 +29,30 @@ The two smaller models have exactly 1,884,695,552 tensor bytes each. Keeping the
 * Batch size was one on a 32 GiB M1 Max with a 24-core GPU. We ran 24 fixed 12-token prompts twice in opposite orders after warm-up. Overall tokens/s counts 32 generated tokens per request and includes prompt processing. Decode counts the last 31. Setup is separate. GB and MB are decimal. Peak MLX bytes are the median of pass peaks for `student` and `budget` and the maximum for `grid`. In `grid` the speed and complete continuation reference is calibrated Q4. The other two series use their BF16 parent. Science gains and losses use the parent throughout.
 * [Paired text comparisons](controls.csv) give the first method minus the second. For text we resampled 128 regions. Intervals describe these inputs with the fitted weights held fixed. Multiple comparisons and variation across training runs can make small differences look more reliable than they are.
 
-## Where geometry helped
+<a id="where-geometry-helped"></a>
+
+## When the fitting method changed the winner
 
 Each compact group stores **64 feed-forward weights in 24 bytes**. Twenty-one bytes each select a signed triple. A further byte stores the last scalar and a permutation index. Two bytes hold a local gain. Both alternatives have 30 positive triples, 16 permutations and 1,114 bytes of tables. One uses a Cartesian product of 5 × 3 × 2 levels. The other draws triples from two radii in normalized coordinates. We start from BF16 feed-forward weights and keep the calibrated Q4 attention and vocabulary.
 
-| After matched fitting | Whole folder bytes | Perplexity ↓ | Parent match | ARC / 1,024 |
-|---|---:|---:|---:|---:|
-| Cartesian, `cart_gain` | 1,765,753,718 | 25.74 | 65.76% | 844 |
-| Two spheres, `pair_gain` | 1,765,753,718 | 23.29 | 67.33% | 852 |
+The two folders use **1,765,753,718 bytes each**, including the tables. The [signed series](text.csv) scores the same 32,768 WikiText-2 targets. Lower perplexity is better.
 
-Both fits used five local updates, late stabilization and gain recovery. The two-sphere drop in text loss was 0.100 nats per token, with a paired 95% interval of 0.087–0.113. The eight extra science answers are inconclusive. The ranking changed with the fitting procedure. The [text series `signed`](text.csv) and [inference series `grid`](inference.csv) include direct assignment, ordinary updates, late stabilization and gain fitting. The speed in that series includes generation after expansion to Q4. The direct reader is measured [separately](#storage-and-execution).
+| Fit | Grid perplexity | Two-sphere perplexity | Grid hits | Two-sphere hits |
+|---|---:|---:|---:|---:|
+| Initial assignment | 187.23 | **129.22** | 7,380 | 7,930 |
+| Five ordinary updates | **40.66** | 164.60 | 11,293 | 6,944 |
+| Five updates with late stabilization | **50.91** | 73.06 | 10,598 | 9,300 |
+| Stabilized codes with normalization gains refitted | 25.74 | **23.29** | 13,069 | 13,401 |
+
+**What changed?** The ordinary and stabilized fits share their first three updates. Stabilizing the last two increased grid loss by 0.225 nats/token and decreased sphere loss by 0.812. We then held the stabilized codes fixed and refitted the model’s normalization gains for 512 steps. Those gains are separate from the scale per 64 weights. Neither ordinary fit received the same final step. The effect of skipping stabilization before refitting is unknown.
+
+After normalization fitting the two-sphere model reduced loss by 0.100 nats/token relative to the grid. The paired 95% interval was 0.087–0.113 across 128 sampled regions with the weights fixed. It does not cover variation across fitting seeds or new documents. The larger calibrated Q4 reference scored 17.38 perplexity. On ARC, the two-sphere model fixed 83 errors and introduced 75 compared with the grid, for **852 vs 844 of 1,024**. The difference is inconclusive.
+
+**What did we isolate?** The tables change directions as well as lengths. Each table contains 30 distinct positive directions. With a fixed group scale, only three directions in the two-sphere table admit a second length in our four-bit format. This study establishes neither an advantage for two radii alone nor a runtime saving from reusing a direction. [Atlas #7](https://github.com/ubiubi18/thales-atlas-compiler/issues/7) gives the two table recipes and proposed controls. The [follow-up discussion](https://github.com/ubiubi18/thales-runner/issues/1#issuecomment-7952460122) describes the missing fits.
+
+**A stronger comparison.** A reviewer [reported two alternatives on Qwen3-0.6B Chat](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7953441893) with lower perplexity than both original tables. Each has 25 positive directions for 30 entries. One is symmetric under coordinate swaps, like the shells, but has nine lengths. Our 16 permutations reorder all 64 weights, which can change the groups of three even for a symmetric table. Compare all four tables with the same permutation search, total bytes and gain fitting. [Review and remaining controls](../../EVIDENCE.md#the-two-sphere-claim)
+
+The [inference series `grid`](inference.csv) measures generation after expansion to Q4. The [direct reader](#storage-and-execution) was slower, and peak MLX allocation and resident process memory moved in opposite directions.
 
 **Thales and resonance controls.** For each retained channel we considered rotating its input direction toward a correction estimated from removed channels. The Thales grid samples points on a unit circle using `((1−t²)/(1+t²), 2t/(1+t²))`. The correction is folded into the weights before inference. In the matched `balanced75` comparison, the Thales fit reduced KL relative to ridge by 3.3% at 1.7B and 4.7% at 4B. A power-of-two grid gave nearly the same results. Our resonance score rewards lag correlations that repeat with the same sign in two calibration subsets. We checked the channel ranking by shuffling time inside each window. The shuffle increased text loss by 0.00580 nats at 1.7B. At 4B the change was −0.00013 with a 95% interval from −0.00450 to +0.00417. The larger model did not confirm the effect.
 

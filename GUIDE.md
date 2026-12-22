@@ -1,32 +1,24 @@
 # What can a language model reuse?
 
-We wanted to run open AI models on smaller computers. Follow a poem from one
-shared sum to a word, then see which ideas helped on real models. Each section
-has an animation, an explanation and a way to check the result.
+The [poem](#02-finish-the-poem) shows why three deliberately related
+weights can share one sum. The [Qwen3 test](#12-qwen3) shows what happened
+when we tried looking up scores in a real language model.
 
-[Qwen3 model (private during research)](#01-thales-and-ai) · [The poem](#02-finish-the-poem) · [Five surprises](#13-six-spheres) · [Five useful findings](#18-foot-or-tail) · [Full catalog](README.md#more-findings)
+[Five surprises](#13-six-spheres) · [Five useful findings](#18-foot-or-tail) · [Evidence review](EVIDENCE.md) · [Full catalog](CATALOG.md) · [Claim archive](CLAIMS.md)
 
 ## 01 Thales and AI
 
-> The Thales Q4 checkpoint is private on Hugging Face while research continues. The runner source and benchmarks remain public.
+Two arrows point the same way. Double the length of one and its score
+doubles for the same input. That rule is called **linearity**. A circle
+helps us see the arrows. No circle calculation is required to reuse a sum.
 
-**Can geometry help an AI fit on a smaller computer?** We turned pairs of
-weights like arrows, let rounding errors cancel and shared numbers across words.
-Our Qwen3-0.6B-Base file went from **335.45 MB to 293.97 MB** compared with
-plain four-bit weights. It got **521 more next-token guesses right** on 32,768
-WikiText-2 targets. Across four short conversations on an M1 Max CPU, the
-first timing series gained 8.2% and the 12-pair repeat gained **5.7%**.
+In the little model below, we designed the weights to line up. In Qwen3,
+the cost of building and reading a table outweighed the arithmetic it
+saved. The [separate compact model](CATALOG.md#qwen3-06b-on-a-small-computer)
+combined several changes. It used direct arithmetic for its faster CPU
+runs and lost speed on the GPU. Its checkpoint is private during research.
 
-The downloaded release measured **+4.8%** in another 12 pairs.
-On a second set of 16,384 targets, the smaller model got 256 more right.
-The English test measures how often the next piece of text matched.
-The faster run used direct arithmetic. The smaller model is lossy. The
-original higher-precision model still scored higher, and the M1 Max GPU ran slower with the new weights. This combined
-test does not isolate a speed advantage from Thales’ circle.
-
-[CPU runner source](reproduce/qwen3-thales/) · [Benchmark and controls](reproduce/qwen3-thales/) · [Why the shortcut can cost time](#12-qwen3)
-
-<img src="assets/guide/01-thales-circle.gif" width="540" alt="We cut 41 MB from Qwen3 compared with our plain Q4 conversion. A separate arrow example shows why combining two inputs once can give three scores.">
+[Why we retired the combined headline](CLAIMS.md#the-qwen3-headline) · [Try public Qwen3 weights](reproduce/qwen3-thales/DIRECTIONS.md)
 
 [Next · Finish the poem](#02-finish-the-poem)
 
@@ -37,8 +29,7 @@ test does not isolate a speed advantage from Thales’ circle.
 
 Which ending would you choose? The next nine steps follow a deliberately tiny
 model. It can score three rhymes with a single shared sum. Then it reads the
-last two words to choose a winner. The model in the opening is a separate,
-much larger experiment.
+last two words to choose a winner.
 
 [Watch the whole poem](assets/guide/02-poem.gif) · [Try it with the supplied training data](reproduce/poem/)
 
@@ -87,7 +78,7 @@ on the rim always makes a right angle there.
 Now Pythagoras gives the length. Three squared plus four squared is
 9 + 16 = 25. The arrow is **five steps long**.
 
-[Another right triangle in the actual atlas](README.md#the-thales-circle)
+[See the 5, 12, 13 triangle in the fixed atlas](thales.svg)
 
 <img src="assets/guide/05-right-angle.gif" width="540" alt="A three-step walk to the right and four steps up forms a right triangle. Its five-step arrow is a circle diameter.">
 
@@ -203,16 +194,19 @@ than the arithmetic they replaced.
 
 We found repeating directions in three public MLX Qwen3 files, too.
 Across 1,024 rows we saw about **126 raw code directions** per sampled
-input pair. Even random four-bit pairs had only 143. Each group still needs
-its own scale and offset. All three ran faster with direct math. On the public Base file, our direct CPU runner
+input pair. Random four-bit pairs averaged 143. With each group’s scale and
+offset restored, the public Base file averaged 399.1 directions.
+All three ran faster with direct math. On the public Base file, our direct CPU runner
 delivered **3.20× the throughput** of MLX-LM with FP32 arithmetic on
 the CPU (15.64 versus 4.89 tokens/s). All 96 output IDs matched.
 MLX-LM on the M1 Max GPU was much faster at 390.73 tokens/s.
 
-The smaller file in section 01 uses rotations, joint rounding and vocabulary
-sharing. Both timed variants use direct math, four streams and matching
-prefixes. The 5.7% gain comes from comparing those two files with the same
-runner. On the M1 Max GPU the smaller model ran 3.3% slower.
+The final panel compares the smaller custom file with our plain Q4 conversion.
+Both use direct math, four CPU streams and matching prefixes. The smaller
+file led by 5.7% in that 12-pair test. Another 12 pairs with the downloaded
+release gave 4.8%. On the GPU it ran 3.3% slower. Its English next-token
+score rose on two panels while its German score fell. The model changes
+and the execution schedule are separate comparisons.
 
 [Try it on the public weights](reproduce/qwen3-thales/DIRECTIONS.md) · [Earlier six-table test on the oscillator variant](reproduce/qwen3-thales/results/arrow-summary.csv) · [Model and evidence](reproduce/qwen3-thales/)
 
@@ -225,12 +219,17 @@ runner. On the M1 Max GPU the smaller model ran 3.3% slower.
 **Surprise 1 · We fit a tiny model into 25,885 bytes.** Draw a circle around
 a right triangle, then spin the circle into a sphere. The eight corners of a box
 centered inside the sphere sit at the same distance from its center. We used
-32 boxes across six spheres. The 256 corners give a byte 256 possible meanings.
-For example, `01001011` selects the weights (24, −48, −48).
+32 boxes across six spheres for the last four input positions. The first
+12 use shared projections. In the **rebalanced** table shown here,
+`01001011` selects (24, −48, −48). In the [original six-sphere table](reproduce/thales-spheres/#what-the-byte-represents)
+the very same byte selects (16, −28, −16). A decoder needs the right table.
 
 The model learned to use these choices from the start. We restored all
-**110,203 bytes** of its integer representation. The compact runner produced
-1.73× as many characters per second as the expanded version with the same cache.
+**110,203 bytes** of its integer representation after undoing the packing
+and a final lossless compression step. Across eight rebalanced checkpoints,
+the compact runner produced 1.73× as many characters per second as the
+expanded version with the same cache. The median archive was 25,924.5 bytes.
+In memory the fast runner saved 6.5% against the uncached expanded model.
 A simple Cartesian grid ran just as fast and predicted better. An arbitrary
 model would have to be changed to fit these choices.
 
@@ -242,13 +241,14 @@ model would have to be changed to fit these choices.
 
 ## 14 Faster switches
 
-**Surprise 2 · A 102× faster switch barely changed the wait.** Imagine three
-jobs that each need a different set of tools. We got the tools ready ahead of
-time so Qwen3-8B could switch quickly. Three adapter switches took **0.98 ms**
-instead of 99.43 ms on an ARM64 Linux VM. All 24 requests matched their
-reference tokens and scores. Generating the answers took almost the entire
-117 seconds. A faster switch matters most when switching is a large part of
-the work.
+**Surprise 2 · Faster switches left the wait at 117 seconds.** Imagine three
+jobs that each need different tools. We got the tools ready ahead of time
+for Qwen3-8B. Three switches fell from **99.428 to 0.979 milliseconds** on
+an ARM64 Linux VM. All 24 requests matched their reference tokens and scores.
+
+The original switches took about **0.085%** of the whole cycle. Generating
+the answers took almost all the time. The median cycles took **116.820 and
+117.282 seconds**, with overlapping ranges. Setup went from 2.816 to 3.142 seconds.
 
 [Live adapter experiment and timings](reproduce/pte-switch/live/)
 
@@ -315,10 +315,10 @@ gain and sharing the table saved space.
 
 The first Qwen3 conversion guessed **foot**. After better rounding it guessed
 **tail**. We chose the example to show the change. It is separate from the
-reading test. Improving both the internal weights and the vocabulary raised
-the reading score from 6,091 to 6,226 correct next tokens out of 16,384.
+WikiText-2 test. Improving both the internal weights and the vocabulary raised
+the next-token count from 6,091 to 6,226 correct next tokens out of 16,384.
 Both files were **337,236,640 bytes**. This compares two larger conversions
-than the compact checkpoint in section 01.
+than the separate compact checkpoint.
 
 [Mia’s scores](reproduce/poem/mia.json) · [Three model sizes](reproduce/bd-be/bd/) · [Exact counts](reproduce/ba-bc/bb/results/confirm-quality.csv)
 
@@ -348,10 +348,11 @@ pancakes. Mix one batch of batter and give each friend a separate plate.
 A model can read and unpack a row of weights once, then use it with four
 different inputs. Each user keeps a separate result.
 
-On the Pi 4, four requests together produced **68.8% more tokens/s** than
-stock llama.cpp on the same Qwen3-0.6B file. That figure includes faster
-CPU code. Total throughput and the waiting time for one person are different
-questions.
+On the Pi 4, four requests together produced **68.8% more tokens/s during
+decoding** than stock llama.cpp on the same Qwen3-0.6B file. Including the
+prompts, the gain was **66.6%**. The CPU code also changed. These totals
+tell us how much work the machine did across all four requests. We need
+separate timings to know how long each person waited.
 
 [Which work was shared](reproduce/arm-atlas/AU.md#how-reuse-works) · [Matched timings](reproduce/arm-atlas/AU.md#full-model-with-a-fixed-4096-position-context)
 

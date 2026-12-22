@@ -1,6 +1,6 @@
-# AS2 · Can Thales rotations beat Q3 at the same size?
+# AS2 · Which four-bit design worked best at the Q3 file size?
 
-**Yes, in this two-layer byte model.** With both files at **67,996 bytes** and both decoders using **68,608 bytes of active parameters**, Atlas4 generated 16.9% faster on the Raspberry Pi 4 and 24.1% faster on the M1 Max. It also predicted the next byte more accurately on each of five training seeds. The fastest decoder was Plain4, which spends the same file budget without rotations.
+**Plain4 was fastest on both machines.** At 67,996 bytes, Atlas4 and Plain4 predicted the next byte better than Q3 in this two-layer model. Atlas4 edged Plain4 on average loss by 0.00126 bits/byte. Against Q3 it decoded 16.9% faster on the Raspberry Pi 4 and 24.1% faster on the M1 Max. Both four-bit designs changed where the model spends its bits. These gains over Q3 cannot be attributed to rotations alone.
 
 [Reproduce](AS2-REPRODUCE.md) · [Native results](results/as2-output.csv) · [Earlier AS](AS.md) · [Hardware](REPRODUCE.md#recorded-hosts) · [Attribution](NOTICE.md)
 

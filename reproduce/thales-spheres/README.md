@@ -44,6 +44,12 @@ six-sphere layout, `01001011` selects (16, −28, −16) at radius 36.
 Its ray includes (8, −14, −8) and (48, −84, −48). Projecting all those
 points onto a single sphere would erase the scale. The code keeps it.
 
+In the [rebalanced layout shown in the animation](../../GUIDE.md#13-six-spheres),
+`01001011` selects (24, −48, −48) at radius 72. Both layouts use the
+same six radii but allocate the 32 shapes differently. Decoding the byte
+requires the matching table. Only the four most recent input positions use
+these triples. The first twelve use shared projections.
+
 | Variant | Radii in exported units | Positive shapes per sphere | Distinct signed rays |
 | --- | --- | --- | ---: |
 | `radial2` | 36, 108 | 12, 20 | 160 |

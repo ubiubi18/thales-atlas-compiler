@@ -25,19 +25,24 @@ tags:
 > reproducibility. Review the code and verify the results on your own hardware
 > before relying on them.
 
-**An experimental text completion model with 294 MB of weights.** We reduced
-the weight file by **12.4%** compared with our plain four-bit conversion.
-On an Apple M1 Max CPU, our repeat test produced **5.7% more tokens per second**
-across four short conversations. On WikiText-2 the model got **521 more next
-tokens right out of 32,768**. A separate set of 16,384 targets gave 256 more.
-A clean download reproduced both accuracy results. Its own CPU timing
-series measured **+4.8%** over the same plain baseline.
+**A smaller, lossy Qwen3-0.6B-Base conversion.** The weight file is
+293,966,496 bytes, 12.37% below our plain Q4 conversion. We changed
+rotations, rounding and vocabulary storage together. In the first English
+test it predicted 521 more next tokens correctly out of 32,768. An
+evenly spaced rotation control tied that score. In the German check the
+smaller file predicted 56 fewer correctly out of 8,192.
+
+The downloaded release was 4.8% faster in one four-stream M1 Max CPU
+comparison and a separate GPU study measured a 3.3% slowdown. The CPU
+comparison used **direct arithmetic**. The two conversions differed at
+**50 of 96 generated positions**. Direction lookup made this file
+slower. [Measured comparisons](#what-we-measured) · [Controls](BENCHMARK.md)
 
 [Private Hugging Face model (authorized access only)](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
 [Benchmark instructions](BENCHMARK.md) · [Try three third-party files](DIRECTIONS.md) ·
 [Illustrated guide](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/GUIDE.md#01-thales-and-ai)
 
-**You need the included runner.** This is a lossy, modified copy of
+**This experimental layout needs a compatible runner.** This is a lossy, modified copy of
 [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd).
 It uses custom vocabulary sharing and rotation tensors. A standard Qwen3
 loader in Transformers, Ollama or llama.cpp cannot interpret this layout
@@ -46,6 +51,8 @@ The base model continues text and has no chat instruction tuning.
 The supplied CPU demo supports **64 total tokens**, prompt plus completion.
 
 ## Run it on an Apple Silicon Mac
+
+The commands below require access to the private checkpoint. For publicly available weights, use the [ordinary MLX comparison](DIRECTIONS.md).
 
 Use a native arm64 terminal with Apple's Command Line Tools and Python 3.11
 or newer. These examples use a fresh directory. Review the Python and C++

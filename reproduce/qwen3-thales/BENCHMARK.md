@@ -81,7 +81,7 @@ matched. See [the download checks](results/download-check.json).
 
 We kept the first two speed checks on that download and added ten more after
 a break, alternating order within each set. The combined result was **+4.8%**
-(9/12 wins). The opening animation shows the earlier 12-pair repeat.
+(9/12 wins). The [archived animation](../../CLAIMS.md#the-qwen3-headline) shows the earlier 12-pair repeat.
 Treat these as separate observations on the same Mac. No speed is guaranteed.
 
 Median peak process memory in the four-stream repeat fell from **352.45 to

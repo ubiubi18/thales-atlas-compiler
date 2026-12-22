@@ -1,5 +1,14 @@
 # Reproduce the Thales Atlas results
 
+Start with the [six-word scorer](poem/) to check when proportional weights
+share work. For a test with ordinary Qwen3 files, compare [direct arithmetic
+and direction lookup](qwen3-thales/DIRECTIONS.md) on the same weights.
+
+**Evidence limits.** The [weight-transfer directory](weight-transfer/)
+publishes aggregate tables and methods. Its full fitter is outside this
+release. The custom [0.6B checkpoint](qwen3-thales/) is private. See the
+[claim archive](../CLAIMS.md) for conclusions that changed after controls.
+
 [Model memory and exact recovery](thales-spheres/ram/) compares partial
 caching, SSD read-ahead, packed tables and training with shared weights.
 [Rebuild the comparison with Python](thales-spheres/ram/#check-the-measurements)
