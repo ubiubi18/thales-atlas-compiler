@@ -1,9 +1,5 @@
 # Reproduce the Qwen3 comparison
 
-> [!NOTE]
-> The Thales Q4 model is currently private on Hugging Face pending further testing.
-> Replaying the comparison requires an existing copy or access to the private model.
-
 The CPU and English accuracy tests use the **same tensors and two different
 runtimes**. The C++ demo handles short requests. MLX scores full 128-token
 output sequences on the GPU. Neither test sends your prompts to a service.

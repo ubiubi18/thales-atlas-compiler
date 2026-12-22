@@ -14,10 +14,6 @@ tags:
 
 # Qwen3-0.6B-Base · Thales Q4
 
-> [!NOTE]
-> This model is currently private on Hugging Face pending further testing.
-> The download command below requires access to the private repository.
-
 **An experimental text completion model with 294 MB of weights.** We reduced
 the weight file by **12.4%** compared with our plain four-bit conversion.
 On an Apple M1 Max CPU, our repeat test produced **5.7% more tokens per second**
@@ -26,7 +22,7 @@ tokens right out of 32,768**. A separate set of 16,384 targets gave 256 more.
 A clean download reproduced both accuracy results. Its own CPU timing
 series measured **+4.8%** over the same plain baseline.
 
-[Hugging Face model (private)](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
+[Download the model and CPU runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
 [Benchmark instructions](BENCHMARK.md) · [Try three third-party files](DIRECTIONS.md) ·
 [Illustrated guide](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/GUIDE.md#01-thales-and-ai)
 

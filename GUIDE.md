@@ -4,13 +4,9 @@ We wanted to run open AI models on smaller computers. Follow a poem from one
 shared sum to a word, then see which ideas helped on real models. Each section
 has an animation, an explanation and a way to check the result.
 
-[Qwen3 model (private)](#01-thales-and-ai) · [The poem](#02-finish-the-poem) · [Five surprises](#13-six-spheres) · [Five useful findings](#18-foot-or-tail) · [Full catalog](README.md#more-findings)
+[Qwen3 model and CPU runner on Hugging Face](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4) · [The poem](#02-finish-the-poem) · [Five surprises](#13-six-spheres) · [Five useful findings](#18-foot-or-tail) · [Full catalog](README.md#more-findings)
 
 ## 01 Thales and AI
-
-> [!NOTE]
-> **Qwen3-0.6B-Base-Thales-Q4** is currently private on Hugging Face pending further testing.
-> The [benchmark results and runner source](reproduce/qwen3-thales/) remain public.
 
 **Can geometry help an AI fit on a smaller computer?** We turned pairs of
 weights like arrows, let rounding errors cancel and shared numbers across words.
@@ -26,7 +22,7 @@ The faster run used direct arithmetic. The smaller model is lossy. The
 original higher-precision model still scored higher, and the M1 Max GPU ran slower with the new weights. This combined
 test does not isolate a speed advantage from Thales’ circle.
 
-[Hugging Face model (private)](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4) · [Benchmark and controls](reproduce/qwen3-thales/) · [Why the shortcut can cost time](#12-qwen3)
+[Download the model and CPU runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4) · [Benchmark and controls](reproduce/qwen3-thales/) · [Why the shortcut can cost time](#12-qwen3)
 
 <img src="assets/guide/01-thales-circle.gif" width="540" alt="We cut 41 MB from Qwen3 compared with our plain Q4 conversion. A separate arrow example shows why combining two inputs once can give three scores.">
 

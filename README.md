@@ -4,13 +4,20 @@
 >
 > We use AI tools to help write code, design experiments and interpret results. Mistakes can slip through at any stage. We cannot guarantee correctness, performance or reproducibility. Review the code and verify the results on your own hardware before relying on them.
 
+**Can we shrink a model and reuse the math it needs to make predictions?**
+
+Thales Atlas Compiler tests ways to store neural network weights compactly and share calculations across predictions.
+
+- **[Thales points](#the-thales-circle)** mark directions on a circle. In our [tiny poetry model](reproduce/poem/), three rhyming words share one direction. For the same input, one sum gives all three scores by scaling.
+- **[The Thales globe](GUIDE.md#13-six-spheres)** turns a box corner into three weights. In a tiny model trained for this layout, one byte selects a corner. The six-sphere archive saved **76.5% on disk** and restored the trained integer model exactly.
+
+**The tradeoff.** Looking up a result can take longer than calculating it. In our character model, a simple grid ran just as fast as the spheres and predicted better.
+
 [![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ·
 [Most spectacular](#five-most-spectacular-findings) · [Most useful](#five-most-useful-findings) ·
 [Two ideas in plain words](#two-ideas-in-plain-words) · [More findings](#more-findings) ·
-[Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model (private)](GUIDE.md#01-thales-and-ai)
+[Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model and CPU runner on Hugging Face](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
 
-How much of a neural network’s work can we do once and reuse? We tested that
-question on models ranging from a tiny character predictor to Qwen3-30B-A3B.
 The [latest weight-transfer results](#weight-transfer-and-local-inference) compare
 what survives compression, how fast it runs and which answers change.
 
@@ -263,7 +270,7 @@ The student weights remain private.
 
 ### Qwen3-0.6B on a small computer
 
-Our [Thales Q4 model](GUIDE.md#01-thales-and-ai) is currently private on Hugging Face pending further testing.
+[Download the public Thales Q4 model and CPU runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
 
 [CPU runner source](reproduce/qwen3-thales/) · [Benchmark](reproduce/qwen3-thales/BENCHMARK.md) · [Try public MLX checkpoints](reproduce/qwen3-thales/DIRECTIONS.md)
 
@@ -494,7 +501,7 @@ datasets retain their own terms. See the notices in each experiment directory.
 The [weight-transfer study](reproduce/weight-transfer/#sources-and-licenses)
 provides measurements and attribution. Model weights and evaluation text are excluded.
 
-The private [Qwen3 checkpoint](reproduce/qwen3-thales/)
+The modified [Qwen3 checkpoint](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4)
 and original tokenizer retain the
 [Apache License 2.0](reproduce/qwen3-thales/LICENSE-QWEN). See the
 [conversion notice and attribution](reproduce/qwen3-thales/NOTICE).
