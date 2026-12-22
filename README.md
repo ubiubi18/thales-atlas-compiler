@@ -1,5 +1,9 @@
 # Thales Atlas Compiler
 
+> **AI-assisted research · No guarantees**
+>
+> We use AI tools to help write code, design experiments and interpret results. Mistakes can slip through at any stage. We cannot guarantee correctness, performance or reproducibility. Review the code and verify the results on your own hardware before relying on them.
+
 [![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ·
 [Most spectacular](#five-most-spectacular-findings) · [Most useful](#five-most-useful-findings) ·
 [Two ideas in plain words](#two-ideas-in-plain-words) · [More findings](#more-findings) ·
