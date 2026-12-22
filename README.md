@@ -6,7 +6,9 @@
 [Reproduce](reproduce/) · [Illustrated guide](GUIDE.md) · [Qwen3 model (private)](GUIDE.md#01-thales-and-ai)
 
 How much of a neural network’s work can we do once and reuse? We tested that
-question on models ranging from a tiny character predictor to Qwen3-8B.
+question on models ranging from a tiny character predictor to Qwen3-30B-A3B.
+The [latest weight-transfer results](#weight-transfer-and-local-inference) compare
+what survives compression, how fast it runs and which answers change.
 
 ## Five most spectacular findings
 
@@ -194,6 +196,67 @@ correction saved more space.
 New work starts here. The lists above change only when a new result is more
 surprising or more useful than one it would replace.
 
+### Weight transfer and local inference
+
+**For Qwen3-4B-Base, keeping all the channels and fitting the four-bit weights
+preserved more of the parent's predictions than narrowing the network.**
+We fitted each group's scale and offset, giving more weight to inputs with
+larger activations, then recalibrated the normalization gains. Compared with
+calibrated Q4, the weighted fit cut divergence from the original model by
+**29.7%** at the same weight-file size and nearly identical speed.
+
+| 4B experiment on M1 Max | Weight GB | Teacher match | Science / 1,024 | Tokens/s |
+|---|---:|---:|---:|---:|
+| Original BF16 | 8.045 | 100% | 955 | 31.30 |
+| Calibrated Q4 | 2.263 | 84.48% | 947 | 73.49 |
+| **Weighted Q4** | **2.263** | **85.96%** | **949** | **73.74** |
+| Weighted three-bit feed-forward layers | 1.885 | 75.74% | 918 | 68.59 |
+| Narrower 3.35B Q4 | 1.885 | 75.33% | 766 | 73.34 |
+
+Teacher match counts how often the model picked the same next token as the
+BF16 parent. On 32,768 held-out English positions, weighted Q4 matched the
+parent 484 more times than calibrated Q4 and predicted 11 fewer actual
+tokens correctly. The 949 versus 947 science scores are too close to call.
+Against BF16, weighted Q4 used **71.9% fewer weight bytes** and ran **2.36×**
+as fast. Timing includes processing a 12-token prompt and generating 32
+tokens after warm-up.
+
+* **Reading.** Weighted Q4 reduced divergence from the parent by 39.5% on
+  German passages and 44.3% on English passages. It answered 732 and 786
+  questions correctly out of 900 per language, versus 734 and 787 for
+  calibrated Q4. At 1.885 GB, the full-width model answered 86 more German
+  and 71 more English questions correctly than the refined 3.35B Q4 model.
+* **Geometry.** At 1,765,753,718 bytes per folder, two spheres beat a
+  Cartesian grid on English perplexity, 23.29 versus 25.74. Both trailed
+  calibrated Q4. Neither grid had a clear advantage on reading questions.
+  Using time order to select channels helped at 1.7B. The effect did not
+  repeat at 4B.
+* **Execution.** Reading sphere codes directly on Metal saved 20.1% of peak
+  MLX allocation on short prompts. Process memory rose and throughput fell.
+  A separate lossless archive saved 14.2% of the weighted Q4 folder and
+  restored every byte.
+* **Transfer.** An 819 MB student started by choosing A on all 900 German
+  reading questions. Training on the teacher's English science predictions
+  lifted its German score from 206 to 333 and its English score from 207 to
+  445, with unchanged weight size. The 968 MB full-width Q4 scored 582 and 641.
+* **Retries.** On a separate set of 1,347 mostly easy science questions,
+  rotating the choices on uncertain answers gave weighted Q4 13 more correct
+  answers. On the student with half the 1.7B parent's feed-forward width,
+  scoring the answer words alone gave 356/1,024. Adding three independently
+  generated explanations reduced that to 322.
+* **Local model choice.** On the same reading test, Qwen3-14B Q4 scored
+  818/900 in German and 844/900 in English, ahead of the sparse 30B Q4
+  model's 793 and 821. The sparse model generated faster on the Mac.
+
+[Study and measurement tables](reproduce/weight-transfer/) ·
+[German and English results](reproduce/weight-transfer/#reading-in-two-languages) ·
+[Storage and execution](reproduce/weight-transfer/#storage-and-execution) ·
+[When retries helped](reproduce/weight-transfer/#can-a-second-pass-repair-a-decision)
+
+[Thales Runner](https://github.com/ubiubi18/thales-runner) is the separate
+inference project. The 4B numbers above come from our research implementations.
+The student weights remain private.
+
 ### Qwen3-0.6B on a small computer
 
 Our [Thales Q4 model](GUIDE.md#01-thales-and-ai) is currently private on Hugging Face pending further testing.
@@ -347,6 +410,12 @@ the arithmetic experiment, where Thales and Cartesian coordinates selected ident
 
 ### DeepSeek V4.1 Flash 1214
 
+On the M1 Max we [tested a separate lossless Engram archive](reproduce/weight-transfer/#deepseek-and-engram).
+It saved **21.07%** across 49,152 rows from all 48 heads, including the indexes
+and tables. All 12,976,128 source bytes came back. A first-block test also
+favored selecting twelve experts directly over repeated cuts. One short
+prefix reached all 40 blocks. The full model's speed and accuracy remain open.
+
 <details>
 <summary>Expert weights, FP4 calculations and lossless storage</summary>
 
@@ -362,8 +431,9 @@ Exact on tested FP8 inputs. Six experts took 17.2% longer than mirrored lookup o
 
 **Research only.** Single-thread tests with simulated activations. Table above uses EPYC.
 Fused scales won 262/384 expert trials. Native scales were faster for INT8 VNNI.
-INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies. For DeepSeek, SSD latency, ARM,
-full-model speed and perplexity remain untested.
+INT16 VNNI beat the corrected atlas. Engram decoding was slower than raw copies.
+The [separate Apple Silicon storage test](reproduce/weight-transfer/engram-ssd.csv)
+measured SSD reads and decoding on small batches of rows.
 
 </details>
 
@@ -406,7 +476,7 @@ All tested logits matched each model’s quantized predecessor bit for bit.
 Most of the speedup came from token selection. With the same SIMD maximum
 and full logits, sharing additional dot products gained 1.71% and 0.78%.
 The Cartesian grid beat both fixed and learned circle directions in speed
-and perplexity. Larger checkpoints were evaluated for vocabulary storage only.
+and perplexity. In this hybrid study, larger checkpoints were evaluated for vocabulary storage only.
 [Third-party terms and attribution](reproduce/hybrid/licenses/NOTICE.md).
 
 </details>
@@ -417,8 +487,11 @@ The [MIT License](LICENSE) covers original contributions by `ubiubi18`,
 including any rights held in `weights.npz`. Third-party code, models and
 datasets retain their own terms. See the notices in each experiment directory.
 
-The modified [Qwen3 checkpoint](reproduce/qwen3-thales/)
-and original tokenizer are distributed separately under the
+The [weight-transfer study](reproduce/weight-transfer/#sources-and-licenses)
+provides measurements and attribution. Model weights and evaluation text are excluded.
+
+The private [Qwen3 checkpoint](reproduce/qwen3-thales/)
+and original tokenizer retain the
 [Apache License 2.0](reproduce/qwen3-thales/LICENSE-QWEN). See the
 [conversion notice and attribution](reproduce/qwen3-thales/NOTICE).
 
