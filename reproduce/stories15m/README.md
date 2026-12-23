@@ -1,14 +1,8 @@
 # Reusing the vocabulary table in stories15M
 
-On this checkpoint, 16,938 of 32,000 rows, including row zero, are within
-Euclidean distance 0.0001 of row zero. We kept one representative and 15,062
-other rows. A 16-bit index per token preserves the full vocabulary. The
-output layer scores each stored row once and gathers the scores for all
-32,000 tokens. The input lookup uses the same table.
+**Sharing the vocabulary saved 4,881,604 bytes and raised median throughput from 1,193 to 1,346 tokens/s on the M1 Max.** The reference was our row-wise Q8 model. The two versions agreed on all 2,048 top choices. Each differed from FP32 at 15 positions. This is a lossy conversion.
 
-Sharing saves **4,881,604 bytes** over the row-wise Q8 control. The two
-methods agreed on all 2,048 top choices. Each differed from FP32 at 15
-positions. The conversion is lossy. Another model may have few such rows.
+The opportunity came from this checkpoint. Of its 32,000 rows, 16,938 including row zero are within Euclidean distance 0.0001 of row zero. We kept one representative and 15,062 other rows. A 16-bit index preserves all token addresses. The output layer scores each stored row once and gathers the scores for all tokens. The input lookup uses the same table. [Other checkpoints](../hybrid/#d-vocabulary-transfer) need their own row counts.
 
 ## Measurements
 

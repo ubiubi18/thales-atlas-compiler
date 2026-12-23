@@ -1,12 +1,12 @@
 # BA–BC · Which shortcuts survive a full language model?
 
-We tested three ideas in order on an Apple M1 Max and a Raspberry Pi 4B. Each has a different reference. A good approximation of a draft model’s preferred token can still make a poor language prediction. A lower prediction loss can leave speed unchanged. A fast speculative method has to include the cost of checking and correcting its guesses.
+**For prediction quality, start with [joint rounding](bb/). For time to a complete CPU reply, start with [verified guesses](bc/).** The draft delayed the first token. The [vocabulary test](ba/) measures only one stage, and its filter sometimes misses the draft’s first choice. The three experiments used an Apple M1 Max and a Raspberry Pi 4B.
 
 | Experiment | Question | Main finding |
 |---|---|---|
-| [BA · Learning directions](ba/) | Can we preserve the full TinyStories draft’s first choice while scoring fewer rows? | A learned filter kept 12,255 of 12,288 choices. It beat a calibrated fixed list on both CPUs and used a larger candidate table. |
+| [BA · Learning directions](ba/) | Can we preserve the full TinyStories draft’s first choice while scoring fewer rows? | A learned filter kept 12,255 of 12,288 choices. In the optimized build it scored the supplied states faster than a calibrated list. The file grew from 1.20 to 2.22 MB. |
 | [BB · Cross-channel Q4 rounding](bb/) | Can quantization errors cancel on previously unseen activations? | Full Qwen3-0.6B-Base perplexity fell from 34.25 to 32.16 on the confirmation panel at 337,236,640 bytes. Matched evenly spaced rotations were close. |
-| [BC · Speculative Qwen3 decoding](bc/) | Does the [8 KiB index](../av-az/ay/) transfer to a vocabulary with 151,936 rows? | On the second panel the compact predictor and index raised throughput 14.6% on the Pi CPU and 11.1% on the Mac CPU. All 640 output tokens matched. Asynchronous greedy was fastest on Metal. |
+| [BC · Speculative Qwen3 decoding](bc/) | Does the [8 KiB index](../av-az/ay/) transfer to a vocabulary with 151,936 rows? | On the second panel the compact predictor and index raised throughput 14.6% on the Pi CPU and 11.1% on the Mac CPU. All 640 output tokens matched the greedy target on each CPU. Asynchronous greedy was fastest on Metal. |
 
 ## What carries over
 

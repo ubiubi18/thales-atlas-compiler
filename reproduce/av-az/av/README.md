@@ -1,5 +1,7 @@
 # AV · ARM review and measurement packet
 
+**For complete prompt and reply times, use the [unmodified CPU benchmark](standard/#combined-prompt-and-generation).** The faster file changed with the machine and prompt length. The other two studies check arithmetic and isolated matrix operations. Their results cannot predict the faster full model.
+
 | Study | Question | Result |
 |---|---|---|
 | [IQ4_NL candidate and counterexample](iq4/README.md) | Does the two-line change correct the proposed non-DOTPROD fallback? | Both hosts went from 9,216 to zero differences above 0.0001 on a 39,936-value ggml graph check. Rounding differences remain. |

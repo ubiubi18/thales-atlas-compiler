@@ -1,6 +1,6 @@
 # AX · A full Qwen3 checkpoint through ParoQuant’s MLX backend
 
-**The unmodified ParoQuant MLX loader ran all 196 projections in Qwen3-0.6B-Base.** Selecting rotation per transformer block improved WikiText-2 perplexity over plain four-bit quantization. The matched evenly spaced angles were about as good as the Thales angles. A specialized Metal path recovered much of the lost speed, though plain Q4 remained faster.
+**Scaling alone accounted for 222 of the 223 extra correct next tokens over plain Q4.** Selecting blocks to rotate reduced perplexity further. The Thales and evenly spaced angles gave 30.378 and 30.415, with no clear winner. The unmodified ParoQuant MLX loader ran all 196 Qwen3-0.6B-Base projections. On the Mac plain Q4 still ran faster than our specialized Metal path.
 
 [Run it locally](REPRODUCE.md) · [Raw results](results/) · [Licenses and attribution](NOTICE.md)
 

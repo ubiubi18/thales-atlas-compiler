@@ -1,8 +1,6 @@
 # Thales spheres for a small character model
 
-**The grid predicted better in every paired run against the six spheres.**
-The six-sphere model still provides an example of exact recovery after
-training with a restricted set of integer weights.
+**A 25,885-byte archive restored all 110,203 bytes of one trained integer model.** The model learned a restricted set of weights from the start. Across eight paired fits the rebalanced six-sphere archive was about 1.3% smaller by median than the grid archive, 25,924.5 vs 26,257.5 bytes. The grid predicted better on all eight and ran just as fast.
 
 The [memory study](ram/README.md) starts from the position-specific
 Cartesian grid. It measures the cost of smaller caches on the original
@@ -17,13 +15,7 @@ Giving the outer spheres more directions improved prediction loss in all
 eight paired runs at the same byte budget. The revised six-sphere model
 finished close to three spheres. Both trailed the grid.
 
-For one six-sphere model, a **25,885-byte archive** recovered all
-**110,203 bytes** of the integer network. The fast CPU runner sampled
-**2.09×** as many characters per second as the same expanded network
-across the eight checkpoints. Giving the expanded network the same
-four-position cache reduced that ratio to **1.73×**. The grid was just
-as fast. Shared projections and caching explain why the comparison
-baseline matters.
+**Speed depends on the comparison.** Against its expanded version the cached six-sphere runner sampled 2.09× as many characters per second. Giving the expanded model the same four-position cache reduced that ratio to 1.73×. The shared projections and cache also worked for the grid. The 76.5% saving for the single archive describes disk storage. The fast model structure used 6.5% fewer bytes than the uncached expanded structure.
 
 [Reproduce a single model or the full study](REPRODUCE.md) ·
 [Split means](recorded/comparison.csv) · [Per-seed results](recorded/per-seed.csv) ·

@@ -1,6 +1,6 @@
 # Local inference on the Pi 4 and M1 Max
 
-**On the Pi 4, verifying several guesses together helped one small model.** The target alone generated 5.99 tokens/s. Adding a draft model and an 8 KiB index gave 10.78 verified tokens/s. On the Mac, the specialized Qwen3 rotation kernel improved on its predecessor but still trailed plain Q4. The studies below measure separate workloads.
+**The Pi 4 finished TinyStories replies sooner with a draft.** On [AY’s second panel](ay/), verifying several guesses together raised throughput from 5.99 to 10.78 tokens/s. The 8 KiB index still needed a 7,895,567-byte draft. A separate Q8 shortlist reached 10.90 tokens/s. This study supports verification in batches. The other studies below use different models and controls.
 
 | Study | Question | Main observation |
 |---|---|---|

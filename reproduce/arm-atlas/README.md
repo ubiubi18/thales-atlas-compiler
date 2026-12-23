@@ -2,7 +2,7 @@
 
 [Run locally](LOCAL.md) · [ULX3S validation](BOARD.md) · [Activation reuse and host transfers](FEEDBACK.md) · [Reproduce](REPRODUCE.md) · [Code](code/) · [Raw trials and summaries](results/) · [Attribution and licenses](NOTICE.md)
 
-**Reusing unpacked weights sped up independent Qwen3 requests on both machines.** [AU](AU.md) extends the earlier IQ4_XS path to the Q5_K vocabulary. [AU2](AU2.md) schedules the same weights differently on each CPU. The geometric lookup table was slower than direct integer arithmetic on the two Qwen3 matrices we studied.
+**Two kinds of reuse helped on the CPUs.** For independent requests ready together, [AU](AU.md) shares unpacked weights across inputs. For consecutive questions with identical opening tokens, [AU2](AU2.md#consecutive-prompts) can keep the earlier prefix. The [direction lookup](AL.md) lost to direct integer arithmetic on the two Qwen3 matrices tested. The CPU benefit survives without that lookup.
 
 All Qwen3 tests used the same 349,791,712-byte [compact Qwen3-0.6B-Base](../qwen-pi/compact/README.md) with two CPU threads for the main comparisons. AU2 also measures higher thread counts separately. The Pi 4 was a shared machine. We used the M1 Max CPU with GPU layers disabled. The separate AR study uses the physical M1 Max GPU for small byte models. FPGA results come from simulations and routing estimates.
 

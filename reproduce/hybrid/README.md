@@ -1,18 +1,14 @@
 # Hybrid Q8, hybrid Q4 and a full Thales atlas
 
-All three compact networks run locally on the Apple M1 Max. Each TAC file
-includes the input and output vocabulary, the 42 projections of the six
-transformer layers, norms, any additional direction table, the 64-byte
-header and the 433,869-byte tokenizer. Sizes are decimal MB. They exclude
-runtime libraries, application code, scratch space and KV cache.
+**Sharing vocabulary rows saved storage. The Cartesian grid won the geometry test.** On [stories15M](reuse.md#f-fitting-the-circle-to-each-matrix), the grid gave 2.558 perplexity and 3,880 tokens/s, the circle 2.722 and 3,689, and fitted directions 2.719 and 3,602. All three files were about 8.27 MB. Lower perplexity is better.
 
-## Recommended local models
+<a name="recommended-local-models"></a>
 
-The [second optimization](reuse.md) reduces A to **9,362,996 bytes** and B
-to **6,377,012 bytes**. A has higher next-token accuracy, while B has the
-smaller file and higher measured greedy throughput. The optimized versions
-retain all tested logits of A-Exact and B-Exact. See the [timings](results/live.csv),
-[checks](results/live_check.csv) and [storage measurements](results/refine.csv).
+## What the smaller files preserve
+
+The separate [vocabulary test](reuse.md) packed A into **9,362,996 bytes** and B into **6,377,012 bytes**. A predicted more of the next tokens correctly. B was smaller and generated faster on the M1 Max. Each matched its own quantized reference on all checked logits. With the same vectorized maximum and full scores, sharing raised throughput by 1.71% for A and 0.78% for B. Changing how the CPU selects the largest score accounted for most of the overall speed gain.
+
+Each TAC file includes the vocabulary, all 42 projections, norms, any direction table, a 64-byte header and the 433,869-byte tokenizer. Decimal MB exclude runtime libraries, application code, scratch space and the KV cache. [Timings](results/live.csv) · [Checks](results/live_check.csv) · [Storage](results/refine.csv)
 
 | Experiment | Question |
 | --- | --- |

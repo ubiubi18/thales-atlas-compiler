@@ -1,5 +1,7 @@
 # Standard CPU results for the ARM benchmark community
 
+**The faster file changed with the workload.** At two threads on the M1 Max, 64 prompt tokens and 128 generated tokens took 1.404 seconds with Arm Q4 and 2.006 with the compact file. With 512 prompt tokens the order reversed. The [combined timings](#combined-prompt-and-generation) use stock llama.cpp. Neither model ran the shared Thales kernel.
+
 The [llama.cpp ARM thread](https://github.com/ggml-org/llama.cpp/discussions/30069) asks for individual prefill and generation numbers, CPU features, build identity and the state of KleidiAI. The [SBC benchmark thread](https://github.com/ggml-org/llama.cpp/discussions/31103) requests reproducible hardware evidence. This local comparison records the requested shapes with a fixed CPU-only configuration. No submission was made.
 
 ## Files and quality

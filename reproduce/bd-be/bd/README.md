@@ -9,7 +9,7 @@
 
 The first three numeric columns are perplexities on WikiText-2. Lower is better. The last column compares the final conversion to the initial one. At 1.7B the body-only change reduced local projection error but slightly worsened mean next-token loss. At 4B the body pass helped, and the vocabulary change helped more.
 
-**The angle comparison remains open.** Evenly spaced angles finished slightly ahead at 1.7B. The atlas angles were slightly ahead at 4B, by three correct predictions. The paired intervals for loss and accuracy versus the even controls include zero on both models. The evidence supports paying attention to the tied projection. It does not show a reliable advantage for the rational angle grid.
+**Neither angle grid won reliably.** Evenly spaced angles finished slightly ahead at 1.7B. The atlas angles were ahead by three correct predictions at 4B. The paired intervals for loss and accuracy versus the even controls include zero on both models. The practical step here is to include the vocabulary in the rounding pass.
 
 [All experiments](../) · [Generation tests](../be/) · [Reproduction commands](../REPRODUCE.md) · [Licenses and attribution](../NOTICE.md)
 

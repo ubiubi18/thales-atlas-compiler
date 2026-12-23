@@ -15,7 +15,7 @@ tags:
 # Qwen3-0.6B-Base · Thales Q4
 
 > **Research access**
-> The Thales Q4 checkpoint is private on Hugging Face while research continues. Reproducing the model tests requires an existing copy or authorized access.
+> The custom weights are separate from this source repository. Reproducing the model tests requires an existing copy or authorized access. The [ordinary MLX comparison](DIRECTIONS.md) uses public checkpoints.
 
 > **AI-assisted research · No guarantees**
 >
@@ -25,12 +25,9 @@ tags:
 > reproducibility. Review the code and verify the results on your own hardware
 > before relying on them.
 
-**A smaller, lossy Qwen3-0.6B-Base conversion.** The weight file is
-293,966,496 bytes, 12.37% below our plain Q4 conversion. We changed
-rotations, rounding and vocabulary storage together. In the first English
-test it predicted 521 more next tokens correctly out of 32,768. An
-evenly spaced rotation control tied that score. In the German check the
-smaller file predicted 56 fewer correctly out of 8,192.
+**The weight file shrank from 335,450,600 to 293,966,496 bytes.** That saves 12.37% against our plain Q4 conversion. We changed rotations, rounding and vocabulary storage together. The conversion is lossy.
+
+On 32,768 English targets we gained 521 correct next tokens over plain Q4. Better rounding alone narrowed that lead to 118. Evenly spaced rotations tied the total and the original BF16 model got 422 more right. On 8,192 German targets we lost 56 against plain Q4.
 
 The downloaded release was 4.8% faster in one four-stream M1 Max CPU
 comparison and a separate GPU study measured a 3.3% slowdown. The CPU
@@ -38,7 +35,7 @@ comparison used **direct arithmetic**. The two conversions differed at
 **50 of 96 generated positions**. Direction lookup made this file
 slower. [Measured comparisons](#what-we-measured) · [Controls](BENCHMARK.md)
 
-[Private Hugging Face model (authorized access only)](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
+[Hugging Face checkpoint (access required)](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4/tree/main) ·
 [Benchmark instructions](BENCHMARK.md) · [Try three third-party files](DIRECTIONS.md) ·
 [Illustrated guide](https://github.com/ubiubi18/thales-atlas-compiler/blob/main/GUIDE.md#01-thales-and-ai)
 
@@ -52,7 +49,7 @@ The supplied CPU demo supports **64 total tokens**, prompt plus completion.
 
 ## Run it on an Apple Silicon Mac
 
-The commands below require access to the private checkpoint. For publicly available weights, use the [ordinary MLX comparison](DIRECTIONS.md).
+The commands below require access to this custom checkpoint. For publicly available weights, use the [ordinary MLX comparison](DIRECTIONS.md).
 
 Use a native arm64 terminal with Apple's Command Line Tools and Python 3.11
 or newer. These examples use a fresh directory. Review the Python and C++
@@ -109,7 +106,7 @@ four-bit file, our direct CPU runner produced **15.64 tokens/s** versus
 **4.89** for MLX-LM on the CPU with FP32 arithmetic. That is 3.20× the
 throughput on this workload, with all 96 tokens matching. MLX-LM on the
 M1 Max GPU reached **390.73 tokens/s**. These measurements use a different
-checkpoint from the one hosted here. [See the matched comparisons](DIRECTIONS.md).
+checkpoint from the custom conversion described here. [See the matched comparisons](DIRECTIONS.md).
 
 ## What we measured
 

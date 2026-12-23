@@ -1,5 +1,7 @@
 # AV · Human review packet for the IQ4_NL ARM fallback
 
+**The candidate fixed the large discrepancies on this pinned branch.** On each host 9,216 of 39,936 graph outputs exceeded 0.0001 absolute error before the change and zero did afterward. Small floating-point differences remain. This is a local check of the candidate. It says nothing about which code ships in other versions.
+
 This offline reproducer targets the proposed [llama.cpp PR #30165](https://github.com/ggml-org/llama.cpp/pull/30165), specifically the [NEON path without DOTPROD](https://github.com/lukasdim/llama.cpp/blob/590d8533858a8405274d12dac6016f5627b2ac6a/ggml/src/ggml-cpu/arch/arm/repack.cpp#L546-L559) at `590d8533858a8405274d12dac6016f5627b2ac6a`. It tests IQ4_NL × Q8_0. Thales' Qwen3 experiment uses IQ4_XS × Q8_K, a different format. This check is specific to the proposed branch.
 
 ## Minimal failing input

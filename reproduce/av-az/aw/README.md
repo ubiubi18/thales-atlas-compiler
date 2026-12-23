@@ -1,6 +1,6 @@
 # AW · Choosing scalar or polar codes with real activations
 
-**Keeping 21 of the 42 inner matrices polar improved held-out perplexity on stories15M.** The most useful change was to let a weight pair compensate for the errors of other pairs. Local weight reconstruction alone had been a poor predictor of downstream quality. Every compressed model here is an actual **7,895,567-byte file**. The strongest result concerns likelihood on one small model. The gain in top-1 accuracy varied between panels.
+**Selecting polar codes for 21 of 42 inner matrices improved text likelihood on stories15M.** With cross-pair compensation, the mixed model reached 3.9507 perplexity on the replication panel vs 4.0026 for the strongest scalar control. Both used **7,895,567 bytes**. The mixed model got eight more of 32,768 next tokens right, too small a difference to establish an accuracy lead. Choosing layers by local reconstruction error alone had failed.
 
 ## Three stages of evidence
 

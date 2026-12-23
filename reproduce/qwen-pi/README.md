@@ -2,6 +2,8 @@
 
 The adaptive Qwen3-0.6B-Base conversion fits in **378.77 MB**, including vocabulary and metadata. It saves **55.62 MB (12.80%)** against [Arm’s 434.38 MB GGUF](https://huggingface.co/Arm/qwen3-0-6b-base-q4-k-m-llamacpp-raspberrypi5/tree/d4fc9e60f94d73c6442dc8ca705c2965b1ead63e). Arm retains the lowest WikiText-2 perplexity. We found no statistically clear advantage on the MMLU sample.
 
+**Which change helped?** Precision choices reduced file size. The [same-weight CPU comparison](compact/) measured a separate kernel improvement. [Changing to Thales coordinates](#do-thales-coordinates-help) produced the same block swaps as Cartesian distance. Neither the file saving nor the faster kernel depended on those swaps.
+
 [Run the experiments](REPRODUCE.md) · [Methods](METHOD.md) · [Measurements](results/) · [Licenses and attribution](licenses/NOTICE.md)
 
 ### Follow-up under 350 MB

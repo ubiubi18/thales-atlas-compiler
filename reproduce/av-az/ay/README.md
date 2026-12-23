@@ -1,6 +1,6 @@
 # AY · Which vocabulary should a speculative draft use?
 
-**A list of 4,096 token IDs takes 8 KiB and lets the draft reuse its existing input table.** On the second panel this reached 10.78 verified tokens/s on the Pi 4 and 102.09 on the M1 Max. A separate 1.20 MB Q8 shortlist delivered 10.90 and 107.40. All speculative continuations matched the target-only answers. The main gain on the Pi came from verifying several positions in one pass. The six-field head showed no consistent advantage over a simple shortlist.
+**The 8 KiB index saved 0.27% of combined storage.** Its 4,096 token IDs let the 7,895,567-byte draft reuse its input table. On the second panel the Pi 4 generated 5.99 tokens/s with the target alone, 10.78 with the indexed draft and 10.90 with a separate 1.20 MB Q8 shortlist. The corresponding M1 Max rates were 96.33, 102.09 and 107.40. Every verified continuation matched the greedy target. Verifying several guesses together helped on the Pi. The six-field head showed no consistent advantage over a simple shortlist.
 
 [Reproduction](REPRODUCE.md) · [Raw trials](results/) · [Notices and related work](NOTICE.md)
 

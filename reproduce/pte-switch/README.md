@@ -1,6 +1,6 @@
 # Qwen3-8B page adapters
 
-**Preparing adapter views saved about 98 milliseconds in a 117-second cycle.** In the [full Qwen3-8B generation test](live/), the median cycle took 116.820 s with ordinary switching and 117.282 s with prepared views. The timing ranges overlapped. All checked tokens and logits matched. The Raspberry Pi test below times only eight gate matrices.
+**Preparing adapter views saved about 98 milliseconds across three switches.** In the [full Qwen3-8B generation test](live/), the median time for a complete cycle was 116.820 s with ordinary switching and 117.282 s with prepared views. The timing ranges overlapped. All checked tokens and logits matched. The Raspberry Pi test below times only eight gate matrices.
 
 ## Raspberry Pi 4 gate benchmark
 
@@ -10,9 +10,7 @@ from **2.664 s to 0.860 s**. Each cycle includes three switches and three
 full passes over the eight gate matrices. The file format saved a further
 142 bytes compared with the two earlier compressed files.
 
-**Recommendation.** Keep independent adapter files if they change
-separately. For frequent switching among a few known adapters, prepare
-the mappings once and keep them warm. Both approaches can be combined.
+**When to try it.** Measure how much time switching takes in your workload. For frequent changes among known adapters, compare warm mappings with ordinary switching, including setup and teardown. Keep independent files if the adapters change separately.
 
 ## I. Joint dictionary
 

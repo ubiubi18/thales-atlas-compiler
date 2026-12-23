@@ -1,5 +1,7 @@
 # AV · Shared ARM kernel benchmark
 
+**The clearest benefit came with several inputs ready.** At three inputs on the M1 Max, AU2 ran the gate and down projections at 1.799× and 1.815× the tested SDOT rates. At four, that comparison narrowed to 1.215× and 1.242× as both paths could process a group together.
+
 The [harness](src/compare.cpp) measures what happens when one to eight independent requests need the same quantized matrix. It uses actual weights and last-token activations from eight fixed prompts. The reference calls the CPU `vec_dot` from llama.cpp b13467 once per output. The timed control loops over rows, then requests. This isolates the arithmetic. It bypasses the scheduler and does not measure full inference.
 
 - **M1 Max.** Apple Clang 17, `-O3 -mcpu=apple-m1`. For two IQ4_XS feed-forward matrices we compare the [FastPath64 SDOT routines](https://github.com/Marc-Dvci/fastpath64/tree/afc0825d4d08b2dbfaa9d9b493089793659e40f6) against the shared [AU2 path](../../../arm-atlas/code/au2_runtime.hpp). There is no I8MM result here.

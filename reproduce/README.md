@@ -1,13 +1,15 @@
 # Reproduce the Thales Atlas results
 
-Start with the [six-word scorer](poem/) to check when proportional weights
-share work. For a test with ordinary Qwen3 files, compare [direct arithmetic
-and direction lookup](qwen3-thales/DIRECTIONS.md) on the same weights.
+**What can I check here?** Pick the comparison that matches your question.
 
-**Evidence limits.** The [weight-transfer directory](weight-transfer/)
-publishes aggregate tables and methods. Its full fitter is outside this
-release. The custom [0.6B checkpoint](qwen3-thales/) is private. See the
-[claim archive](../CLAIMS.md) for conclusions that changed after controls.
+| Question | Where to start | Evidence limit |
+|---|---|---|
+| Can two rows share a sum? | Run the [six-word scorer](poem/). | Its rows are proportional by design. On [ordinary Qwen3 weights](qwen3-thales/DIRECTIONS.md) direct arithmetic beat direction lookup. |
+| Can I recover the same weights? | [Train and restore a small model](thales-spheres/REPRODUCE.md). | The integer model learned its alphabet during training. Converting a pretrained model to four bits changes it. |
+| Can I finish a request sooner? | [Reuse a prefix](arm-atlas/AU2.md#consecutive-prompts) or [verify a draft on the CPU](ba-bc/bc/). | The first needs repeated input. The second delayed the first token. |
+| Which three-weight table worked best at 4B? | Read the [matched Qwen3 comparisons](weight-transfer/#what-the-new-controls-show). | The reports give aggregate results. The full fitter and checkpoints are outside this release. |
+
+The custom [0.6B conversion](qwen3-thales/) also requires separate access to its weights. [Claim archive](../CLAIMS.md) · [Evidence review](../EVIDENCE.md)
 
 [Model memory and exact recovery](thales-spheres/ram/) compares partial
 caching, SSD read-ahead, packed tables and training with shared weights.
@@ -95,6 +97,8 @@ The speed ratios use `median_paired_sweep_speedup`.
 [Original results](original.json) and the [earlier rerun](rerun.json) remain available.
 
 ## Lossless storage
+
+[Exact FP4 packet recovery](blocks.json) averaged 3.723 bits per weight on 18 sampled matrices including scales and packet overhead. [Indexed loading](av-az/az/) saved disk space and took longer than PTWM. In a separate [sign-code test](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7984428701), the proposed 26-word table made the payload larger. None of these measurements gives a full DeepSeek generation rate.
 
 The rANS benchmarks verify every sampled byte. Run from the repository root
 with the environment above. The scale test uses both expert samples and SSSE3.

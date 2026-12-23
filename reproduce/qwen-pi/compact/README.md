@@ -2,6 +2,8 @@
 
 On the **same 349,791,712-byte Qwen3-0.6B-Base GGUF**, our ARM kernels raised median decode throughput from **5.94 to 6.78 tokens/s (+14.16%)** against stock llama.cpp. The optimized runner won five of six rounds. All 4,861,952 logits checked per runner matched stock bit for bit.
 
+**The smaller file missed its quality target.** It used 19.47% fewer bytes than Arm Q4_K_M and reached 14.6267 perplexity against the goal of less than 14.50. Arm reached 14.2247. The speed gain above required a different executable on the same weights. Peak RSS stayed at 419.0 MiB. No geometric lookup was active.
+
 [Reproduce the benchmark](REPRODUCE.md) · [Trial records](results/ag.tsv) · [Conversion candidates](results/aa.csv) · [License notices](../licenses/NOTICE.md#compact-qwen3-06b-base)
 
 ## Which change helped?

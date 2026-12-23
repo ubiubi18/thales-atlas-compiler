@@ -1,10 +1,6 @@
 # Can one or two spheres beat a Cartesian grid?
 
-**The tuned grid beat two shared spheres on six of eight seeds.**
-Against the earlier grid, the spheres won six of eight.
-The choice of control changes the result.
-The strongest reproducible improvement came from changing how the codes
-settle during training. It helped both families.
+**Two shared spheres beat the original grid on six of eight seeds. The tuned grid beat those same spheres on six of eight.** A single sphere lost all eight pairs to the tuned grid. Stabilizing the codes during training helped both families. On Tiny Shakespeare, start with the tuned grid for a new comparison.
 
 Each recent weight triple gets one byte. Every model has a 34,427-byte
 packet. The four recent positions use 8,192 bytes of it. The tests use

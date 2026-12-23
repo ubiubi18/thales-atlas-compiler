@@ -1,8 +1,8 @@
 # AZ · Storage and load time for TAB1 packets
 
-**Ordinary PTWM loaded faster on both hosts in every trial.** Indexed TAB1 saved 5.15% on disk compared with PTWM and restored all 18 original packets byte for byte. Prefer PTWM or Zstandard here when local load time matters.
+**Indexed TAB1 saved 5.15% on disk and restored all 18 packets byte for byte.** Ordinary PTWM loaded faster on both hosts. In the [follow-up on 15 matrices](#a-smaller-lookup-table-for-the-pi), the best wrapped reader took 38.36 vs 13.32 ms per matrix on the Mac and 237.50 vs 103.16 ms on the Pi.
 
-The [follow-up](#a-smaller-lookup-table-for-the-pi) improved the original scalar wrapper by 6.59× on the Mac and 3.13× on the Pi. That comparison measures progress within the prototype. It includes a 68-byte restart index per matrix and a tuned two-thread reader.
+The reported **6.59× and 3.13×** gains compare the tuned reader with our original wrapper. They assume an existing 68-byte restart index per matrix. For fast local loads, PTWM and Zstandard both beat the indexed reader.
 
 [Reproduction](REPRODUCE.md) · [Data and software notices](NOTICE.md) · [Packet manifest](results/packets.csv) · [Load times](results/summary.csv) · [Pairwise comparisons](results/paired.csv)
 

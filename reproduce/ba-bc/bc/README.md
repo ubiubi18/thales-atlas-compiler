@@ -1,6 +1,8 @@
-# BC · An 8 KiB speculative vocabulary index for full Qwen3
+# BC · Verifying a draft on Qwen3-0.6B-Base
 
-**On 20 additional prompts, the compact draft shortened complete CPU requests but delayed the first token.** The Pi 4 median fell from 21.10 to 18.57 seconds. The M1 Max CPU went from 2.164 to 1.966 seconds. The 8 KiB index and predictor together took 947,220 bytes before the policy. Ordinary asynchronous generation was faster on Metal. The first panel used a larger predictor and a different set of prompts.
+**On 20 additional prompts, the compact draft shortened complete CPU requests and delayed the first token.** The Pi 4 median fell from 21.10 to 18.57 seconds, while the first token took 3.456 instead of 3.430 seconds. The M1 Max CPU went from 2.164 to 1.966 seconds, with a first token at 350 instead of 330 ms. All 640 generated tokens matched the greedy target on each CPU.
+
+The 8 KiB index and predictor together took 947,220 bytes before the policy. The first panel used a larger predictor and different prompts. In a separate Metal comparison, asynchronous greedy generation beat the fastest draft, 218.74 vs 192.11 tokens/s.
 
 [Reproduction commands](REPRODUCE.md) · [Rights and credit](NOTICE.md) · [Primary CPU trials](results/summary.csv) · [Compact CPU trials](results/follow-summary.csv) · [Metal controls](results/stream-summary.csv)
 

@@ -1,6 +1,6 @@
 # BB · Let Q4 rounding errors cancel across channels
 
-**Joint rounding improved text prediction at a fixed size.** Changing four-bit codes in 196 internal projections lowered WikiText-2 perplexity from 33.06 to 31.66 on 16,384 targets. Evenly spaced angles gave 31.64. On a [separate confirmation panel](results/confirm-quality.csv), correcting both the body and shared vocabulary took perplexity from 34.25 to 32.16, with 135 more correct predictions at 337,236,640 bytes. The angle comparison remains open.
+**Joint rounding improved text prediction at a fixed size.** Changing four-bit codes in 196 internal projections lowered WikiText-2 perplexity from 33.06 to 31.66 on 16,384 targets. Evenly spaced angles gave 31.64. On a [separate confirmation panel](results/confirm-quality.csv), correcting both the body and shared vocabulary took perplexity from 34.25 to 32.16, with 135 more correct predictions at 337,236,640 bytes. These results support joint rounding. They show no clear advantage for the Thales angles over the evenly spaced control.
 
 [Reproduce](REPRODUCE.md) · [Rights and provenance](NOTICE.md) · [Primary results](results/fresh-quality.csv) · [Paired uncertainty](results/fresh-paired.csv) · [Native checks](results/cpu-summary.csv)
 

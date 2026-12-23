@@ -1,6 +1,6 @@
 # Qwen3-8B cached adapter views
 
-**The full cycle still took about 117 seconds.** On the ARM64 Linux VM it took a median of 116.820 s originally and 117.282 s with prepared views. The ranges overlapped. The sum of three switches fell from 99.428 to 0.979 ms. The original switches used about 0.085% of the cycle, comparing the separate medians. Generation dominated the wait.
+**A 102× faster switch left the full cycle near 117 seconds.** On the ARM64 Linux VM it took a median of 116.820 s originally and 117.282 s with prepared views. The ranges overlapped. The sum of three switches fell from 99.428 to 0.979 ms. The original switches used about 0.085% of the cycle, comparing the separate medians. Generation dominated the wait. Median setup per group rose from 2.816 to 3.142 seconds.
 
 [Proposed upstream patch](cached-views.patch) · [Raw trials](results/session.jsonl) · [Summary](results/summary.csv) · [Verification](results/checks.txt) · [Attribution and licenses](../NOTICE.md)
 

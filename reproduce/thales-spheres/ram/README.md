@@ -1,12 +1,10 @@
 # Less RAM for a character model
 
-**Keeping the original weights** saved 22.9% of the cached model memory
-and reduced sampled throughput by 3.3%. All predictions stayed identical.
+**Keeping the original weights** cut the persistent model allocation from 103,504 to 79,774 bytes (22.9%). Sampled throughput fell 3.3%. All tested predictions stayed identical.
 
-**Training with shared weights** saved 37.0% and increased sampled
-throughput by 7.8%. Mean accuracy fell by 0.006 percentage points.
-The new model recovered its own weights exactly. It chose the same top
-character as the original on 78.28% of the held-out contexts.
+**Training with shared weights** brought that allocation to 65,204 bytes (37.0% less) and increased sampled throughput by 7.8%. Mean accuracy fell just 0.006 percentage points, yet the top choice changed on 21.72% of held-out contexts. This model recovers its own trained weights exactly.
+
+These byte counts cover the model and its cache. Process memory also includes the runtime and other allocations. The starting model uses a Cartesian grid.
 
 This experiment uses an Apple M1 Max CPU and a small network that reads
 16 characters and predicts the next one from 65 choices. The reference

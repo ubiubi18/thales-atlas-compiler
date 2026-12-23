@@ -36,14 +36,16 @@ tokens after warm-up.
   questions correctly out of 900 per language, versus 734 and 787 for
   calibrated Q4. At 1.885 GB, the full-width model answered 86 more German
   and 71 more English questions correctly than the refined 3.35B Q4 model.
-* **Geometry.** At 1,765,753,718 bytes per folder, the grid and two spheres
-  each won [two of four fits](reproduce/weight-transfer/#when-the-fitting-method-changed-the-winner).
-  The grid led 50.91 to 73.06 in perplexity after late stabilization.
-  Refitting normalization gains reversed the result to 25.74 vs 23.29.
-  Lower is better. The ordinary update path lacked a matching gain fit.
-  Calibrated Q4 scored 17.38 with a larger file. Neither compact layout
-  had a clear reading advantage. A time-order effect at 1.7B failed to
-  repeat at 4B.
+* **Geometry.** The [original grid and two spheres](reproduce/weight-transfer/#when-the-fitting-method-changed-the-winner)
+  each won two of four related fits. [Matching the gain fit](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7965229146)
+  brought the grid to 25.47 perplexity vs 23.29 for the shells and 21.04
+  for free odd triples. Lower is better. On [48 separate articles](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7992565053),
+  giving the same 30 directions independent lengths improved predictions.
+  Neither compact layout in the original comparison clearly led on reading.
+* **At about 1.759 GB on disk.** The [free table and scalar control](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7984425309)
+  scored 225 and 201 on the same 256 additional science questions. The
+  scalar reader used less physical memory. Each won four of eight timing
+  rounds at each stream count. These reports give aggregate results.
 * **Execution.** Reading sphere codes directly on Metal cut peak MLX
   allocation from 2.306 to 1.842 GB on short prompts. Peak process RSS went
   from 1.644 to 2.114 GB and throughput fell from 54.29 to 35.08 tokens/s.
@@ -69,11 +71,11 @@ tokens after warm-up.
 
 [Thales Runner](https://github.com/ubiubi18/thales-runner) is the separate
 inference project. The 4B numbers above come from our research implementations.
-The student weights remain private.
+The released measurements exclude the student weights.
 
 ## Qwen3-0.6B on a small computer
 
-The Thales Q4 checkpoint is private on Hugging Face while research continues. The CPU runner and benchmark results remain public.
+This repository contains the CPU runner and benchmark results. Repeating the custom-model runs requires separate access to the weights. The ordinary MLX checkpoints have a separate comparison.
 
 [CPU runner source](reproduce/qwen3-thales/) · [Benchmark](reproduce/qwen3-thales/BENCHMARK.md) · [Try public MLX checkpoints](reproduce/qwen3-thales/DIRECTIONS.md)
 

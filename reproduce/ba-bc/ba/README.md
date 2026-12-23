@@ -1,6 +1,6 @@
 # BA · Learning which vocabulary rows to score
 
-**The 64-direction filter missed 33 of 12,288 choices made by the full Q8 draft.** It matched 12,255 versus 12,237 for a calibrated list. Scoring was faster on both CPUs with a larger table. The timing starts with hidden states already supplied. A separate target must still check the guesses.
+**The 64-direction filter missed 33 of 12,288 choices made by the full Q8 draft.** In the optimized build it recovered 24 choices and lost six compared with a calibrated list. Scoring was faster on both CPUs, while the file grew from 1,204,256 to 2,218,008 bytes. The timing starts with hidden states already supplied. A separate target must still check the guesses.
 
 This test uses 6,144 candidate rows and averages 524 full dot products. The [withdrawn 512-direction estimate](https://github.com/ubiubi18/thales-runner/blob/main/CLAIMS.md#why-the-filter-result-changed) came from a different model, filter and evaluation split.
 

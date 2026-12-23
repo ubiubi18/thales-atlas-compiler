@@ -1,6 +1,6 @@
 # Thales Atlas Compiler
 
-We study how to fit language models on small computers. **Reusing the start of a prompt saved time. Smaller caches saved memory. Correcting rounding errors improved next-token prediction.** We found no consistent advantage specific to Thales circles or spheres.
+We test ways to fit language models on small computers. **Reusing prompt prefixes saved time. Smaller caches saved memory. Joint rounding and flexible groups of three weights improved predictions in separate tests.** We found no consistent advantage specific to Thales circles or spheres.
 
 [Run the experiments](reproduce/) · [Check the evidence](EVIDENCE.md) · [Study catalog](CATALOG.md) · [Claim archive](CLAIMS.md) · [Thales Runner](https://github.com/ubiubi18/thales-runner)
 
@@ -8,10 +8,11 @@ We study how to fit language models on small computers. **Reusing the start of a
 
 ## Results timeline
 
-Dates mark when the evidence entered the repository. Each row compares the same workload within one study.
+Each row describes a separate test. The first row links to a research report with aggregate results. The older rows link to measurements in this repository.
 
-| December 2026 | What we measured | What to take away |
+| December 2026 | What helped | What it cost |
 |---|---|---|
+| **23 · Predictions at a fixed size** | At about **1.759 GB** on Qwen3-4B-Base, a [table of 30 weight triples](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7984425309) got **225 of 256** science questions right vs **201** for our stronger mixed-bit scalar control. Text perplexity improved from **24.33 to 22.17**. | The table expanded to 2.263 GB of model tensors vs 1.759 GB for the control. Each won four of eight timing rounds at each stream count. Larger Q4 predicted text better at 18.30 perplexity. |
 | **22 · Disk space** | A [Qwen3-4B archive](reproduce/weight-transfer/#storage-and-execution) shrank the folder from **2.270 to 1.947 GB**. It restored every byte of the four-bit model. | Setup took 5.55 seconds instead of 0.52, excluding compilation. The earlier conversion to four bits stays lossy. |
 | **21 · Rounding** | On [Qwen3-4B-Base](reproduce/bd-be/bd/), correcting the body and shared vocabulary gave **261 more correct predictions out of 32,768** on WikiText-2 against our initial conversion at the same file size. [1.7B](reproduce/bd-be/bd/results/a/quality.csv) gained 215. | The difference between Thales and evenly spaced angles was just three predictions at 4B. |
 | **20 · Repeated prompts** | On a Pi 4, three questions sharing a passage took **7.55 → 5.08 seconds** with [prefix reuse](reproduce/arm-atlas/AU2.md#consecutive-prompts) in the same Qwen3 worker. On the M1 Max they took **559 → 399 ms**. | We skipped 40 of 70 input positions. Unrelated requests skipped none. |
@@ -22,6 +23,12 @@ Dates mark when the evidence entered the repository. Each row compares the same 
 <a name="geometry-and-resonance-in-plain-words"></a>
 
 ## What did the geometry contribute?
+
+**With the same 30 directions, flexible lengths predicted better.** In a [controlled Qwen3-4B-Base comparison](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7992565053), letting each arrow have its own length reduced perplexity from 25.00 to 22.45 with stabilized updates. Independent lengths gave lower loss on 47 of 48 articles after we averaged three fits per article. The experimental decoder used 6.129 GB of model tensors. These tests give us no reason to favor the two-length constraint.
+
+[Which claims changed and why](CLAIMS.md) · [Measured tradeoffs](reproduce/weight-transfer/#what-the-new-controls-show) · [Open research questions](CLAIMS.md#which-comparison-could-change-the-conclusion)
+
+A short code can save storage even when looking up that code costs more time than multiplying directly.
 
 ### The Thales circle
 
@@ -49,13 +56,22 @@ If a song repeats, you can tell a friend which part to replay and what changed. 
 
 ### Weight transfer and local inference
 
-On [Qwen3-4B-Base](reproduce/weight-transfer/#when-the-fitting-method-changed-the-winner), the grid and two spheres each won two of four related fits. Both tables have 30 distinct directions. The fitting method changed the winner.
+In the [four-table test](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7965229146), a short code selects three values together. The same 30 free triples chosen on Qwen3-0.6B Chat transferred to 4B Base. We still had to fit the order of the weights, the code for each group, scales and gains on 4B. The two-shell version beat the rectangular grid on text after gain fitting, yet both trailed the flexible tables.
 
-Two alternatives from the [review](https://github.com/ubiubi18/thales-atlas-compiler/issues/7) lowered initial squared error by 29.3% and 28.0% against the two spheres on [98,304 sampled weights](EVIDENCE.md#how-the-four-tables-fit-4b-weights). All four tables used 24 bytes per 64 weights. Better 4B language predictions remain untested for these alternatives.
+**What to try next.** Test whether the flexible table can stay compact in memory. Compare complete replies against the strongest scalar reader at the same file size, and measure peak physical memory on the same machine. Check each decoder against its own reference and score both on fresh questions.
+
+<details>
+<summary>Which other shortcuts fell short?</summary>
+
+* [Direction lookup](reproduce/qwen3-thales/DIRECTIONS.md) cost more than direct multiplication in the Qwen3 CPU tests. The [Runner GPU benchmark](https://github.com/ubiubi18/thales-runner/blob/main/BENCHMARKS.md#direction-lookup) also favored direct arithmetic.
+* [Hadamard sign patterns](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7984428701) occurred about as often as random signs in the sampled DeepSeek FP4 weights. Adding the sign model or selecting tables by prime class increased the encoded size.
+* The two-shell model beat free triples on local error in just one feed-forward block. Inserting that block into the free model gained one correct initial prediction and lost 66 later ones on [32 more articles](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7992565053).
+
+</details>
 
 ## More findings
 
-[Browse all studies](CATALOG.md) or [see which conclusions changed](CLAIMS.md). The custom Qwen3-0.6B checkpoint is private during research. The 4B study publishes measurements and methods. Its full fitter is outside this release.
+[Browse all studies](CATALOG.md) or [see which conclusions changed](CLAIMS.md). The custom Qwen3-0.6B runs require separate access to the checkpoint. The 4B study publishes measurements and methods. Its full fitter is outside this release.
 
 <details>
 <summary>Studies by model and device</summary>

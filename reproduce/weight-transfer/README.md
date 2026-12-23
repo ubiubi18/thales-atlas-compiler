@@ -2,11 +2,42 @@
 
 [Project overview](../../README.md#weight-transfer-and-local-inference) · [Reading](#reading-in-two-languages) · [Execution](#storage-and-execution) · [DeepSeek](#deepseek-and-engram) · [Attribution](#sources-and-licenses)
 
-**On Qwen3-4B-Base at 1.885 GB, retaining all channels with three-bit feed-forward weights gave 918 correct science answers out of 1,024 versus 766 for the narrower Q4 model.** The narrower model ran faster. At 2.263 GB, following the original model more closely did not reliably improve the science or reading scores.
+**The best choice depended on the limit.** On Qwen3-4B-Base, flexible triples predicted better than our mixed-bit scalar controls at nearly the same file size. Scalar groups of 128 used less peak physical memory during generation. Larger Q4 predicted text better than either compact format.
 
-The grid and two spheres each won two of four related fits. [Two other tables](../../EVIDENCE.md#how-the-four-tables-fit-4b-weights) later reduced initial weight error on an eight-layer sample. They have no comparable 4B language scores yet. Reading compact codes directly on the GPU took longer than expanding them once.
+This directory contains aggregate tables from the original studies. The newer findings below link to public research reports. The full fitting code, checkpoints and evaluation text are outside this release. [Thales Runner](https://github.com/ubiubi18/thales-runner) has its own supported models and benchmarks.
 
-This directory contains aggregate measurements from research implementations. The checkpoints, evaluation text and training code are outside this release. The tables support checking the reported comparisons. A fresh training run requires additional material. [Thales Runner](https://github.com/ubiubi18/thales-runner) has its own supported models and benchmarks.
+## What the new controls show
+
+We tested four ways of storing three weights together. A 30-entry table can use a rectangular grid, points on two spheres, freely selected odd triples or a set closed under coordinate permutations. All four use **1,758,699,690 weight-file bytes**. The two newer tables came unchanged from Qwen3-0.6B Chat. We still needed to fit the 4B model's code choices, order, scales and normalization gains.
+
+| Qwen3-4B-Base | Weight GB | Perplexity ↓ on 16,384 additional targets | ARC correct / 256 |
+|---|---:|---:|---:|
+| Larger Q4 with gains | 2.263 | 18.30 | 227 |
+| Free odd triples | 1.759 | 22.17 | 225 |
+| Symmetric odd triples | 1.759 | 22.50 | 226 |
+| Two shells | 1.759 | 24.16 | 204 |
+| Mixed-bit scalar groups of 128 | 1.759 | 24.33 | 201 |
+| Mixed-bit scalar groups of 64 | 1.759 | 25.26 | 198 |
+| Rectangular grid | 1.759 | 25.90 | 207 |
+
+The [four-table comparison](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7965229146) used the same 16 orders, five weight updates and 512 gain steps. We chose between update schedules by divergence from the teacher on eight validation windows. The [scalar and serving comparison](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7984425309) added two allocations of two- and three-bit weights. Scalar 128 used 1,010 fewer bytes than the free table. Free triples lowered loss in all 16 text blocks against scalar 128, fixed 30 science answers and spoiled six. The one-question gap between free and symmetric tables cannot establish a winner. We added the scalar comparison after seeing the table results and reused the same panels. The extra 16,384 targets come from separate positions in the same WikiText-2 corpus.
+
+**Loading changed the tradeoff.** The free table expanded to 2.263 GB of model tensors vs 1.759 GB for scalar 128. Median peak physical footprint through generation on an M1 Max was 3.090 vs 2.911 GB. With the question workload included, the medians rose to 3.962 vs 3.361 GB. Host peak RSS alone ranked them the other way at 1.368 vs 1.960 GB. Both methods won four of eight timing rounds with one stream and four of eight with four streams. Each stream had 12 input and 32 generated tokens. These results support a prediction advantage over the two scalar allocations tested. They show no consistent speed lead.
+
+### Do the lengths themselves matter?
+
+The [fixed-direction experiment](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7992565053) kept all 30 original rays and their shell memberships. With two lengths we fitted one multiplier per shell. With independent lengths we fitted one per ray. Each experimental file used 1,758,700,080 bytes. Both used the same decoder, which expanded to **6.129 GB** of model tensors. Neither is the ordinary Q4 reader.
+
+| Fitting rule after gain recovery | Two lengths, perplexity | Independent lengths, perplexity | Articles favoring independent |
+|---|---:|---:|---:|
+| Ordinary updates | 25.26 | 23.11 | 45 / 48 |
+| Stabilized updates | 25.00 | 22.45 | 47 / 48 |
+
+The 48 WikiText-2 articles were outside our fitting spans. We cannot exclude exposure during pretraining. We averaged three fitting samples within each article before resampling articles. The stabilized loss change was −0.1076 nats/token with a 95% interval of −0.1274 to −0.0882. Even against the stronger original two-shell file, independent lengths saved 0.0805 [0.0611, 0.0997] nats/token. On this same article panel the original free odd triples reached 21.94 and larger Q4 reached 18.53. Those last comparisons change the decoder.
+
+**A local win can mislead.** The final feed-forward block was the only one of 36 where two shells beat free triples on local relative squared output error. That win disappeared when we excluded the initial position. On 32 additional articles we inserted just that block into the free model and left all normalization gains unchanged. One extra first-target hit came at the cost of 66 later hits, a net loss of 65 in 8,192 predictions. Reversing the swap also worsened mean loss.
+
+The evidence favors flexible lengths on these directions. It leaves open how other direction sets, rounding rules or retraining would perform. The linked follow-ups have yet to be independently reproduced.
 
 ## What survives at a fixed size?
 
@@ -46,13 +77,13 @@ The two folders use **1,765,753,718 bytes each**, including the tables. The [sig
 | Five updates with late stabilization | **50.91** | 73.06 | 10,598 | 9,300 |
 | Stabilized codes with normalization gains refitted | 25.74 | **23.29** | 13,069 | 13,401 |
 
-**What changed?** The ordinary and stabilized fits share their first three updates. Stabilizing the last two increased grid loss by 0.225 nats/token and decreased sphere loss by 0.812. We then held the stabilized codes fixed and refitted the model’s normalization gains for 512 steps. Those gains are separate from the scale per 64 weights. Neither ordinary fit received the same final step. The effect of skipping stabilization before refitting is unknown.
+**What changed?** The ordinary and stabilized fits share their first three updates. Stabilizing the last two increased grid loss by 0.225 nats/token and decreased sphere loss by 0.812. In this original series only the stabilized codes received the 512 normalization updates. In the [later ordinary-grid refit](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7965229146), perplexity dropped from 40.66 to 25.47. That improved on the stabilized grid's 25.74 but still trailed the stabilized shells at 23.29.
 
 After normalization fitting the two-sphere model reduced loss by 0.100 nats/token relative to the grid. The paired 95% interval was 0.087–0.113 across 128 sampled regions with the weights fixed. It does not cover variation across fitting seeds or new documents. The larger calibrated Q4 reference scored 17.38 perplexity. On ARC, the two-sphere model fixed 83 errors and introduced 75 compared with the grid, for **852 vs 844 of 1,024**. The difference is inconclusive.
 
-**What did we isolate?** The tables change directions as well as lengths. Each table contains 30 distinct positive directions. With a fixed group scale, only three directions in the two-sphere table admit a second length in our four-bit format. This study establishes neither an advantage for two radii alone nor a runtime saving from reusing a direction. [Atlas #7](https://github.com/ubiubi18/thales-atlas-compiler/issues/7) gives the two table recipes and proposed controls. The [follow-up discussion](https://github.com/ubiubi18/thales-runner/issues/1#issuecomment-7952460122) describes the missing fits.
+**What did we isolate?** The original tables change directions and lengths together. Each contains 30 distinct positive directions. At a fixed group scale only three directions in the two-sphere table admit a second length in our four-bit format. The later [fixed-direction comparison](#do-the-lengths-themselves-matter) needed a more flexible format. The old grid result cannot establish an advantage from radius sharing or computation reuse.
 
-**A stronger comparison.** A reviewer [reported two alternatives on Qwen3-0.6B Chat](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7953441893) with lower perplexity than both original tables. Each has 25 positive directions for 30 entries. One is symmetric under coordinate swaps, like the shells, but has nine lengths. Our 16 permutations reorder all 64 weights, which can change the groups of three even for a symmetric table. Compare all four tables with the same permutation search, total bytes and gain fitting. [Review and remaining controls](../../EVIDENCE.md#the-two-sphere-claim)
+The [reviewer's alternatives](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7953441893) each have 25 positive directions for 30 entries. The symmetric alternative has nine lengths. Our 16 permutations reorder the whole group of 64 weights, so they can change which three weights become neighbors even with a symmetric table. [Table definitions and controls](../../EVIDENCE.md#the-two-sphere-claim)
 
 The [inference series `grid`](inference.csv) measures generation after expansion to Q4. The [direct reader](#storage-and-execution) was slower, and peak MLX allocation and resident process memory moved in opposite directions.
 
@@ -144,6 +175,8 @@ In this [matched scheduling control](metal-memory.csv) both implementations fini
 
 The [pinned release](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/1589ebaad349c28fa53ee02584ff0b48c1728522) lists 510.30 GB across 48 weight shards. These tests read selected tensors and ranges. We did not build a standalone smaller DeepSeek model.
 
+**An unsuccessful sign codec.** In a separate [Hadamard sign test](https://github.com/ubiubi18/thales-atlas-compiler/issues/7#issuecomment-7984428701) on 62,914,560 sampled FP4 weights, the 26-word table matched 10.138% of sign bytes. Random signs predict 10.156%. Modeling those matches added 489 bytes over the matched literal-sign codec. Selecting tables by prime class added 2,880 bytes. This tests sign coding on the sample. It does not settle the underlying mathematical proposal.
+
 **Preserve the lookup rows exactly.** We sampled 1,024 new rows per head across 48 heads of DeepSeek-V4.1-Flash-1214. Two [independent files with 64-row groups](engram.csv) recovered all 12,976,128 source bytes in random access order from 10,241,574 bytes, including headers, indexes and both sets of frequency tables. That saves **21.07%** on the sample.
 
 * [Extrapolating](engram-size.csv) the scale-conditioned codec to both complete banks gives **159.96 GB** from 202.76 GB. This is a storage estimate. It still exceeds the M1 Max's 32 GiB of unified memory.
@@ -154,7 +187,7 @@ The [pinned release](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
 
 ## Sources and licenses
 
-Independent experiments by `ubiubi18`. The [project MIT license](../../LICENSE) applies to original project work. Upstream models, tokenizers, corpora and software retain their own terms. No provider has reviewed or endorsed these results. This release contains documentation and aggregate measurements only. The separate [Qwen3-0.6B-Base Thales Q4 model and CPU runner](https://huggingface.co/Ubiubi18/Qwen3-0.6B-Base-Thales-Q4) are public on Hugging Face.
+Independent experiments by `ubiubi18`. The [project MIT license](../../LICENSE) applies to original project work. Upstream models, tokenizers, corpora and software retain their own terms. No provider has reviewed or endorsed these results. This release contains documentation and aggregate measurements only. The separate [0.6B conversion study](../qwen3-thales/) includes CPU runner source and measurements. Its model weights are outside this repository.
 
 * The Qwen team released [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd), [1.7B-Base](https://huggingface.co/Qwen/Qwen3-1.7B-Base/tree/ea980cb0a6c2ae4b936e82123acc929f1cec04c1) and [4B-Base](https://huggingface.co/Qwen/Qwen3-4B-Base/tree/906bfd4b4dc7f14ee4320094d8b41684abff8539) under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The MLX Community conversions of [8B Q4](https://huggingface.co/mlx-community/Qwen3-8B-4bit/tree/545dc4251c05440727734bcd94334791f6ab0192), [14B Q4](https://huggingface.co/mlx-community/Qwen3-14B-4bit/tree/a4d9b2df59d2c150bef02fcbe0d91046b7ca33a4), [14B Q6](https://huggingface.co/mlx-community/Qwen3-14B-6bit/tree/4dfa4204be611f9779647ca0f218bd1568cde77e) and [30B-A3B Q4](https://huggingface.co/mlx-community/Qwen3-30B-A3B-4bit/tree/d388dead1515f5e085ef7a0431dd8fadf0886c57) also use Apache 2.0.
 * [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) and its [Engram reference](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/inference/engram.py) are from DeepSeek, © 2023 DeepSeek, [MIT](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/LICENSE). Our local GPU readers draw on [Apple MLX 0.33.0](https://github.com/ml-explore/mlx/blob/v0.33.0/mlx/backend/metal/kernels/quantized.h), © 2023–2024 Apple Inc., [MIT](https://github.com/ml-explore/mlx/blob/v0.33.0/LICENSE).
