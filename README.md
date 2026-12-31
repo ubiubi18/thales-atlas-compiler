@@ -71,6 +71,8 @@ In the [four-table test](https://github.com/ubiubi18/thales-atlas-compiler/issue
 
 ## More findings
 
+[Bit-exact KV prefix sharing](reproduce/shared-kv/) saved **2,160 MiB** on 16 identical 512-token prompts. With four output tokens per stream, the M1 Max finished **14.04×** as fast for identical prompts, **1.78×** for half-shared prompts and **1.00×** for unrelated prompts. The code includes a standalone Metal benchmark.
+
 [Browse all studies](CATALOG.md) or [see which conclusions changed](CLAIMS.md). The custom Qwen3-0.6B runs require separate access to the checkpoint. The 4B study publishes measurements and methods. Its full fitter is outside this release.
 
 <details>

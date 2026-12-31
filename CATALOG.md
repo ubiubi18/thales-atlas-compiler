@@ -46,6 +46,11 @@ tokens after warm-up.
   scored 225 and 201 on the same 256 additional science questions. The
   scalar reader used less physical memory. Each won four of eight timing
   rounds at each stream count. These reports give aggregate results.
+* **[Shared KV cache](reproduce/shared-kv/).** The integer reader stored a common
+  prefix once per batch. At 16 × 512 with four output IDs per stream, sharing
+  256 input tokens reduced the median request from 47.049 to 26.428 seconds.
+  The checked logits and IDs matched. The release includes the Metal kernels
+  and a model-free attention benchmark.
 * **Execution.** Reading sphere codes directly on Metal cut peak MLX
   allocation from 2.306 to 1.842 GB on short prompts. Peak process RSS went
   from 1.644 to 2.114 GB and throughput fell from 54.29 to 35.08 tokens/s.

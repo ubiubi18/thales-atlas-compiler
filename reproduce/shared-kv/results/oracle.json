@@ -1,0 +1,14 @@
+{
+  "argmax_ties": 4,
+  "attention": 1507328,
+  "identity_rejections": 3,
+  "mass_entries": 18433,
+  "max_ties": 1010,
+  "mismatches": 0,
+  "prefix_top": 2313,
+  "rounds": 92,
+  "saturations": 0,
+  "scores": 896768,
+  "signed_ties": 16384,
+  "tail_top": 2309
+}
