@@ -7,6 +7,7 @@
 | Can two rows share a sum? | Run the [six-word scorer](poem/). | Its rows are proportional by design. On [ordinary Qwen3 weights](qwen3-thales/DIRECTIONS.md) direct arithmetic beat direction lookup. |
 | Can I recover the same weights? | [Train and restore a small model](thales-spheres/REPRODUCE.md). | The integer model learned its alphabet during training. Converting a pretrained model to four bits changes it. |
 | Can I finish a request sooner? | [Reuse a prefix](arm-atlas/AU2.md#consecutive-prompts) or [verify a draft on the CPU](ba-bc/bc/). | The first needs repeated input. The second delayed the first token. |
+| Can several streams share KV bit for bit? | [Run the integer scheduler and Metal checks](shared-kv/#run-it). | The full-reader timings are archived. The standalone benchmark times one attention layer. |
 | Which three-weight table worked best at 4B? | Read the [matched Qwen3 comparisons](weight-transfer/#what-the-new-controls-show). | The reports give aggregate results. The full fitter and checkpoints are outside this release. |
 
 The custom [0.6B conversion](qwen3-thales/) also requires separate access to its weights. [Claim archive](../CLAIMS.md) · [Evidence review](../EVIDENCE.md)
