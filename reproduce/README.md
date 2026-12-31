@@ -8,6 +8,7 @@
 | Can I recover the same weights? | [Train and restore a small model](thales-spheres/REPRODUCE.md). | The integer model learned its alphabet during training. Converting a pretrained model to four bits changes it. |
 | Can I finish a request sooner? | [Reuse a prefix](arm-atlas/AU2.md#consecutive-prompts) or [verify a draft on the CPU](ba-bc/bc/). | The first needs repeated input. The second delayed the first token. |
 | Can several streams share KV bit for bit? | [Run the integer scheduler and Metal checks](shared-kv/#run-it). | The full-reader timings are archived. The standalone benchmark times one attention layer. |
+| Can a shared document stay cached through unrelated requests? | [Compare two eviction policies on FP4 DeepSeek](deepseek-prefix/). | CPU metadata checks passed. Dual RTX 5090 measurements are pending. |
 | Can two GPUs split the KV heads? | [Run the CUDA checks and paired prefill benchmark](cuda-kv/). | The driver targets compute capability 12.0. Hardware results are pending. |
 | Which three-weight table worked best at 4B? | Read the [matched Qwen3 comparisons](weight-transfer/#what-the-new-controls-show). | The reports give aggregate results. The full fitter and checkpoints are outside this release. |
 

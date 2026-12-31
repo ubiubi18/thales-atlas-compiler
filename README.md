@@ -71,6 +71,8 @@ In the [four-table test](https://github.com/ubiubi18/thales-atlas-compiler/issue
 
 ## More findings
 
+[DeepSeek prefix retention](reproduce/deepseek-prefix/) compares a cache eviction policy with native vLLM prefix caching. The dual RTX 5090 benchmark is ready for hardware testing.
+
 [Integer KV sharing on CUDA](reproduce/cuda-kv/) includes a one- and two-GPU verification harness for the RTX 5090. NVIDIA hardware results are pending.
 
 [Bit-exact KV prefix sharing](reproduce/shared-kv/) saved **2,160 MiB** on 16 identical 512-token prompts. With four output tokens per stream, the M1 Max finished **14.04×** as fast for identical prompts, **1.78×** for half-shared prompts and **1.00×** for unrelated prompts. The code includes a standalone Metal benchmark.

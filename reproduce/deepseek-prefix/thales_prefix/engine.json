@@ -1,0 +1,33 @@
+{
+  "commit": "770a0d5eab903ce8c34f7fd24334cb190dabae94",
+  "sha256": {
+    "config/scheduler.py": "f9dbf0b8c6daa832d5bb006e566ceb9b0144bb2be140a9e119d48b4d975deeb4",
+    "engine/arg_utils.py": "15f89d6d1a0fc7e5601b1fc3fd21cf2bc1b1fa16cceec9677db146865b7704dc",
+    "inputs/engine.py": "f031ea582f78402764d1b8ae232cc6fafd114fa2d9f6cad3f25c0411e4cb4935",
+    "model_executor/layers/quantization/compressed_tensors/compressed_tensors.py": "450d328a8af0650001f4c4b4dff1e78c5e45d52f9ca4f780724700a23e77ad44",
+    "model_executor/models/deepseek_v2.py": "e696c05d309df593fca4568d56ed1ff014e69108649b618eddff46a2d2f8684c",
+    "model_executor/models/registry.py": "0b7314a00de00b8ef0fbc320cbdae228b1978bd9e998150aff5ab98a3f1bdb0e",
+    "outputs.py": "e91a0f52b1f3cb286bf7f5ee605f6bfeac7b189fc892d8482d8546f1929c929b",
+    "sampling_params.py": "4b4fcaf65d016e76b87b7faaf026c8df42e346bf5edfa099d758fe230c946eea",
+    "transformers_utils/config.py": "bfc284f28dbd9da2a1532778b8da5c29dd0542105a579a6f35e45b9903b30544",
+    "utils/hashing.py": "2e8fcc81dd675ed0fba49de8fd8658b4dab9ae26a917edaf5164bf266c56b4df",
+    "v1/core/block_pool.py": "af268a97ef2420926dc5373ffb1c27385aed9b023028ae37e9ec489c1c7b5dce",
+    "v1/core/kv_cache_coordinator.py": "eeb95fe8d4327bf18317c98b4898551a1a100b33810d8453fbf888c3732974f4",
+    "v1/core/kv_cache_manager.py": "b4180088b5495d71f45e614ab844503fd0840257bb1d4208b9c69655c5ceeef5",
+    "v1/core/kv_cache_utils.py": "9b2b1974bb8bd8b34b522e5a29b20d10e1d49110c12e105c3d107980e2f02d38",
+    "v1/core/sched/scheduler.py": "fa0f7c2ef785b92d97542e9e071d94c0d9ac07a01c75233f22d58287fe744880",
+    "v1/core/single_type_kv_cache_manager.py": "c47cf3aeca6d2fbda4e664ac5a9004fa424d380727e25cdeeafaf7ae757c7a72",
+    "v1/engine/core.py": "97a0f146fd8011002daccd4a12bf6d4f5395c72d9d9ec48d3c091420b9022e02",
+    "v1/engine/core_client.py": "2371606978022ff93852d38c525eb040c077fb527aebb2bb3e240d8904a7ec31",
+    "v1/engine/input_processor.py": "ae70e672a4b835441d0b64677edaef617ae98d5aabe7b7b62930fe9f66a698d2",
+    "v1/engine/llm_engine.py": "ab4da6ec74876b169848016da289750c75b652c3aa3f0c4ce52fc94ae347ba56",
+    "v1/engine/output_processor.py": "e0a587aed8c1dd0563fa8ec23f131859359eea1a3d319e3fb86295492cadbb94",
+    "v1/executor/multiproc_executor.py": "c1a077ec2dcc73e5a96fa3ffcd5124d0bdbde12e9337d2759303eb3e0d682a7d",
+    "v1/kv_cache_interface.py": "9e943463aa43208019383ba4acd9e912a226cf63229f6179c4f2d9f787dd2d79",
+    "v1/request.py": "d4d76f8fe04452018bf74995ddf9d48e9b0ad2d9ed9793b86604c014e812e8ff",
+    "v1/worker/gpu/attn_utils.py": "e220fb93b58ce6910c5571620bc5992a104d4ab59baabe491dc170666bec7b8f",
+    "v1/worker/gpu/model_runner.py": "bcb66d547d0fa58497fc430c3df484de9ebff3e04f0b999d43ee5eb8571bbf51",
+    "v1/worker/gpu_worker.py": "b71ee2a6305f29c5fc38837c6fd8918a84f555f8193c711dc0f2d10e66a7103b"
+  },
+  "version": "0.36.0"
+}
