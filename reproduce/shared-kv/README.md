@@ -23,6 +23,8 @@ a different ratio.
 
 [Per-request counters](results/requests.csv) · [All 40 comparisons and intervals](results/summary.csv) · [Metal kernels](kv.metal) · [Scheduler](kv.hpp)
 
+[CUDA implementation and two-GPU verification](../cuda-kv/) use separate synthetic inputs. NVIDIA hardware results are pending.
+
 ## Run it
 
 With Python 3.10+ and a C++17 compiler, run these commands from the repository
